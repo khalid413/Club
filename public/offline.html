@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <meta name="theme-color" content="#204c3d" />
+        <title>Club — Hors connexion</title>
+        <style>
+            body {
+                margin: 0;
+                background: #f7f8f3;
+                color: #204c3d;
+                font-family: system-ui;
+                display: grid;
+                place-items: center;
+                min-height: 100dvh;
+            }
+            main {
+                max-width: 340px;
+                padding: 30px;
+                text-align: center;
+            }
+            img {
+                border-radius: 20px;
+            }
+            h1 {
+                font-size: 29px;
+                line-height: 1.5;
+                letter-spacing: -1px;
+            }
+            p {
+                line-height: 1.9;
+                color: #84917b;
+                font-size: 14px;
+            }
+            button {
+                background: #204c3d;
+                color: white;
+                border: 0;
+                border-radius: 10px;
+                padding: 14px 24px;
+                margin-top: 15px;
+                cursor: pointer;
+            }
+            select {
+                position: absolute;
+                top: 24px;
+                inset-inline-end: 24px;
+                border: 1px solid #dce5d1;
+                background: #fffefa;
+                color: #204c3d;
+                border-radius: 20px;
+                padding: 8px 12px;
+            }
+            html[dir="rtl"] h1 {
+                letter-spacing: 0;
+            }
+        </style>
+    </head>
+    <body>
+        <select aria-label="Language / Langue / اللغة">
+            <option value="fr">Français</option>
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+        </select>
+        <main>
+            <img src="/icon.svg" width="70" height="70" alt="Club" />
+            <h1>Un instant pour se reconnecter.</h1>
+            <p>
+                Vous êtes hors connexion. Connectez-vous à Internet pour
+                retrouver votre espace, votre carte et vos présences.
+            </p>
+            <button onclick="location.reload()">Réessayer</button>
+        </main>
+        <script>
+            const copy = {
+                fr: [
+                    "Un instant pour se reconnecter.",
+                    "Vous êtes hors connexion. Connectez-vous à Internet pour retrouver votre espace, votre carte et vos présences.",
+                    "Réessayer",
+                    "Club — Hors connexion",
+                ],
+                ar: [
+                    "لحظة لنعود إلى التواصل.",
+                    "أنت غير متصل بالإنترنت. اتصل للعودة إلى مساحتك وعرض بطاقتك وتسجيل الحضور.",
+                    "حاول مجدداً",
+                    "Club — غير متصل",
+                ],
+                en: [
+                    "A moment to reconnect.",
+                    "You’re offline. Connect to the internet to view your club space, show your pass or record a check-in.",
+                    "Try again",
+                    "Club — Offline",
+                ],
+            };
+            function render(language) {
+                const chosen = copy[language] ? language : "fr";
+                document.documentElement.lang = chosen;
+                document.documentElement.dir = chosen === "ar" ? "rtl" : "ltr";
+                document.querySelector("select").value = chosen;
+                const text = copy[chosen];
+                document.querySelector("h1").textContent = text[0];
+                document.querySelector("p").textContent = text[1];
+                document.querySelector("button").textContent = text[2];
+                document.title = text[3];
+            }
+            try {
+                render(localStorage.getItem("club-language"));
+            } catch {
+                render("fr");
+            }
+            document
+                .querySelector("select")
+                .addEventListener("change", (event) => {
+                    render(event.target.value);
+                    try {
+                        localStorage.setItem(
+                            "club-language",
+                            event.target.value,
+                        );
+                    } catch {}
+                });
+        </script>
+    </body>
+</html>

@@ -1,0 +1,166 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ClubEvent;
+use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+
+class ClubController extends Controller
+{
+    public function register(Request $r)
+    {
+        $data = $r->validate(['name' => 'required|string|max:120', 'email' => 'required|email|max:255|unique:users', 'phone' => ['required', 'regex:/^\+?[0-9]{8,15}$/', 'unique:users'], 'photo' => 'required|image|mimes:jpg,jpeg,png,webp|max:4096']);
+        $data['photo'] = $r->file('photo')->store('members', 'public');
+        $user = User::create([...$data, 'password' => Str::random(40), 'qr_token' => (string) Str::uuid()]);
+
+        return response()->json(['ticket' => $user->ticket()], 201);
+    }
+
+    public function login(Request $r)
+    {
+        $data = $r->validate(['login' => 'required|string', 'password' => 'required|string']);
+        $field = str_contains($data['login'], '@') ? 'email' : 'phone';
+        if (! Auth::attempt([$field => $data['login'], 'password' => $data['password'], 'status' => 'active'])) {
+            return response()->json(['message' => 'Incorrect credentials or your account is not active yet.'], 422);
+        }
+        $r->session()->regenerate();
+
+        return $this->me($r);
+    }
+
+    public function logout(Request $r)
+    {
+        Auth::logout();
+        $r->session()->invalidate();
+        $r->session()->regenerateToken();
+
+        return ['ok' => true];
+    }
+
+    public function me(Request $r)
+    {
+        return ['csrf' => csrf_token(), 'user' => $r->user(), 'ticket' => $r->user()->ticket(), 'visits' => DB::table('attendances')->where('user_id', $r->user()->id)->orderByDesc('checked_in_at')->limit(30)->get()];
+    }
+
+    public function users()
+    {
+        return User::where('role', 'member')->latest()->get();
+    }
+
+    public function updateUser(Request $r, User $user)
+    {
+        abort_if($user->role === 'admin', 403);
+        $data = $r->validate(['name' => 'sometimes|required|string|max:120', 'email' => ['sometimes', 'required', 'email', Rule::unique('users')->ignore($user->id)], 'phone' => ['sometimes', 'required', 'regex:/^\+?[0-9]{8,15}$/', Rule::unique('users')->ignore($user->id)], 'status' => ['sometimes', Rule::in(['active', 'suspended', 'rejected'])], 'password' => 'nullable|string|min:8|max:128']);
+        if ($user->status === 'pending' && ($data['status'] ?? '') === 'active') {
+            $r->validate(['password' => 'required|string|min:8|max:128']);
+        }
+        if (empty($data['password'])) {
+            unset($data['password']);
+        }
+        $user->update($data);
+
+        return $user;
+    }
+
+    public function scan(Request $r)
+    {
+        $r->validate(['code' => 'required|string|max:2000', 'mode' => ['required', Rule::in(['attendance', 'activation'])]]);
+        $parsed = json_decode($r->code, true);
+        $token = is_array($parsed) ? ($parsed['token'] ?? '') : trim($r->code);
+        $user = User::where('qr_token', $token)->where('role', 'member')->first();
+        abort_unless($user, 404, 'This ticket was not found.');
+        if ($r->mode === 'activation') {
+            return ['user' => $user];
+        }
+        abort_unless($user->status === 'active', 422, 'This member must have an active account to check in.');
+        $now = now();
+        $inserted = DB::table('attendances')->insertOrIgnore(['user_id' => $user->id, 'recorded_by' => $r->user()->id, 'day' => $now->toDateString(), 'checked_in_at' => $now]);
+
+        return ['user' => $user, 'duplicate' => ! $inserted, 'message' => $inserted ? $user->name.' checked in successfully.' : $user->name.' has already checked in today.'];
+    }
+
+    public function attendance(Request $r)
+    {
+        $d = $r->validate(['date' => 'required|date_format:Y-m-d', 'month' => 'required|date_format:Y-m']);
+
+        return ['rows' => DB::table('attendances')->join('users', 'users.id', '=', 'attendances.user_id')->where('day', $d['date'])->select('users.id', 'users.name', 'users.email', 'users.phone', 'users.photo', 'attendances.checked_in_at')->orderByDesc('checked_in_at')->get(), 'days' => DB::table('attendances')->where('day', 'like', $d['month'].'%')->selectRaw('day,count(*) as total')->groupBy('day')->pluck('total', 'day'), 'members' => User::where('role', 'member')->where('status', 'active')->count(), 'pending' => User::where('status', 'pending')->count(), 'today' => DB::table('attendances')->where('day', now()->toDateString())->count()];
+    }
+
+    public function events(Request $r)
+    {
+        $q = ClubEvent::withCount('bookings')->with('recipients:id,name')->withExists(['bookings as booked' => fn ($q) => $q->where('users.id', $r->user()->id)]);
+        if ($r->user()->role !== 'admin') {
+            $q->visibleTo($r->user());
+        }
+
+        return $q->orderBy('starts_at')->get()->map(function ($event) use ($r) {
+            if ($r->user()->role !== 'admin') {
+                $event->unsetRelation('recipients');
+            }
+
+return $event;
+        });
+    }
+
+    public function saveEvent(Request $r, ?ClubEvent $event = null)
+    {
+        $data = $r->validate(['title' => 'required|string|max:150', 'description' => 'required|string|max:5000', 'location' => 'nullable|string|max:200', 'starts_at' => 'required|date', 'capacity' => 'nullable|integer|min:1|max:100000', 'cover' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120', 'recipients' => 'nullable|array', 'recipients.*' => ['integer', Rule::exists('users', 'id')->where('role', 'member')->where('status', 'active')]]);
+        $data['starts_at'] = Carbon::parse($data['starts_at'])->setTimezone(config('app.timezone'));
+        $recipients = $data['recipients'] ?? [];
+        unset($data['recipients']);
+        if ($r->hasFile('cover')) {
+            $data['cover'] = $r->file('cover')->store('events', 'public');
+        } else {
+            unset($data['cover']);
+        }
+
+        return DB::transaction(function () use ($event, $data, $recipients) {
+            if ($event) {
+                $event = ClubEvent::lockForUpdate()->findOrFail($event->id);
+                abort_if(! empty($data['capacity']) && $data['capacity'] < $event->bookings()->count(), 422, 'Capacity cannot be lower than existing bookings.');
+                $event->update($data);
+            } else {
+                $event = ClubEvent::create($data);
+            }
+            $event->recipients()->sync($recipients);
+            if ($recipients) {
+                $remove = $event->bookings()->whereNotIn('users.id', $recipients)->pluck('users.id');
+                $event->bookings()->detach($remove);
+            }
+
+            return $event;
+        });
+    }
+
+    public function deleteEvent(ClubEvent $event)
+    {
+        $event->delete();
+
+        return ['ok' => true];
+    }
+
+    public function book(Request $r, ClubEvent $event)
+    {
+        abort_unless(ClubEvent::visibleTo($r->user())->whereKey($event->id)->exists(), 403);
+
+        return DB::transaction(function () use ($r, $event) {
+            $event = ClubEvent::lockForUpdate()->findOrFail($event->id);
+            abort_if($event->starts_at->isPast(), 422, 'This event has already started.');
+            if ($event->bookings()->where('users.id', $r->user()->id)->exists()) {
+                $event->bookings()->detach($r->user()->id);
+
+                return ['booked' => false];
+            }
+            abort_if($event->capacity && $event->bookings()->count() >= $event->capacity, 422, 'This event is fully booked.');
+            $event->bookings()->attach($r->user()->id);
+
+            return ['booked' => true];
+        });
+    }
+}

@@ -1,0 +1,99 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\ClubEvent;
+use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+class ClubWorkflowTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function member(array $attributes = []): User
+    {
+        return User::factory()->create(['phone' => '+212'.random_int(600000000, 699999999), 'status' => 'active', 'qr_token' => (string) Str::uuid(), ...$attributes]);
+    }
+
+    public function test_registration_activation_login_and_duplicate_attendance(): void
+    {
+        Storage::fake('public');
+        $response = $this->postJson('/api/register', ['name' => 'New Member', 'email' => 'new@example.com', 'phone' => '+212611111111', 'photo' => UploadedFile::fake()->image('member.jpg')])->assertCreated()->assertJsonPath('ticket.name', 'New Member');
+        $member = User::where('email', 'new@example.com')->firstOrFail();
+        $this->assertEquals('pending', $member->status);
+        $this->postJson('/api/login', ['login' => $member->email, 'password' => 'password'])->assertStatus(422);
+        $admin = $this->member(['role' => 'admin']);
+        $this->actingAs($admin);
+        $this->postJson('/api/admin/scan', ['code' => json_encode($response->json('ticket')), 'mode' => 'activation'])->assertOk()->assertJsonPath('user.id', $member->id);
+        $this->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertStatus(422);
+        $this->patchJson('/api/admin/users/'.$member->id, ['status' => 'active'])->assertStatus(422);
+        $this->patchJson('/api/admin/users/'.$member->id, ['status' => 'active', 'password' => 'FirstPassword123'])->assertOk();
+        $this->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertOk()->assertJsonPath('duplicate', false);
+        $this->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertOk()->assertJsonPath('duplicate', true);
+        $this->assertDatabaseCount('attendances', 1);
+        $this->getJson('/api/admin/attendance?date='.now()->toDateString().'&month='.now()->format('Y-m'))->assertOk()->assertJsonCount(1, 'rows');
+        $this->postJson('/api/logout')->assertOk();
+        $this->postJson('/api/login', ['login' => $member->phone, 'password' => 'FirstPassword123'])->assertOk()->assertJsonPath('user.id', $member->id);
+    }
+
+    public function test_member_cannot_manage_club_and_suspended_sessions_are_blocked(): void
+    {
+        $member = $this->member();
+        $this->actingAs($member)->getJson('/api/admin/users')->assertForbidden();
+        $this->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertForbidden();
+        $member->update(['status' => 'suspended']);
+        $this->getJson('/api/me')->assertForbidden();
+    }
+
+    public function test_private_event_visibility_capacity_and_cancellation(): void
+    {
+        $a = $this->member();
+        $b = $this->member();
+        $c = $this->member();
+        $private = ClubEvent::create(['title' => 'Private', 'description' => 'Invitation only', 'starts_at' => now()->addDay(), 'capacity' => 1]);
+        $private->recipients()->attach([$a->id, $b->id]);
+        ClubEvent::create(['title' => 'General', 'description' => 'Everyone', 'starts_at' => now()->addDays(2)]);
+        $this->actingAs($c)->getJson('/api/events')->assertOk()->assertJsonCount(1);
+        $this->postJson('/api/events/'.$private->id.'/book')->assertForbidden();
+        $this->actingAs($a)->getJson('/api/events')->assertJsonCount(2)->assertJsonMissingPath('0.recipients');
+        $this->postJson('/api/events/'.$private->id.'/book')->assertOk()->assertJsonPath('booked', true);
+        $this->actingAs($b)->postJson('/api/events/'.$private->id.'/book')->assertStatus(422);
+        $this->actingAs($a)->postJson('/api/events/'.$private->id.'/book')->assertOk()->assertJsonPath('booked', false);
+        $this->actingAs($b)->postJson('/api/events/'.$private->id.'/book')->assertOk();
+    }
+
+    public function test_event_management_and_timezone(): void
+    {
+        $admin = $this->member(['role' => 'admin']);
+        $member = $this->member();
+        $this->actingAs($admin);
+        $data = ['title' => 'Workshop', 'description' => 'Learn together', 'starts_at' => '2026-12-10T09:00:00.000Z', 'capacity' => 2, 'recipients' => [$member->id]];
+        $event = $this->postJson('/api/admin/events', $data)->assertCreated()->json();
+        $this->assertDatabaseHas('event_recipients', ['event_id' => $event['id'], 'user_id' => $member->id]);
+        $this->assertEquals('2026-12-10T09:00:00.000000Z', ClubEvent::find($event['id'])->starts_at->toISOString());
+        $this->postJson('/api/admin/events/'.$event['id'], [...$data, 'title' => 'Updated', 'recipients' => []])->assertOk();
+        $this->assertDatabaseCount('event_recipients', 0);
+        $this->deleteJson('/api/admin/events/'.$event['id'])->assertOk();
+        $this->assertDatabaseCount('events', 0);
+    }
+
+    public function test_attendance_day_uses_club_timezone(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-01 00:15:00', 'Africa/Casablanca'));
+        $admin = $this->member(['role' => 'admin']);
+        $member = $this->member();
+        $this->actingAs($admin)->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertOk();
+        $this->assertDatabaseHas('attendances', ['day' => '2026-12-01', 'checked_in_at' => '2026-12-01 00:15:00']);
+    }
+
+    public function test_guest_and_invalid_ticket_are_rejected(): void
+    {
+        $this->getJson('/api/me')->assertUnauthorized();
+        $this->actingAs($this->member(['role' => 'admin']))->postJson('/api/admin/scan',['code' => 'not-a-real-ticket', 'mode' => 'attendance'])->assertNotFound();
+    }
+}
