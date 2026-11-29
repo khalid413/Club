@@ -2,6 +2,9 @@ import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { QRCodeSVG } from "qrcode.react";
 import {
+    Globe2,
+    Star,
+    MessageSquare,
     ArrowUpRight,
     ArrowRight,
     Bell,
@@ -42,6 +45,22 @@ import {
 } from "./i18n";
 import PhotoUpload from "./PhotoUpload";
 import PasswordInput from "./PasswordInput";
+import SiteManager from "./SiteManager";
+import { siteText } from "./siteWords";
+import { setLanguage } from "./i18n";
+const requestedLanguage = new URLSearchParams(location.search).get("lang");
+if (["fr", "ar", "en"].includes(requestedLanguage))
+    setLanguage(requestedLanguage);
+import {
+    Norms,
+    AwardDialog,
+    RemarkDialog,
+    HistoryDialog,
+    Leaderboard,
+    UsersPage,
+    Complaints,
+    RemarkBadge,
+} from "./Community";
 
 async function api(path, options = {}) {
     const form = options.body instanceof FormData;
@@ -126,15 +145,14 @@ function Avatar({ user, large = false }) {
     );
 }
 function Brand() {
+    const locale = useLocale();
     return (
-        <div className="brand">
-            <span className="brand-symbol">
-                <span />
-                <span />
-                <span />
-                <span />
+        <div className="brand club-identity">
+            <img src="/images/club/club-logo.png" alt="Club Élite des Jeunes" />
+            <span>
+                {locale === "ar" ? "نادي نخبة" : "Club Élite"}
+                <small>{locale === "ar" ? "الشباب" : "des Jeunes"}</small>
             </span>
-            club<span className="brand-dot">.</span>
         </div>
     );
 }
@@ -266,8 +284,11 @@ function TicketCard({ ticket, pending = false }) {
     );
 }
 function Auth({ onLogin }) {
+    const authLocale = useLocale();
     const [fullName, setFullName] = useState("");
-    const [register, setRegister] = useState(false),
+    const [register, setRegister] = useState(
+            () => new URLSearchParams(location.search).get("register") === "1",
+        ),
         [ticket, setTicket] = useState(() => {
             try {
                 return JSON.parse(
@@ -315,6 +336,11 @@ function Auth({ onLogin }) {
         >
             <div className="auth-language">
                 <LanguageSwitcher />
+                <div className="auth-site-link">
+                    <a href={"/?lang=" + authLocale}>
+                        {siteText(authLocale, "View website")}
+                    </a>
+                </div>
             </div>
             <div className="auth-story">
                 <Brand />
@@ -889,7 +915,9 @@ function EventForm({ event, members, close, saved }) {
                 </label>
                 <div className="recipient-list">
                     {members
-                        .filter((m) => m.status === "active")
+                        .filter(
+                            (m) => m.status === "active" && m.role === "member",
+                        )
                         .map((m) => (
                             <label className="checkbox-label" key={m.id}>
                                 <input
@@ -1037,6 +1065,9 @@ function Attendance({
     scan,
     search,
     setSearch,
+    award,
+    remark,
+    history,
 }) {
     const rows = (data.rows || []).filter((m) =>
         (m.name + " " + m.email + " " + m.phone)
@@ -1182,6 +1213,8 @@ function Attendance({
                                         <th>{t("MEMBER")}</th>
                                         <th>{t("CHECK-IN TIME")}</th>
                                         <th>{t("STATUS")}</th>
+                                        <th>{t("Stars")}</th>
+                                        <th>{t("Actions")}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -1211,8 +1244,52 @@ function Attendance({
                                             <td>
                                                 <span className="presence">
                                                     <CheckCircle2 size={15} />
-                                                    {t("Present")}
+                                                    {t(
+                                                        r.banned_at
+                                                            ? "Banned"
+                                                            : "Present",
+                                                    )}
                                                 </span>
+                                            </td>
+                                            <td>
+                                                <button
+                                                    className="text-button"
+                                                    onClick={() => history(r)}
+                                                >
+                                                    ⭐ {r.day_stars || 0} · +
+                                                    {r.day_points || 0}
+                                                </button>
+                                                <RemarkBadge member={r} />
+                                            </td>
+                                            <td>
+                                                <div className="community-actions">
+                                                    <button
+                                                        className="button secondary small"
+                                                        disabled={Boolean(
+                                                            r.banned_at,
+                                                        )}
+                                                        onClick={() => award(r)}
+                                                        aria-label={t(
+                                                            "Award a star",
+                                                        )}
+                                                    >
+                                                        <Star size={17} />
+                                                    </button>
+                                                    <button
+                                                        className="button secondary small"
+                                                        disabled={Boolean(
+                                                            r.banned_at,
+                                                        )}
+                                                        onClick={() =>
+                                                            remark(r)
+                                                        }
+                                                    >
+                                                        <MessageSquare
+                                                            size={16}
+                                                        />
+                                                        {t("Add a remark")}
+                                                    </button>
+                                                </div>
                                             </td>
                                         </tr>
                                     ))}
@@ -1662,12 +1739,16 @@ function Profile({ session, showTicket }) {
                     </button>
                 </div>
                 <div className="hero-member-card">
-                    <span className="mini-card-label">club.</span>
+                    <img
+                        className="space-small-logo"
+                        src="/images/club/club-logo.png"
+                        alt="Club Élite des Jeunes"
+                    />
                     <Avatar user={u} large />
                     <strong dir="auto">{u.name}</strong>
                     <span className="mini-card-status">
                         <span className="live-dot" />
-                        {t("Active member")}
+                        {t(u.banned_at ? "Banned" : "Active member")}
                     </span>
                     <div className="mini-card-bottom">
                         <span>{t("YOUR MEMBERSHIP PASS")}</span>
@@ -1679,7 +1760,15 @@ function Profile({ session, showTicket }) {
                 <section className="panel profile-panel">
                     <div className="panel-title">
                         <h3>{t("My membership")}</h3>
-                        <span className="badge green">{t("Active")}</span>
+                        <span
+                            className={
+                                u.banned_at
+                                    ? "badge remark-level-3"
+                                    : "badge green"
+                            }
+                        >
+                            {t(u.banned_at ? "Banned" : "Active")}
+                        </span>
                     </div>
                     <Avatar user={u} large />
                     <h2>{u.name}</h2>
@@ -1759,12 +1848,14 @@ function Profile({ session, showTicket }) {
 }
 
 function App() {
-    useLocale();
+    const locale = useLocale();
+    const publicLabel = (key) => siteText(locale, key);
     const [session, setSession] = useState(null),
         [ready, setReady] = useState(false),
         [page, setPage] = useState("attendance"),
         [attendance, setAttendance] = useState({}),
         [members, setMembers] = useState([]),
+        [norms, setNorms] = useState([]),
         [events, setEvents] = useState([]),
         [date, setDate] = useState(today()),
         [month, setMonth] = useState(today().slice(0, 7)),
@@ -1776,6 +1867,9 @@ function App() {
         [install, setInstall] = useState(null),
         [working, setWorking] = useState(false);
     const admin = session?.user.role === "admin";
+    const operator =
+        ["admin", "staff"].includes(session?.user.role) &&
+        !session?.user.banned_at;
     function notify(message) {
         setToast(message);
     }
@@ -1788,7 +1882,15 @@ function App() {
         api("me")
             .then((s) => {
                 setSession(s);
-                setPage(s.user.role === "admin" ? "attendance" : "profile");
+                setPage(
+                    new URLSearchParams(location.search).get("page") ===
+                        "events"
+                        ? "events"
+                        : ["admin", "staff"].includes(s.user.role) &&
+                            !s.user.banned_at
+                          ? "attendance"
+                          : "profile",
+                );
             })
             .catch(() => {})
             .finally(() => setReady(true));
@@ -1805,17 +1907,19 @@ function App() {
         try {
             const [ev, ...rest] = await Promise.all([
                 api("events"),
-                ...(admin
+                ...(operator
                     ? [
                           api("admin/users"),
+                          api("admin/norms"),
                           api(`admin/attendance?date=${date}&month=${month}`),
                       ]
                     : [api("me")]),
             ]);
             setEvents(ev);
-            if (admin) {
+            if (operator) {
                 setMembers(rest[0]);
-                setAttendance(rest[1]);
+                setNorms(rest[1]);
+                setAttendance(rest[2]);
             } else setSession(rest[0]);
         } catch (e) {
             setLoadError(e.message);
@@ -1825,7 +1929,7 @@ function App() {
     }
     useEffect(() => {
         if (session) refresh();
-    }, [session?.user.id, date, month]);
+    }, [session?.user.id, session?.user.role, date, month, page]);
     async function action(fn) {
         if (working) return;
         setWorking(true);
@@ -1854,22 +1958,54 @@ function App() {
             <Auth
                 onLogin={(s) => {
                     setSession(s);
-                    setPage(s.user.role === "admin" ? "attendance" : "profile");
+                    setPage(
+                        new URLSearchParams(location.search).get("page") ===
+                            "events"
+                            ? "events"
+                            : ["admin", "staff"].includes(s.user.role) &&
+                                !s.user.banned_at
+                              ? "attendance"
+                              : "profile",
+                    );
                 }}
             />
         );
-    const nav = admin
+    const nav = operator
         ? [
               ["attendance", t("Attendance"), LayoutDashboard],
-              ["requests", t("Account requests"), Ticket],
+              ...(admin ? [["requests", t("Account requests"), Ticket]] : []),
               ["events", t("Events"), CalendarDays],
               ["members", t("Members"), Users],
+              ...(admin
+                  ? [
+                        ["users", t("Users"), ShieldCheck],
+                        ["norms", t("Norms"), Star],
+                        ["site", publicLabel("Public website"), Globe2],
+                        ["complaints", t("Feedback"), MessageSquare],
+                    ]
+                  : []),
           ]
         : [
               ["profile", t("My space"), UserRound],
+              ["complaints", t("Feedback"), MessageSquare],
               ["events", t("Events"), CalendarDays],
           ];
     const titles = {
+        site: [
+            publicLabel("Public website"),
+            publicLabel(
+                "Manage your public pages, albums and publications in three languages.",
+            ),
+        ],
+        users: [
+            t("Users"),
+            t("Manage member, staff and administrator access."),
+        ],
+        norms: [
+            t("Norms"),
+            t("Reward the actions that make your club better."),
+        ],
+        complaints: [t("Feedback"), t("Your voice helps the club grow.")],
         attendance: [
             t("Attendance"),
             t("A little presence makes a big difference."),
@@ -1894,7 +2030,7 @@ function App() {
                     <div>
                         <strong>{t("The Club")}</strong>
                         <small>
-                            {admin ? t("Administration") : t("Member space")}
+                            {operator ? t("Administration") : t("Member space")}
                         </small>
                     </div>
                     <ShieldCheck size={17} />
@@ -1924,6 +2060,10 @@ function App() {
                     ))}
                 </nav>
                 <div className="sidebar-bottom">
+                    <a className="site-back-link" href={"/?lang=" + locale}>
+                        <Globe2 size={18} />
+                        {publicLabel("View website")}
+                    </a>
                     <button
                         className="install-button"
                         onClick={async () => {
@@ -1942,16 +2082,14 @@ function App() {
                         onClick={() =>
                             action(async () => {
                                 await api("logout", { method: "POST" });
-                                window.location.href = "/";
+                                window.location.href = "/space";
                             })
                         }
                     >
                         <Avatar user={session.user} />
                         <span>
                             <strong>{session.user.name}</strong>
-                            <small>
-                                {admin ? t("Administrator") : t("Member")}
-                            </small>
+                            <small>{t(session.user.role)}</small>
                         </span>
                         <LogOut size={17} />
                     </button>
@@ -1965,6 +2103,14 @@ function App() {
                         <strong>{titles[page][0]}</strong>
                     </div>
                     <div className="topbar-actions">
+                        <a
+                            className="site-back-link"
+                            href={"/?lang=" + locale}
+                            aria-label={publicLabel("View website")}
+                        >
+                            <Globe2 size={18} />
+                            {publicLabel("View website")}
+                        </a>
                         <LanguageSwitcher />
                         <span className="today-label">
                             {dateLabel(today(), {
@@ -1972,7 +2118,7 @@ function App() {
                                 year: "numeric",
                             })}
                         </span>
-                        {!admin && (
+                        {!operator && (
                             <button
                                 className="icon-button"
                                 aria-label={t("My QR code")}
@@ -2000,7 +2146,7 @@ function App() {
                             onClick={() =>
                                 action(async () => {
                                     await api("logout", { method: "POST" });
-                                    location.href = "/";
+                                    location.href = "/space";
                                 })
                             }
                         >
@@ -2063,7 +2209,22 @@ function App() {
                     )}
                     {page === "attendance" && (
                         <Attendance
-                            data={attendance}
+                            data={{
+                                ...attendance,
+                                rows: (attendance.rows || []).map((row) => ({
+                                    ...row,
+                                    ...members.find((m) => m.id === row.id),
+                                })),
+                            }}
+                            award={(member) =>
+                                setModal({ type: "award", member })
+                            }
+                            remark={(member) =>
+                                setModal({ type: "remark", member })
+                            }
+                            history={(member) =>
+                                setModal({ type: "history", member })
+                            }
                             {...{
                                 date,
                                 setDate,
@@ -2077,7 +2238,7 @@ function App() {
                             }
                         />
                     )}{" "}
-                    {(page === "members" || page === "requests") && (
+                    {page === "requests" && admin && (
                         <Members
                             members={members}
                             requests={page === "requests"}
@@ -2089,6 +2250,66 @@ function App() {
                             }
                         />
                     )}{" "}
+                    {page === "site" && admin && (
+                        <SiteManager {...{ api, Modal }} />
+                    )}
+                    {page === "norms" && admin && (
+                        <Norms {...{ api, norms, refresh }} />
+                    )}
+                    {page === "users" && admin && (
+                        <UsersPage
+                            members={members}
+                            busy={working}
+                            edit={(member) =>
+                                setModal({ type: "member", member })
+                            }
+                            changeRole={(member, role) =>
+                                action(async () => {
+                                    const changed = await api(
+                                        `admin/users/${member.id}/role`,
+                                        { method: "PATCH", body: { role } },
+                                    );
+                                    if (member.id === session.user.id) {
+                                        setSession({
+                                            ...session,
+                                            user: changed,
+                                        });
+                                        setPage(
+                                            role === "member"
+                                                ? "profile"
+                                                : "attendance",
+                                        );
+                                    }
+                                    saved(t("Role updated."));
+                                })
+                            }
+                        />
+                    )}
+                    {page === "members" && operator && (
+                        <Leaderboard
+                            {...{ members, admin }}
+                            busy={working}
+                            history={(member) =>
+                                setModal({ type: "history", member })
+                            }
+                            reactivate={(member) =>
+                                action(async () => {
+                                    await api(
+                                        `admin/users/${member.id}/reactivate`,
+                                        { method: "POST" },
+                                    );
+                                    saved(
+                                        t(
+                                            "Member reactivated. Active remarks reset to zero.",
+                                        ),
+                                    );
+                                })
+                            }
+                        />
+                    )}
+                    {page === "complaints" && (
+                        <Complaints {...{ api, admin, events }} />
+                    )}
                     {page === "events" && (
                         <Events
                             {...{ events, admin }}
@@ -2115,16 +2336,43 @@ function App() {
                         />
                     )}{" "}
                     {page === "profile" && (
+                        <>
+                            <div className="community-actions">
+                                <button
+                                    className="button secondary"
+                                    onClick={() =>
+                                        setModal({
+                                            type: "history",
+                                            member: session.user,
+                                        })
+                                    }
+                                >
+                                    <Star size={18} />
+                                    {t("My stars and remarks")}
+                                </button>
+                            </div>
+                            {session.user.banned_at && (
+                                <div className="ban-banner" role="alert">
+                                    {t(
+                                        "Your attendance is blocked after three remarks. You can send feedback and ask an administrator to reactivate your account.",
+                                    )}
+                                </div>
+                            )}
+                        </>
+                    )}
+                    {page === "profile" && (
                         <Profile
                             session={session}
                             showTicket={() => setModal({ type: "ticket" })}
                         />
                     )}
                     <div className="page-footer">
-                        <span>
-                            {t("Made for the moments that bring us together.")}
-                        </span>
-                        <span>club.</span>
+                        <span>Created by Khalid</span>
+                        <img
+                            className="space-small-logo"
+                            src="/images/club/club-logo.png"
+                            alt="Club Élite des Jeunes"
+                        />
                     </div>
                 </main>
             </div>
@@ -2142,14 +2390,14 @@ function App() {
                 <button
                     onClick={() =>
                         setModal(
-                            admin
+                            operator
                                 ? { type: "scan", mode: "attendance" }
                                 : { type: "ticket" },
                         )
                     }
                 >
                     <QrCode size={21} />
-                    <span>{admin ? t("Scan") : t("My pass")}</span>
+                    <span>{operator ? t("Scan") : t("My pass")}</span>
                 </button>
             </nav>
             {toast && (
@@ -2164,6 +2412,29 @@ function App() {
                         <X size={16} />
                     </button>
                 </div>
+            )}
+            {modal?.type === "award" && (
+                <AwardDialog
+                    {...{ api, Modal, norms, saved }}
+                    member={modal.member}
+                    day={date}
+                    close={() => setModal(null)}
+                />
+            )}
+            {modal?.type === "remark" && (
+                <RemarkDialog
+                    {...{ api, Modal, saved }}
+                    member={modal.member}
+                    day={date}
+                    close={() => setModal(null)}
+                />
+            )}
+            {modal?.type === "history" && (
+                <HistoryDialog
+                    {...{ api, Modal }}
+                    member={modal.member}
+                    close={() => setModal(null)}
+                />
             )}
             {modal?.type === "scan" && (
                 <Scanner

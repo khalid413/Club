@@ -1,4 +1,4 @@
-const CACHE = "club-static-v3";
+const CACHE = "club-static-v4";
 self.addEventListener("install", (event) => {
     event.waitUntil(
         caches

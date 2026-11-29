@@ -6,7 +6,7 @@ test("French and Arabic preserve registration input and show the chosen circular
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.setViewportSize({ width: 1440, height: 1100 });
-    await page.goto("/");
+    await page.goto("/space");
     await expect(page).toHaveTitle(/Club/);
     await expect(page.locator("html")).toHaveAttribute("lang", "fr");
     await page.getByRole("button", { name: "Rejoindre le club" }).click();
@@ -28,8 +28,9 @@ test("French and Arabic preserve registration input and show the chosen circular
         fullPage: true,
     });
     await page
-        .getByRole("combobox", { name: "Language / Langue / اللغة" })
-        .selectOption("ar");
+        .getByRole("button", { name: "Language / Langue / اللغة", exact: true })
+        .click();
+    await page.getByRole("menuitemradio", { name: /العربية/ }).click();
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await expect(page.getByLabel("الاسم الكامل")).toHaveValue("Khalid");
     await expect(page.getByAltText("معاينة صورتك")).toBeVisible();
@@ -78,8 +79,9 @@ test("French and Arabic preserve registration input and show the chosen circular
         page.getByRole("heading", { name: "سعداء بعودتك." }),
     ).toBeVisible();
     await page
-        .getByRole("combobox", { name: "Language / Langue / اللغة" })
-        .selectOption("fr");
+        .getByRole("button", { name: "Language / Langue / اللغة", exact: true })
+        .click();
+    await page.getByRole("menuitemradio", { name: /Français/ }).click();
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
     await expect(
         page.getByRole("heading", { name: "Heureux de vous revoir." }),
@@ -91,10 +93,11 @@ test("Arabic admin workspace mirrors navigation and translates events and dialog
     page,
 }, testInfo) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
-    await page.goto("/");
+    await page.goto("/space");
     await page
-        .getByRole("combobox", { name: "Language / Langue / اللغة" })
-        .selectOption("ar");
+        .getByRole("button", { name: "Language / Langue / اللغة", exact: true })
+        .click();
+    await page.getByRole("menuitemradio", { name: /العربية/ }).click();
     await page
         .getByLabel("البريد الإلكتروني أو الهاتف")
         .fill("admin@gather.test");
@@ -142,15 +145,17 @@ test("Arabic admin workspace mirrors navigation and translates events and dialog
         fullPage: true,
     });
     await page
-        .getByRole("combobox", { name: "Language / Langue / اللغة" })
-        .selectOption("fr");
+        .getByRole("button", { name: "Language / Langue / اللغة", exact: true })
+        .click();
+    await page.getByRole("menuitemradio", { name: /Français/ }).click();
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
     await expect(
         page.getByRole("heading", { name: "Présences.", exact: true }),
     ).toBeVisible();
     await page
-        .getByRole("combobox", { name: "Language / Langue / اللغة" })
-        .selectOption("ar");
+        .getByRole("button", { name: "Language / Langue / اللغة", exact: true })
+        .click();
+    await page.getByRole("menuitemradio", { name: /العربية/ }).click();
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.reload();
     await page.waitForFunction(

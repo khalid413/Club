@@ -53,9 +53,10 @@ class ClubController extends Controller
         return User::where('role', 'member')->latest()->get();
     }
 
-    public function updateUser(Request $r, User $user)
+    public function updateUser(Request $r, User $user): User
     {
         abort_if($user->role === 'admin', 403);
+        abort_if($user->banned_at, 422, 'Reactivate this member from Jail first.');
         $data = $r->validate(['name' => 'sometimes|required|string|max:120', 'email' => ['sometimes', 'required', 'email', Rule::unique('users')->ignore($user->id)], 'phone' => ['sometimes', 'required', 'regex:/^\+?[0-9]{8,15}$/', Rule::unique('users')->ignore($user->id)], 'status' => ['sometimes', Rule::in(['active', 'suspended', 'rejected'])], 'password' => 'nullable|string|min:8|max:128']);
         if ($user->status === 'pending' && ($data['status'] ?? '') === 'active') {
             $r->validate(['password' => 'required|string|min:8|max:128']);
@@ -68,7 +69,7 @@ class ClubController extends Controller
         return $user;
     }
 
-    public function scan(Request $r)
+    public function scan(Request $r): array
     {
         $r->validate(['code' => 'required|string|max:2000', 'mode' => ['required', Rule::in(['attendance', 'activation'])]]);
         $parsed = json_decode($r->code, true);
@@ -76,20 +77,27 @@ class ClubController extends Controller
         $user = User::where('qr_token', $token)->where('role', 'member')->first();
         abort_unless($user, 404, 'This ticket was not found.');
         if ($r->mode === 'activation') {
+            abort_unless($r->user()->role === 'admin', 403);
+
             return ['user' => $user];
         }
-        abort_unless($user->status === 'active', 422, 'This member must have an active account to check in.');
-        $now = now();
-        $inserted = DB::table('attendances')->insertOrIgnore(['user_id' => $user->id, 'recorded_by' => $r->user()->id, 'day' => $now->toDateString(), 'checked_in_at' => $now]);
 
-        return ['user' => $user, 'duplicate' => ! $inserted, 'message' => $inserted ? $user->name.' checked in successfully.' : $user->name.' has already checked in today.'];
+        return DB::transaction(function () use ($r, $user): array {
+            $user = User::lockForUpdate()->findOrFail($user->id);
+            abort_if($user->banned_at, 422, 'Check-in rejected: this member is banned after three remarks.');
+            abort_unless($user->status === 'active', 422, 'This member must have an active account to check in.');
+            $now = now();
+            $inserted = DB::table('attendances')->insertOrIgnore(['user_id' => $user->id, 'recorded_by' => $r->user()->id, 'day' => $now->toDateString(), 'checked_in_at' => $now]);
+
+            return ['user' => $user, 'duplicate' => ! $inserted, 'message' => $inserted ? $user->name.' checked in successfully.' : $user->name.' has already checked in today.'];
+        }, 3);
     }
 
-    public function attendance(Request $r)
+    public function attendance(Request $r): array
     {
         $d = $r->validate(['date' => 'required|date_format:Y-m-d', 'month' => 'required|date_format:Y-m']);
 
-        return ['rows' => DB::table('attendances')->join('users', 'users.id', '=', 'attendances.user_id')->where('day', $d['date'])->select('users.id', 'users.name', 'users.email', 'users.phone', 'users.photo', 'attendances.checked_in_at')->orderByDesc('checked_in_at')->get(), 'days' => DB::table('attendances')->where('day', 'like', $d['month'].'%')->selectRaw('day,count(*) as total')->groupBy('day')->pluck('total', 'day'), 'members' => User::where('role', 'member')->where('status', 'active')->count(), 'pending' => User::where('status', 'pending')->count(), 'today' => DB::table('attendances')->where('day', now()->toDateString())->count()];
+        return ['rows' => DB::table('attendances')->join('users', 'users.id', '=', 'attendances.user_id')->where('day', $d['date'])->select('users.id', 'users.name', 'users.email', 'users.phone', 'users.photo', 'users.banned_at', 'attendances.checked_in_at')->selectSub(DB::table('awards')->selectRaw('COUNT(*)')->whereColumn('awards.user_id', 'users.id')->where('awards.day', $d['date']), 'day_stars')->selectSub(DB::table('awards')->selectRaw('COALESCE(SUM(points), 0)')->whereColumn('awards.user_id', 'users.id')->where('awards.day', $d['date']), 'day_points')->orderByDesc('checked_in_at')->get(), 'days' => DB::table('attendances')->where('day', 'like', $d['month'].'%')->selectRaw('day,count(*) as total')->groupBy('day')->pluck('total', 'day'), 'members' => User::where('role', 'member')->where('status', 'active')->whereNull('banned_at')->count(), 'pending' => User::where('status', 'pending')->count(), 'today' => DB::table('attendances')->where('day', now()->toDateString())->count()];
     }
 
     public function events(Request $r)
@@ -104,7 +112,7 @@ class ClubController extends Controller
                 $event->unsetRelation('recipients');
             }
 
-return $event;
+            return $event;
         });
     }
 
@@ -145,7 +153,7 @@ return $event;
         return ['ok' => true];
     }
 
-    public function book(Request $r, ClubEvent $event)
+    public function book(Request $r, ClubEvent $event): array
     {
         abort_unless(ClubEvent::visibleTo($r->user())->whereKey($event->id)->exists(), 403);
 

@@ -1,6 +1,13 @@
-import React, { useSyncExternalStore } from "react";
-import { Globe2 } from "lucide-react";
+import React, {
+    useEffect,
+    useId,
+    useRef,
+    useState,
+    useSyncExternalStore,
+} from "react";
+import { Check, ChevronDown } from "lucide-react";
 import { messages } from "./messages";
+import "../css/language-menu.css";
 
 const supported = ["fr", "ar", "en"];
 let language = "fr";
@@ -59,6 +66,11 @@ export function validationMessage(field, message) {
         capacity: "Capacity",
         cover: "Cover image",
         recipients: "Who’s invited?",
+        translations: "Website translations",
+        captions: "Photo captions",
+        slug: "Content address",
+        position: "Display order",
+        event_id: "Linked event",
     };
     const label = t(labels[field.split(".")[0]] || "Member details");
     if (language === "en") return message;
@@ -93,20 +105,161 @@ export function weekdays() {
         }).format(new Date(Date.UTC(2026, 0, 5 + day))),
     );
 }
-export function LanguageSwitcher() {
-    const selected = useLocale();
+const languages = [
+    { code: "fr", name: "Français", country: "France" },
+    { code: "ar", name: "العربية", country: "Maroc" },
+    { code: "en", name: "English", country: "United States" },
+];
+function Flag({ code }) {
     return (
-        <div className="language-switcher">
-            <Globe2 size={14} />
-            <select
+        <svg className="locale-flag" viewBox="0 0 30 20" aria-hidden="true">
+            {code === "fr" ? (
+                <>
+                    <path fill="#fff" d="M0 0h30v20H0z" />
+                    <path fill="#002395" d="M0 0h10v20H0z" />
+                    <path fill="#ed2939" d="M20 0h10v20H20z" />
+                </>
+            ) : code === "ar" ? (
+                <>
+                    <path fill="#c1272d" d="M0 0h30v20H0z" />
+                    <path
+                        d="m15 4 3.5 10.8-9.2-6.7h11.4l-9.2 6.7Z"
+                        fill="none"
+                        stroke="#006233"
+                        strokeWidth="1.1"
+                    />
+                </>
+            ) : (
+                <>
+                    <path fill="#fff" d="M0 0h30v20H0z" />
+                    {Array.from({ length: 7 }, (_, i) => (
+                        <path
+                            key={i}
+                            fill="#b22234"
+                            d={"M0 " + (i * 40) / 13 + "h30v" + 20 / 13 + "H0z"}
+                        />
+                    ))}
+                    <path fill="#3c3b6e" d="M0 0h13v11H0z" />
+                    {Array.from({ length: 5 }, (_, r) =>
+                        Array.from({ length: 6 }, (_, c) => (
+                            <circle
+                                key={r + "-" + c}
+                                fill="#fff"
+                                cx={1.2 + c * 2.1}
+                                cy={1.2 + r * 2.1}
+                                r=".45"
+                            />
+                        )),
+                    )}
+                </>
+            )}
+        </svg>
+    );
+}
+export function LanguageSwitcher() {
+    const selected = useLocale(),
+        [open, setOpen] = useState(false),
+        root = useRef(null),
+        trigger = useRef(null),
+        id = useId();
+    useEffect(() => {
+        if (!open) return;
+        const outside = (event) => {
+            if (!root.current?.contains(event.target)) setOpen(false);
+        };
+        document.addEventListener("pointerdown", outside);
+        root.current.querySelector('[aria-checked="true"]')?.focus();
+        return () => document.removeEventListener("pointerdown", outside);
+    }, [open]);
+    const close = () => {
+        setOpen(false);
+        trigger.current?.focus();
+    };
+    return (
+        <div
+            className="locale-picker"
+            ref={root}
+            onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+            }}
+            onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                    e.stopPropagation();
+                    close();
+                }
+                if (
+                    open &&
+                    ["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)
+                ) {
+                    e.preventDefault();
+                    const items = [
+                        ...root.current.querySelectorAll(
+                            '[role="menuitemradio"]',
+                        ),
+                    ];
+                    const index = items.indexOf(document.activeElement);
+                    items[
+                        e.key === "Home"
+                            ? 0
+                            : e.key === "End"
+                              ? 2
+                              : (index + (e.key === "ArrowDown" ? 1 : 2)) % 3
+                    ]?.focus();
+                }
+            }}
+        >
+            <button
+                type="button"
+                className="locale-trigger"
+                ref={trigger}
                 aria-label="Language / Langue / اللغة"
-                value={selected}
-                onChange={(event) => setLanguage(event.target.value)}
+                aria-haspopup="menu"
+                aria-expanded={open}
+                aria-controls={id}
+                onClick={() => setOpen(!open)}
+                onKeyDown={(e) => {
+                    if (!open && ["ArrowDown", "ArrowUp"].includes(e.key)) {
+                        e.preventDefault();
+                        setOpen(true);
+                    }
+                }}
             >
-                <option value="fr">FR · Français</option>
-                <option value="ar">AR · العربية</option>
-                <option value="en">EN · English</option>
-            </select>
+                <Flag code={selected} />
+                <span>{selected.toUpperCase()}</span>
+                <ChevronDown size={14} />
+            </button>
+            {open && (
+                <div
+                    className="locale-menu"
+                    role="menu"
+                    id={id}
+                    aria-label="Language / Langue / اللغة"
+                >
+                    {languages.map(({ code, name, country }) => (
+                        <button
+                            key={code}
+                            type="button"
+                            role="menuitemradio"
+                            aria-checked={selected === code}
+                            lang={code}
+                            onClick={() => {
+                                setLanguage(code);
+                                close();
+                            }}
+                        >
+                            <Flag code={code} />
+                            <span
+                                className="locale-name"
+                                dir={code === "ar" ? "rtl" : "ltr"}
+                            >
+                                {name}
+                                <small>{country}</small>
+                            </span>
+                            {selected === code && <Check size={16} />}
+                        </button>
+                    ))}
+                </div>
+            )}
         </div>
     );
 }

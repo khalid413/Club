@@ -1,0 +1,833 @@
+import React, { useEffect, useState } from "react";
+import {
+    Star,
+    MessageSquare,
+    ShieldCheck,
+    RotateCcw,
+    Plus,
+    History,
+} from "lucide-react";
+import { t, localeTag } from "./i18n";
+
+function ErrorMessage({ error }) {
+    return error ? (
+        <div className="error" role="alert">
+            {t(error)}
+        </div>
+    ) : null;
+}
+export function RemarkBadge({ member }) {
+    const count = Number(member.remark_count || 0);
+    return (
+        <span
+            className={`badge remark-level-${member.banned_at ? 3 : Math.min(count, 3)}`}
+        >
+            {member.banned_at ? t("Banned") : t("{count} remarks", { count })}
+        </span>
+    );
+}
+export function Norms({ api, norms, refresh }) {
+    const blank = { title: "", points: 1, active: true };
+    const [form, setForm] = useState(blank),
+        [error, setError] = useState(""),
+        [busy, setBusy] = useState(false);
+    async function save(event) {
+        event.preventDefault();
+        setBusy(true);
+        setError("");
+        try {
+            await api(form.id ? `admin/norms/${form.id}` : "admin/norms", {
+                method: form.id ? "PATCH" : "POST",
+                body: {
+                    ...form,
+                    points: Number(form.points),
+                    active: Boolean(form.active),
+                },
+            });
+            setForm(blank);
+            await refresh();
+        } catch (e) {
+            setError(e.message);
+        } finally {
+            setBusy(false);
+        }
+    }
+    return (
+        <div className="community-grid">
+            <section className="panel community-card">
+                <h2>{t(form.id ? "Edit norm" : "Create norm")}</h2>
+                <p className="muted">
+                    {t(
+                        "Each norm is worth 1 to 10 points. Previous awards keep their original value.",
+                    )}
+                </p>
+                <form onSubmit={save} className="community-form">
+                    <ErrorMessage error={error} />
+                    <label>
+                        {t("Norm title")}
+                        <input
+                            required
+                            maxLength={150}
+                            value={form.title}
+                            onChange={(e) =>
+                                setForm({ ...form, title: e.target.value })
+                            }
+                        />
+                    </label>
+                    <label>
+                        {t("Points")}
+                        <input
+                            type="number"
+                            required
+                            min="1"
+                            max="10"
+                            value={form.points}
+                            onChange={(e) =>
+                                setForm({ ...form, points: e.target.value })
+                            }
+                        />
+                    </label>
+                    <label className="check-option">
+                        <input
+                            type="checkbox"
+                            checked={Boolean(form.active)}
+                            onChange={(e) =>
+                                setForm({ ...form, active: e.target.checked })
+                            }
+                        />
+                        {t("Active")}
+                    </label>
+                    <div className="community-actions">
+                        <button disabled={busy} className="button primary">
+                            <Plus size={16} />
+                            {t("Save norm")}
+                        </button>
+                        {form.id && (
+                            <button
+                                type="button"
+                                className="button secondary"
+                                onClick={() => setForm(blank)}
+                            >
+                                {t("Cancel")}
+                            </button>
+                        )}
+                    </div>
+                </form>
+            </section>
+            <section className="panel community-card">
+                <h2>{t("Norms")}</h2>
+                <div className="community-list">
+                    {norms.length ? (
+                        norms.map((norm) => (
+                            <div className="community-list-row" key={norm.id}>
+                                <div>
+                                    <strong>{norm.title}</strong>
+                                    <small>
+                                        {t(norm.active ? "Active" : "Inactive")}
+                                    </small>
+                                </div>
+                                <span className="score-pill">
+                                    +{norm.points}
+                                </span>
+                                <button
+                                    className="button secondary small"
+                                    onClick={() => {
+                                        setForm(norm);
+                                        setError("");
+                                    }}
+                                >
+                                    {t("Edit")}
+                                </button>
+                            </div>
+                        ))
+                    ) : (
+                        <p className="muted">
+                            {t(
+                                "Create your first norm to start awarding stars.",
+                            )}
+                        </p>
+                    )}
+                </div>
+            </section>
+        </div>
+    );
+}
+export function AwardDialog({ api, Modal, member, day, norms, saved, close }) {
+    const [selected, setSelected] = useState([]),
+        [error, setError] = useState(""),
+        [busy, setBusy] = useState(false);
+    const active = norms.filter((n) => n.active),
+        points = active
+            .filter((n) => selected.includes(n.id))
+            .reduce((sum, n) => sum + Number(n.points), 0);
+    return (
+        <Modal
+            title={t("Award a star")}
+            subtitle={`${member.name} · ${day}`}
+            close={close}
+        >
+            <form
+                className="community-form community-card"
+                onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (busy) return;
+                    setBusy(true);
+                    setError("");
+                    try {
+                        await api(`admin/users/${member.id}/awards`, {
+                            method: "POST",
+                            body: { day, norm_ids: selected },
+                        });
+                        saved(t("Star awarded."));
+                    } catch (e) {
+                        setError(e.message);
+                    } finally {
+                        setBusy(false);
+                    }
+                }}
+            >
+                <ErrorMessage error={error} />
+                <p>
+                    {t(
+                        "Choose the norms earned. You can award several stars on the same day.",
+                    )}
+                </p>
+                {active.length ? (
+                    active.map((norm) => (
+                        <label className="norm-option" key={norm.id}>
+                            <input
+                                type="checkbox"
+                                checked={selected.includes(norm.id)}
+                                onChange={(e) =>
+                                    setSelected(
+                                        e.target.checked
+                                            ? [...selected, norm.id]
+                                            : selected.filter(
+                                                  (id) => id !== norm.id,
+                                              ),
+                                    )
+                                }
+                            />
+                            <span>{norm.title}</span>
+                            <strong>+{norm.points}</strong>
+                        </label>
+                    ))
+                ) : (
+                    <p className="muted">
+                        {t(
+                            "Ask an administrator to create active norms first.",
+                        )}
+                    </p>
+                )}
+                <div className="award-total">
+                    <Star size={24} />
+                    <strong>
+                        {t("One star · {points} points", { points })}
+                    </strong>
+                </div>
+                <button
+                    className="button primary"
+                    disabled={busy || !selected.length}
+                >
+                    {t("Award a star")}
+                </button>
+            </form>
+        </Modal>
+    );
+}
+export function RemarkDialog({ api, Modal, member, day, saved, close }) {
+    const [body, setBody] = useState(""),
+        [error, setError] = useState(""),
+        [busy, setBusy] = useState(false);
+    return (
+        <Modal
+            title={t("Add a remark")}
+            subtitle={`${member.name} · ${day}`}
+            close={close}
+        >
+            <form
+                className="community-card community-form"
+                onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (busy) return;
+                    setBusy(true);
+                    setError("");
+                    try {
+                        const result = await api(
+                            `admin/users/${member.id}/remarks`,
+                            { method: "POST", body: { day, body } },
+                        );
+                        saved(
+                            t(
+                                result.banned
+                                    ? "Third remark recorded. This member is now banned."
+                                    : "Remark recorded.",
+                            ),
+                        );
+                    } catch (e) {
+                        setError(e.message);
+                    } finally {
+                        setBusy(false);
+                    }
+                }}
+            >
+                <ErrorMessage error={error} />
+                <RemarkBadge member={member} />
+                <p>
+                    {t(
+                        "The third active remark automatically bans this member from attendance.",
+                    )}
+                </p>
+                <label>
+                    {t("Describe the incident")}
+                    <textarea
+                        required
+                        maxLength={3000}
+                        rows={5}
+                        value={body}
+                        onChange={(e) => setBody(e.target.value)}
+                    />
+                </label>
+                <button className="button destructive" disabled={busy}>
+                    {t("Save remark")}
+                </button>
+            </form>
+        </Modal>
+    );
+}
+export function HistoryDialog({ api, Modal, member, close }) {
+    const [data, setData] = useState(null),
+        [error, setError] = useState("");
+    useEffect(() => {
+        let live = true;
+        api(`members/${member.id}/history`)
+            .then((data) => {
+                if (live) setData(data);
+            })
+            .catch((e) => {
+                if (live) setError(e.message);
+            });
+        return () => {
+            live = false;
+        };
+    }, [member.id]);
+    return (
+        <Modal
+            title={t("Member history")}
+            subtitle={member.name}
+            close={close}
+            wide
+        >
+            <div className="community-card">
+                <ErrorMessage error={error} />
+                {!data && !error && <p role="status">{t("Loading…")}</p>}
+                {data && (
+                    <>
+                        <div className="award-total">
+                            <Star />
+                            <strong>
+                                {t("{stars} stars · {points} points", {
+                                    stars: data.awards.length,
+                                    points: data.awards.reduce(
+                                        (sum, a) => sum + Number(a.points),
+                                        0,
+                                    ),
+                                })}
+                            </strong>
+                        </div>
+                        <h3>{t("Stars")}</h3>
+                        <div className="community-list">
+                            {data.awards.length ? (
+                                data.awards.map((award) => (
+                                    <article
+                                        key={award.id}
+                                        className="history-entry"
+                                    >
+                                        <strong>
+                                            ⭐ +{award.points} · {award.day}
+                                        </strong>
+                                        <small>
+                                            {award.author} ·{" "}
+                                            {new Date(
+                                                award.created_at.replace(
+                                                    " ",
+                                                    "T",
+                                                ),
+                                            ).toLocaleString(localeTag())}
+                                        </small>
+                                        <ul>
+                                            {award.items.map((item) => (
+                                                <li key={item.id}>
+                                                    {item.title}{" "}
+                                                    <strong>
+                                                        +{item.points}
+                                                    </strong>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </article>
+                                ))
+                            ) : (
+                                <p className="muted">{t("No stars yet.")}</p>
+                            )}
+                        </div>
+                        <h3>{t("Remarks")}</h3>
+                        <div className="community-list">
+                            {data.remarks.length ? (
+                                data.remarks.map((remark) => (
+                                    <article
+                                        key={remark.id}
+                                        className="history-entry"
+                                    >
+                                        <strong>
+                                            {remark.day} · {remark.author}
+                                        </strong>
+                                        <p className="preserve-lines">
+                                            {remark.body}
+                                        </p>
+                                        <small>
+                                            {remark.archived_at
+                                                ? `${t("Archived after reactivation")} · ${remark.archived_by_name} · ${remark.archived_at}`
+                                                : t("Active remark")}
+                                        </small>
+                                    </article>
+                                ))
+                            ) : (
+                                <p className="muted">{t("No remarks.")}</p>
+                            )}
+                        </div>
+                    </>
+                )}
+            </div>
+        </Modal>
+    );
+}
+export function Leaderboard({ members, admin, history, reactivate, busy }) {
+    const [jail, setJail] = useState(false),
+        [query, setQuery] = useState("");
+    const all = members.filter(
+        (m) => m.role === "member" && m.status !== "pending",
+    );
+    const rows = all
+        .filter(
+            (m) =>
+                Boolean(m.banned_at) === jail &&
+                `${m.name} ${m.email}`
+                    .toLowerCase()
+                    .includes(query.toLowerCase()),
+        )
+        .sort((a, b) => Number(b.score) - Number(a.score));
+    return (
+        <section className="panel">
+            <div className="attendance-top">
+                <div>
+                    <h2>{t(jail ? "Jail" : "Leaderboard")}</h2>
+                    <p>
+                        {t(
+                            jail
+                                ? "Reactivate members and reset their active remarks. History is preserved."
+                                : "Celebrate each member’s contribution to the club.",
+                        )}
+                    </p>
+                </div>
+                <div className="community-actions">
+                    <button
+                        className={`button ${!jail ? "primary" : "secondary"}`}
+                        onClick={() => setJail(false)}
+                    >
+                        {t("Leaderboard")}
+                    </button>
+                    <button
+                        className={`button ${jail ? "primary" : "secondary"}`}
+                        onClick={() => setJail(true)}
+                    >
+                        {t("Jail")} ({all.filter((m) => m.banned_at).length})
+                    </button>
+                </div>
+            </div>
+            <div className="table-tools">
+                <input
+                    aria-label={t("Search members")}
+                    placeholder={t("Search members…")}
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                />
+            </div>
+            <div className="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>{t("MEMBER")}</th>
+                            <th>{t("Points")}</th>
+                            <th>{t("Stars")}</th>
+                            <th>{t("Remarks")}</th>
+                            <th>{t("Actions")}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {rows.map((m, index) => (
+                            <tr key={m.id}>
+                                <td>{index + 1}</td>
+                                <td>
+                                    <strong>{m.name}</strong>
+                                    <small className="block muted">
+                                        {m.email}
+                                    </small>
+                                </td>
+                                <td>
+                                    <strong className="score-pill">
+                                        {m.score}
+                                    </strong>
+                                </td>
+                                <td>⭐ {m.stars}</td>
+                                <td>
+                                    <RemarkBadge member={m} />
+                                </td>
+                                <td>
+                                    <div className="community-actions">
+                                        <button
+                                            className="button secondary small"
+                                            onClick={() => history(m)}
+                                        >
+                                            <History size={15} />
+                                            {t("History")}
+                                        </button>
+                                        {jail && admin && (
+                                            <button
+                                                className="button primary small"
+                                                disabled={busy}
+                                                onClick={() => reactivate(m)}
+                                            >
+                                                <RotateCcw size={15} />
+                                                {t("Reactivate")}
+                                            </button>
+                                        )}
+                                    </div>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+            {!rows.length && (
+                <p className="community-card muted">
+                    {t(jail ? "No banned members." : "No matching members")}
+                </p>
+            )}
+        </section>
+    );
+}
+export function UsersPage({ members, changeRole, edit, busy }) {
+    const [query, setQuery] = useState("");
+    return (
+        <section className="panel">
+            <div className="attendance-top">
+                <div>
+                    <h2>{t("Users")}</h2>
+                    <p>{t("Manage member, staff and administrator access.")}</p>
+                </div>
+            </div>
+            <div className="table-tools">
+                <input
+                    aria-label={t("Search users")}
+                    placeholder={t("Search users")}
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                />
+            </div>
+            <div className="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>{t("Full name")}</th>
+                            <th>{t("Role")}</th>
+                            <th>{t("STATUS")}</th>
+                            <th>{t("Actions")}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {members
+                            .filter((m) =>
+                                `${m.name} ${m.email}`
+                                    .toLowerCase()
+                                    .includes(query.toLowerCase()),
+                            )
+                            .map((m) => (
+                                <tr key={m.id}>
+                                    <td>
+                                        <strong>{m.name}</strong>
+                                        <small className="block muted">
+                                            {m.email}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <span className="badge">
+                                            <ShieldCheck size={13} />
+                                            {t(m.role)}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {m.banned_at ? (
+                                            <RemarkBadge member={m} />
+                                        ) : (
+                                            t(m.status)
+                                        )}
+                                    </td>
+                                    <td>
+                                        <div className="community-actions">
+                                            {["member", "staff", "admin"]
+                                                .filter(
+                                                    (role) => role !== m.role,
+                                                )
+                                                .map((role) => (
+                                                    <button
+                                                        key={role}
+                                                        className="button secondary small"
+                                                        disabled={
+                                                            busy ||
+                                                            m.status !==
+                                                                "active" ||
+                                                            Boolean(m.banned_at)
+                                                        }
+                                                        onClick={() =>
+                                                            changeRole(m, role)
+                                                        }
+                                                    >
+                                                        {t("Make {role}", {
+                                                            role: t(role),
+                                                        })}
+                                                    </button>
+                                                ))}
+                                            {m.role !== "admin" &&
+                                                !m.banned_at && (
+                                                    <button
+                                                        className="button secondary small"
+                                                        onClick={() => edit(m)}
+                                                    >
+                                                        {t("Manage")}
+                                                    </button>
+                                                )}
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    );
+}
+export function Complaints({ api, admin, events }) {
+    const [rows, setRows] = useState([]),
+        [error, setError] = useState(""),
+        [busy, setBusy] = useState(false),
+        [loaded, setLoaded] = useState(false);
+    const [form, setForm] = useState({ subject: "", body: "", event_id: "" }),
+        [responses, setResponses] = useState({});
+    async function load() {
+        const data = await api("complaints");
+        setRows(data);
+        setLoaded(true);
+    }
+    useEffect(() => {
+        load().catch((e) => setError(e.message));
+    }, []);
+    async function submit(e) {
+        e.preventDefault();
+        if (busy) return;
+        setBusy(true);
+        setError("");
+        try {
+            await api("complaints", {
+                method: "POST",
+                body: { ...form, event_id: form.event_id || null },
+            });
+            setForm({ subject: "", body: "", event_id: "" });
+            await load();
+        } catch (e) {
+            setError(e.message);
+        } finally {
+            setBusy(false);
+        }
+    }
+    return (
+        <div className={admin ? "" : "community-grid"}>
+            <ErrorMessage error={error} />
+            {!admin && (
+                <section className="panel community-card">
+                    <h2>{t("Send feedback")}</h2>
+                    <form className="community-form" onSubmit={submit}>
+                        <label>
+                            {t("About")}
+                            <select
+                                value={form.event_id}
+                                onChange={(e) =>
+                                    setForm({
+                                        ...form,
+                                        event_id: e.target.value,
+                                    })
+                                }
+                            >
+                                <option value="">
+                                    {t("The club in general")}
+                                </option>
+                                {events.map((event) => (
+                                    <option value={event.id} key={event.id}>
+                                        {event.title}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                        <label>
+                            {t("Subject")}
+                            <input
+                                required
+                                maxLength={150}
+                                value={form.subject}
+                                onChange={(e) =>
+                                    setForm({
+                                        ...form,
+                                        subject: e.target.value,
+                                    })
+                                }
+                            />
+                        </label>
+                        <label>
+                            {t("Your feedback")}
+                            <textarea
+                                required
+                                maxLength={5000}
+                                rows={6}
+                                value={form.body}
+                                onChange={(e) =>
+                                    setForm({ ...form, body: e.target.value })
+                                }
+                            />
+                        </label>
+                        <button className="button primary" disabled={busy}>
+                            <MessageSquare size={16} />
+                            {t("Send feedback")}
+                        </button>
+                    </form>
+                </section>
+            )}
+            <section className="panel community-card">
+                <h2>{t(admin ? "Member feedback" : "My feedback")}</h2>
+                <div className="community-list">
+                    {!loaded && !error && <p>{t("Loading…")}</p>}
+                    {loaded && !rows.length && (
+                        <p className="muted">{t("No feedback yet.")}</p>
+                    )}
+                    {rows.map((row) => (
+                        <article key={row.id} className="history-entry">
+                            <div className="community-actions">
+                                <strong>{row.subject}</strong>
+                                <span className="badge">{t(row.status)}</span>
+                            </div>
+                            <small>
+                                {row.member_name} ·{" "}
+                                {row.event_title || t("The club in general")} ·{" "}
+                                {row.created_at}
+                            </small>
+                            <p className="preserve-lines">{row.body}</p>
+                            {row.reply && (
+                                <blockquote className="feedback-reply">
+                                    <strong>{t("Administrator reply")}</strong>
+                                    <p className="preserve-lines">
+                                        {row.reply}
+                                    </p>
+                                </blockquote>
+                            )}
+                            {admin && (
+                                <form
+                                    className="community-form"
+                                    onSubmit={async (e) => {
+                                        e.preventDefault();
+                                        if (busy) return;
+                                        setBusy(true);
+                                        setError("");
+                                        try {
+                                            await api(
+                                                `admin/complaints/${row.id}`,
+                                                {
+                                                    method: "PATCH",
+                                                    body: responses[row.id] || {
+                                                        reply: row.reply || "",
+                                                        status: row.status,
+                                                    },
+                                                },
+                                            );
+                                            await load();
+                                        } catch (e) {
+                                            setError(e.message);
+                                        } finally {
+                                            setBusy(false);
+                                        }
+                                    }}
+                                >
+                                    <label>
+                                        {t("Reply")}
+                                        <textarea
+                                            required
+                                            rows={3}
+                                            maxLength={5000}
+                                            value={
+                                                responses[row.id]?.reply ??
+                                                row.reply ??
+                                                ""
+                                            }
+                                            onChange={(e) =>
+                                                setResponses({
+                                                    ...responses,
+                                                    [row.id]: {
+                                                        status: row.status,
+                                                        ...responses[row.id],
+                                                        reply: e.target.value,
+                                                    },
+                                                })
+                                            }
+                                        />
+                                    </label>
+                                    <label>
+                                        {t("Status")}
+                                        <select
+                                            aria-label={t("Status")}
+                                            value={
+                                                responses[row.id]?.status ??
+                                                row.status
+                                            }
+                                            onChange={(e) =>
+                                                setResponses({
+                                                    ...responses,
+                                                    [row.id]: {
+                                                        reply: row.reply || "",
+                                                        ...responses[row.id],
+                                                        status: e.target.value,
+                                                    },
+                                                })
+                                            }
+                                        >
+                                            <option value="open">
+                                                {t("open")}
+                                            </option>
+                                            <option value="resolved">
+                                                {t("resolved")}
+                                            </option>
+                                        </select>
+                                    </label>
+                                    <button
+                                        className="button primary small"
+                                        disabled={busy}
+                                    >
+                                        {t("Save reply")}
+                                    </button>
+                                </form>
+                            )}
+                        </article>
+                    ))}
+                </div>
+            </section>
+        </div>
+    );
+}

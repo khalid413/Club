@@ -8,7 +8,7 @@ test("admin workspace, event creation, member login and mobile layout", async ({
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.setViewportSize({ width: 1440, height: 1000 });
-    await page.goto("/");
+    await page.goto("/space");
     await expect(
         page.getByRole("heading", { name: "Welcome back." }),
     ).toBeVisible();
@@ -22,6 +22,10 @@ test("admin workspace, event creation, member login and mobile layout", async ({
     await expect(
         page.getByRole("heading", { name: "Attendance.", exact: true }),
     ).toBeVisible();
+    await page
+        .getByRole("button", { name: /: [1-9][0-9]* check-ins/ })
+        .first()
+        .click();
     await expect(page.locator("tbody tr").first()).toBeVisible();
     await page.screenshot({
         path: "test-results/attendance-desktop.png",
@@ -134,7 +138,7 @@ test("member QR image is readable by the admin and offline navigation is safe", 
     page,
     context,
 }, testInfo) => {
-    await page.goto("/");
+    await page.goto("/space");
     await page.getByLabel("Email or phone number").fill("sara@example.com");
     await page
         .getByLabel("Password", { exact: true })

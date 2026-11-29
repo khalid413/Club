@@ -4,11 +4,11 @@
     "short_name": "Club",
     "description": "Votre espace membre, vos événements et vos présences.",
     "lang": "fr",
-    "start_url": "/",
+    "start_url": "/space",
     "scope": "/",
     "display": "standalone",
-    "background_color": "#f7f8fa",
-    "theme_color": "#184d40",
+    "background_color": "#f8fafc",
+    "theme_color": "#1d4ed8",
     "icons": [
         {
             "src": "/icons/icon-192.png",

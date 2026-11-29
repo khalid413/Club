@@ -1,0 +1,112 @@
+.locale-picker {
+    position: relative;
+    flex-shrink: 0;
+    color: #14335d;
+}
+.locale-picker .locale-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid #dbe5f4;
+    border-radius: 999px;
+    padding: 9px 12px;
+    min-height: 42px;
+    background: #fff;
+    color: #14335d;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+        background 0.2s,
+        box-shadow 0.2s;
+}
+.locale-picker .locale-trigger:hover,
+.locale-trigger[aria-expanded="true"] {
+    background: #eff5ff;
+    box-shadow: 0 3px 14px #153c6b10;
+}
+.locale-picker .locale-flag {
+    width: 27px;
+    height: 18px;
+    flex-shrink: 0;
+    border-radius: 3px;
+    box-shadow: 0 0 0 1px #102e5014;
+    overflow: hidden;
+}
+.locale-picker .locale-menu {
+    position: absolute;
+    inset-inline-end: 0;
+    top: calc(100% + 10px);
+    z-index: 1000;
+    width: 210px;
+    padding: 6px;
+    border: 1px solid #e0e8f4;
+    border-radius: 18px;
+    background: white;
+    box-shadow: 0 16px 50px #12336124;
+    animation: locale-open 0.16s ease-out;
+}
+.locale-picker .locale-menu button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: #17365e;
+    cursor: pointer;
+    font: inherit;
+    text-align: start;
+}
+.locale-picker .locale-menu button:hover,
+.locale-picker .locale-menu button:focus-visible {
+    background: #f0f5fd;
+}
+.locale-picker .locale-menu button[aria-checked="true"] {
+    background: #eaf2ff;
+    color: #1455d9;
+}
+.locale-name {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 650;
+}
+.locale-name small {
+    display: block;
+    margin-top: 2px;
+    color: #677d9c;
+    font-size: 10px;
+    font-weight: 400;
+}
+.locale-picker button:focus-visible {
+    outline: 2px solid #1c63ec;
+    outline-offset: 3px;
+}
+@keyframes locale-open {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .locale-picker .locale-menu {
+        animation: none;
+    }
+    .locale-picker .locale-trigger {
+        transition: none;
+    }
+}
+@media (max-width: 600px) {
+    .locale-picker .locale-trigger {
+        padding: 8px;
+        gap: 5px;
+    }
+}
