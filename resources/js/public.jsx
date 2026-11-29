@@ -20,6 +20,7 @@ import { useLocale, setLanguage, LanguageSwitcher } from "./i18n";
 import { siteText, contentUrl } from "./siteWords";
 import "../css/public.css";
 import TeamCarousel from "./TeamCarousel";
+import fixedContents from "./siteContent.json";
 
 const requestedLanguage = new URLSearchParams(location.search).get("lang");
 if (["fr", "ar", "en"].includes(requestedLanguage))
@@ -125,7 +126,11 @@ function Lightbox({ photos, index, setIndex, close, locale, tr }) {
 function Website() {
     const locale = useLocale(),
         tr = (key) => siteText(locale, key),
-        [data, setData] = useState(null),
+        [data, setData] = useState({
+            contents: fixedContents,
+            contact: {},
+            has_space: false,
+        }),
         [error, setError] = useState(false),
         [menu, setMenu] = useState(false),
         [filter, setFilter] = useState("All"),
@@ -139,7 +144,13 @@ function Website() {
                 if (!r.ok) throw Error();
                 return r.json();
             })
-            .then(setData)
+            .then((dynamic) =>
+                setData({
+                    ...dynamic,
+                    contact: {},
+                    contents: [...fixedContents, ...dynamic.contents],
+                }),
+            )
             .catch(() => setError(true));
     };
     useEffect(load, []);

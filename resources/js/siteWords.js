@@ -1,4 +1,13 @@
 export const siteWords = {
+    "The public pages have a fixed design. Manage team profiles here and public activities in Events.":
+        [
+            "Les pages publiques ont un design fixe. Gérez les profils de l’équipe ici et les activités publiques dans Événements.",
+            "للصفحات العامة تصميم ثابت. أدر ملفات الفريق هنا والأنشطة العامة من صفحة الفعاليات.",
+        ],
+    "Manage the team displayed on your public website.": [
+        "Gérez l’équipe présentée sur votre site public.",
+        "أدر الفريق المعروض على موقعك العام.",
+    ],
     "Previous team members": ["Membres précédents", "الأعضاء السابقون"],
     "Manage team members": [
         "Gérer les membres de l’équipe",

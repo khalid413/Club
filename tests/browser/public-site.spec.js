@@ -96,7 +96,7 @@ test("public pages, three languages, albums and registration entry", async ({
     expect(errors).toEqual([]);
 });
 
-test("admin publishes translated content and photos, then returns between site and space", async ({
+test("admin manages only the team and returns between site and space", async ({
     page,
     browser,
 }) => {
@@ -115,60 +115,15 @@ test("admin publishes translated content and photos, then returns between site a
         .locator(".sidebar nav")
         .getByRole("button", { name: "Public website", exact: true })
         .click();
-    await page
-        .getByRole("button", { name: "New content", exact: true })
-        .click();
-    const slug = `browser-news-${Date.now()}`;
-    await page.getByLabel("Slug", { exact: true }).fill(slug);
-    const titles = {
-        fr: "Une nouvelle rencontre " + slug,
-        ar: "لقاء جديد " + slug,
-        en: "A new gathering " + slug,
-    };
-    for (const [lang, button] of [
-        ["fr", "Français"],
-        ["ar", "العربية"],
-        ["en", "English"],
-    ]) {
-        await page.getByRole("button", { name: button, exact: true }).click();
-        await page.getByLabel("Title", { exact: true }).fill(titles[lang]);
-        await page
-            .getByLabel("Summary", { exact: true })
-            .fill(titles[lang] + " — club");
-        await page
-            .getByLabel("Body", { exact: true })
-            .fill(titles[lang] + " <script>alert(1)</script>");
-    }
-    await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(page.getByLabel("Slug", { exact: true })).toBeDisabled();
-    await page
-        .getByLabel("Upload photo", { exact: true })
-        .setInputFiles("public/images/club/club-logo.png");
-    await page.locator(".site-media-editor form button").click();
-    await expect(page.locator(".site-media-grid img")).toHaveCount(1);
-    const media = await page
-        .locator(".site-media-grid img")
-        .getAttribute("src");
-    const guest = await browser.newContext({ baseURL });
-    expect((await guest.request.get(media)).status()).toBe(404);
-    expect((await guest.request.get("/news/" + slug)).status()).toBe(404);
-    await page.getByLabel("Publish", { exact: true }).check();
-    await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect(
-        page.locator(".site-content-item").filter({ hasText: titles.en }),
-    ).toContainText("Published");
-    expect((await guest.request.get(media)).status()).toBe(200);
-    const publicPage = await guest.newPage();
-    await publicPage.goto("/news/" + slug + "?lang=ar");
-    await expect(publicPage.locator("h1")).toHaveText(titles.ar);
-    await expect(publicPage.locator(".site-prose")).toContainText(
-        "<script>alert(1)</script>",
-    );
-    await expect(publicPage.locator(".site-prose script")).toHaveCount(0);
-    await page.screenshot({
-        path: "test-results/public-editor-desktop.png",
-        fullPage: true,
-    });
+        page.getByRole("button", { name: "New content", exact: true }),
+    ).toHaveCount(0);
+    await expect(
+        page.getByRole("button", { name: "Settings", exact: true }),
+    ).toHaveCount(0);
+    await expect(
+        page.getByRole("button", { name: "Add team member", exact: true }),
+    ).toBeVisible();
     await page
         .locator(".topbar")
         .getByRole("link", { name: "View website", exact: true })
@@ -196,7 +151,6 @@ test("admin publishes translated content and photos, then returns between site a
         .click();
     await expect(page.locator(".mobile-nav")).toBeVisible();
     expect(errors).toEqual([]);
-    await guest.close();
 });
 
 test("only unlimited public events appear and activity layout mirrors in Arabic", async ({
@@ -292,9 +246,6 @@ test("About editor saves team photos and carousel loops through a dynamic seven-
         await page
             .locator(".sidebar nav")
             .getByRole("button", { name: "Public website", exact: true })
-            .click();
-        await page
-            .getByRole("button", { name: "Team members", exact: true })
             .click();
         await expect(
             page.getByRole("button", { name: "Add team member", exact: true }),
@@ -417,4 +368,26 @@ test("About editor saves team photos and carousel loops through a dynamic seven-
                 });
         }, ids);
     }
+});
+
+test("fixed pages and ZIP albums remain available when the dynamic feed fails", async ({
+    page,
+}) => {
+    await page.route("**/api/public/site", (route) =>
+        route.fulfill({ status: 503, body: "Unavailable" }),
+    );
+    await page.goto("/about?lang=fr");
+    await expect(page.locator(".editorial-grid h2")).toHaveText([
+        "Notre mission",
+        "Notre vision",
+        "Nos valeurs",
+    ]);
+    await page.goto("/albums/rencontres-du-club?lang=en");
+    await expect(page.locator(".site-gallery img")).toHaveCount(9);
+    await expect(page.locator(".site-gallery img").first()).toHaveAttribute(
+        "src",
+        /images\/club/,
+    );
+    await page.locator(".site-gallery button").first().click();
+    await expect(page.getByRole("dialog")).toBeVisible();
 });

@@ -35,7 +35,6 @@ Route::prefix('api')->group(function () {
             Route::delete('site/content/{content}', [Site::class, 'destroy']);
             Route::post('site/content/{content}/photos', [Site::class, 'upload']);
             Route::delete('site/content/{content}/photos/{photo}', [Site::class, 'removePhoto']);
-            Route::patch('site/contact', [Site::class, 'contact']);
             Route::patch('users/{user}/role', [Community::class, 'role']);
             Route::post('users/{user}/reactivate', [Community::class, 'reactivate']);
             Route::post('norms', [Community::class, 'saveNorm']);
