@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
+    UserRound,
     CalendarDays,
     Clock3,
     ArrowRight,
@@ -124,6 +125,9 @@ function Lightbox({ photos, index, setIndex, close, locale, tr }) {
     );
 }
 function Website() {
+    const header = useRef(null),
+        menuButton = useRef(null);
+    const [headerHidden, setHeaderHidden] = useState(false);
     const locale = useLocale(),
         tr = (key) => siteText(locale, key),
         [data, setData] = useState({
@@ -155,6 +159,34 @@ function Website() {
     };
     useEffect(load, []);
     useEffect(() => {
+        let last = window.scrollY,
+            frame = null;
+        const scroll = () => {
+            if (frame !== null) return;
+            frame = requestAnimationFrame(() => {
+                const current = Math.max(0, window.scrollY);
+                if (
+                    menu ||
+                    header.current?.contains(document.activeElement) ||
+                    current < 80
+                ) {
+                    setHeaderHidden(false);
+                    last = current;
+                } else if (Math.abs(current - last) > 8) {
+                    setHeaderHidden(current > last);
+                    last = current;
+                }
+                frame = null;
+            });
+        };
+        if (menu) setHeaderHidden(false);
+        window.addEventListener("scroll", scroll, { passive: true });
+        return () => {
+            window.removeEventListener("scroll", scroll);
+            if (frame !== null) cancelAnimationFrame(frame);
+        };
+    }, [menu]);
+    useEffect(() => {
         document.title = `${tr(routes.find((r) => r[0] === section)?.[1] || "Home")} · Club Élite des Jeunes`;
         const url = new URL(location.href);
         url.searchParams.set("lang", locale);
@@ -181,7 +213,11 @@ function Website() {
     }, [data, section, filter, locale]);
     useEffect(() => {
         const key = (e) => {
-            if (e.key === "Escape") setMenu(false);
+            if (e.key === "Escape") {
+                setMenu(false);
+                if (header.current?.contains(document.activeElement))
+                    menuButton.current?.focus();
+            }
         };
         window.addEventListener("keydown", key);
         return () => window.removeEventListener("keydown", key);
@@ -462,7 +498,11 @@ function Website() {
             <a className="site-skip" href="#main">
                 {tr("Skip to content")}
             </a>
-            <header className="site-header">
+            <header
+                ref={header}
+                className={`site-header ${headerHidden && !menu ? "is-scroll-hidden" : ""}`}
+                onFocusCapture={() => setHeaderHidden(false)}
+            >
                 <a
                     className="site-brand"
                     href={href("/")}
@@ -480,10 +520,14 @@ function Website() {
                 </a>
                 <button
                     className="site-menu-toggle"
+                    ref={menuButton}
                     aria-label={tr(menu ? "Close" : "Menu")}
                     aria-expanded={menu}
                     aria-controls="site-navigation"
-                    onClick={() => setMenu(!menu)}
+                    onClick={() => {
+                        setHeaderHidden(false);
+                        setMenu(!menu);
+                    }}
                 >
                     {menu ? <X /> : <Menu />}
                 </button>
@@ -494,6 +538,7 @@ function Website() {
                 >
                     {routes.slice(1, 6).map(([path, label]) => (
                         <a
+                            className="site-desktop-link"
                             key={path}
                             href={href("/" + path)}
                             aria-current={section === path ? "page" : undefined}
@@ -501,28 +546,88 @@ function Website() {
                             {tr(label)}
                         </a>
                     ))}
-                    <a className="site-mobile-account" href={href("/space")}>
-                        {tr(data?.has_space ? "My space" : "Sign in")}
-                    </a>
-                    {!data?.has_space && (
+                    <div className="mobile-menu-primary">
+                        {[
+                            ["/", "Home", !section],
+                            [
+                                "/activities",
+                                "Matches",
+                                section === "activities",
+                            ],
+                            [
+                                "/about",
+                                "Teams",
+                                section === "about" &&
+                                    location.hash === "#team",
+                            ],
+                            ["/news", "News", section === "news"],
+                        ].map(([path, label, active]) => (
+                            <a
+                                key={label}
+                                href={
+                                    href(path) +
+                                    (label === "Teams" ? "#team" : "")
+                                }
+                                aria-current={active ? "page" : undefined}
+                                onClick={() => setMenu(false)}
+                            >
+                                {tr(label)}
+                                <ArrowRight size={18} aria-hidden="true" />
+                            </a>
+                        ))}
+                    </div>
+                    <div className="mobile-menu-secondary">
+                        {[
+                            ["about", "About"],
+                            ["programs", "Programs"],
+                            ["albums", "Albums"],
+                            ["achievements", "Achievements"],
+                            ["contact", "Contact"],
+                        ].map(([path, label]) => (
+                            <a
+                                key={path}
+                                href={href("/" + path)}
+                                onClick={() => setMenu(false)}
+                            >
+                                {tr(label)}
+                            </a>
+                        ))}
+                    </div>
+                    <div className="mobile-menu-account">
                         <a
-                            className="site-mobile-account"
-                            href={href("/space") + "&register=1"}
+                            className="site-button"
+                            href={
+                                data.has_space
+                                    ? href("/space")
+                                    : href("/space") + "&register=1"
+                            }
                         >
-                            {tr("Join the club")}
+                            {tr(data.has_space ? "My space" : "Join the club")}
                         </a>
-                    )}
-                    <a
-                        className="site-mobile-account"
-                        href={href("/achievements")}
-                    >
-                        {tr("Achievements")}
-                    </a>
-                    <a className="site-mobile-account" href={href("/contact")}>
-                        {tr("Contact")}
-                    </a>
+                        {!data.has_space && (
+                            <a className="mobile-sign-in" href={href("/space")}>
+                                {tr("Sign in")}
+                            </a>
+                        )}
+                    </div>
                 </nav>
                 <div className="site-header-actions">
+                    <a
+                        className={
+                            "mobile-header-account" +
+                            (data.has_space ? " is-member" : "")
+                        }
+                        href={
+                            data.has_space
+                                ? href("/space")
+                                : href("/space") + "&register=1"
+                        }
+                        aria-label={tr(
+                            data.has_space ? "My space" : "Join the club",
+                        )}
+                    >
+                        {data.has_space ? <UserRound size={21} /> : tr("Join")}
+                    </a>
                     <LanguageSwitcher />
                     {!data?.has_space && (
                         <a className="site-login" href={href("/space")}>
@@ -530,7 +635,7 @@ function Website() {
                         </a>
                     )}
                     <a
-                        className="site-button compact"
+                        className="site-button compact site-desktop-account"
                         href={
                             data?.has_space
                                 ? href("/space")
@@ -541,6 +646,13 @@ function Website() {
                     </a>
                 </div>
             </header>
+            {menu && (
+                <div
+                    className="mobile-menu-backdrop"
+                    onClick={() => setMenu(false)}
+                    aria-hidden="true"
+                />
+            )}
             <main id="main">
                 {!data &&
                     (error ? (
@@ -894,7 +1006,10 @@ function Website() {
                                         </Reveal>
                                     ))}
                             </section>
-                            <section className="about-team site-section">
+                            <section
+                                id="team"
+                                className="about-team site-section"
+                            >
                                 {list("about-section")
                                     .filter((item) => item.slug === "team")
                                     .map((item) => (

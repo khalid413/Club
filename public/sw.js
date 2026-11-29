@@ -1,4 +1,4 @@
-const CACHE = "club-static-v4";
+const CACHE = "club-static-v5";
 self.addEventListener("install", (event) => {
     event.waitUntil(
         caches
@@ -6,9 +6,10 @@ self.addEventListener("install", (event) => {
             .then((cache) =>
                 cache.addAll([
                     "/offline.html",
-                    "/icon.svg",
-                    "/icons/icon-192.png",
-                    "/icons/icon-512.png",
+                    "/icons/apple-touch-icon.png",
+                    "/icons/club-maskable-512.png",
+                    "/icons/club-192.png",
+                    "/icons/club-512.png",
                 ]),
             ),
     );
@@ -44,9 +45,10 @@ self.addEventListener("fetch", (event) => {
     if (
         [
             "/offline.html",
-            "/icon.svg",
-            "/icons/icon-192.png",
-            "/icons/icon-512.png",
+            "/icons/apple-touch-icon.png",
+            "/icons/club-maskable-512.png",
+            "/icons/club-192.png",
+            "/icons/club-512.png",
         ].includes(new URL(event.request.url).pathname) ||
         new URL(event.request.url).pathname.startsWith("/build/assets/")
     )

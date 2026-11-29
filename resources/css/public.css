@@ -1692,3 +1692,189 @@ h3 {
         line-height: 1.65;
     }
 }
+.mobile-menu-primary,
+.mobile-menu-secondary,
+.mobile-menu-account,
+.mobile-header-account,
+.mobile-menu-backdrop {
+    display: none;
+}
+#team {
+    scroll-margin-top: 100px;
+}
+@media (max-width: 900px) {
+    .site-header {
+        min-height: 72px;
+        height: 72px;
+        flex-wrap: nowrap;
+        padding: 8px 18px;
+        gap: 12px;
+        background: #fff;
+        transition: transform 0.24s ease;
+    }
+    .site-header.is-scroll-hidden {
+        transform: translateY(-100%);
+    }
+    .site-header:focus-within {
+        transform: translateY(0);
+    }
+    .site-header .site-brand {
+        order: 0;
+        margin-inline-end: auto;
+    }
+    .site-header .site-brand img {
+        width: 52px;
+        height: 52px;
+    }
+    .site-header .site-brand > span {
+        display: none;
+    }
+    .site-header .site-header-actions {
+        order: 1;
+        gap: 10px;
+    }
+    .site-header .site-header-actions .site-desktop-account,
+    .site-header .site-login {
+        display: none;
+    }
+    .site-header .mobile-header-account {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        padding: 0 17px;
+        border-radius: 999px;
+        background: #1458df;
+        color: white;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    .site-header .mobile-header-account.is-member {
+        width: 42px;
+        padding: 0;
+        background: #eaf2ff;
+        color: #1458df;
+        border: 1px solid #d3e3fb;
+    }
+    .site-header .locale-trigger {
+        width: 42px;
+        height: 42px;
+        padding: 0;
+        border-color: transparent;
+    }
+    .site-header .locale-trigger > span,
+    .site-header .locale-trigger > svg:not(.locale-flag) {
+        display: none;
+    }
+    .site-header .locale-trigger .locale-flag {
+        width: 25px;
+        height: 17px;
+    }
+    .site-header .site-menu-toggle {
+        order: 2;
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        border: 1px solid #e1e9f4;
+        border-radius: 13px;
+        padding: 0;
+        margin: 0;
+    }
+    .site-header nav {
+        position: absolute;
+        inset-inline: 0;
+        top: 100%;
+        padding: 16px 22px 24px;
+        max-height: calc(100dvh - 72px);
+        overflow-y: auto;
+        background: white;
+        border-bottom: 1px solid #e2eaf5;
+        box-shadow: 0 20px 35px #15335912;
+    }
+    .site-header nav.is-open {
+        display: block;
+        animation: mobile-nav-enter 0.2s ease-out;
+    }
+    .site-header nav .site-desktop-link {
+        display: none;
+    }
+    .site-header .mobile-menu-primary {
+        display: grid;
+        gap: 4px;
+    }
+    .site-header .mobile-menu-primary a {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 13px 15px;
+        min-height: 50px;
+        font-size: 21px;
+        font-weight: 650;
+        border-radius: 12px;
+    }
+    .site-header .mobile-menu-primary a[aria-current] {
+        background: #edf4ff;
+        color: #1458df;
+    }
+    .site-header nav a:after {
+        display: none;
+    }
+    .site-header .mobile-menu-secondary {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 16px;
+        padding: 16px 15px;
+        margin-top: 14px;
+        border-top: 1px solid #e5ecf5;
+    }
+    .site-header .mobile-menu-secondary a {
+        padding: 10px 0;
+        color: #637793;
+        font-size: 14px;
+    }
+    .site-header .mobile-menu-account {
+        display: grid;
+        gap: 15px;
+        padding-top: 12px;
+        text-align: center;
+    }
+    .site-header .mobile-menu-account .site-button {
+        padding: 14px 20px;
+    }
+    .site-header .mobile-menu-account .mobile-sign-in {
+        padding: 4px;
+        font-size: 13px;
+        color: #48668e;
+    }
+    .mobile-menu-backdrop {
+        display: block;
+        position: fixed;
+        inset: 72px 0 0;
+        background: #112e5533;
+        backdrop-filter: blur(3px);
+        z-index: 29;
+    }
+    [dir="rtl"] .mobile-menu-primary a svg {
+        transform: rotate(180deg);
+    }
+}
+@keyframes mobile-nav-enter {
+    from {
+        opacity: 0;
+        transform: translateY(-7px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .site-header {
+        transition: none;
+    }
+    .site-header nav.is-open {
+        animation: none;
+    }
+}

@@ -1,7 +1,7 @@
 {
     "id": "/",
-    "name": "Club — Votre club, connecté",
-    "short_name": "Club",
+    "name": "Club Élite des Jeunes",
+    "short_name": "Club Élite",
     "description": "Votre espace membre, vos événements et vos présences.",
     "lang": "fr",
     "start_url": "/space",
@@ -11,16 +11,22 @@
     "theme_color": "#1d4ed8",
     "icons": [
         {
-            "src": "/icons/icon-192.png",
+            "src": "/icons/club-192.png",
             "sizes": "192x192",
             "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "/icons/icon-512.png",
+            "src": "/icons/club-512.png",
             "sizes": "512x512",
             "type": "image/png",
-            "purpose": "any maskable"
+            "purpose": "any"
+        },
+        {
+            "src": "/icons/club-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
         }
     ]
 }

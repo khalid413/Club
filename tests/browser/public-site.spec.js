@@ -391,3 +391,54 @@ test("fixed pages and ZIP albums remain available when the dynamic feed fails", 
     await page.locator(".site-gallery button").first().click();
     await expect(page.getByRole("dialog")).toBeVisible();
 });
+
+test("mobile header keeps Join visible, groups navigation and follows scroll direction", async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/?lang=en");
+    await expect(page.locator(".mobile-header-account")).toBeVisible();
+    await expect(page.locator(".mobile-header-account")).toHaveText("Join");
+    await expect(page.locator(".site-brand > span")).toBeHidden();
+    await expect(page.locator(".locale-trigger > span")).toBeHidden();
+    await page.evaluate(() => window.scrollTo(0, 450));
+    await expect(page.locator(".site-header")).toHaveClass(/is-scroll-hidden/);
+    await page.evaluate(() => window.scrollTo(0, 300));
+    await expect(page.locator(".site-header")).not.toHaveClass(
+        /is-scroll-hidden/,
+    );
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+    await expect(page.locator(".mobile-menu-primary a")).toHaveText([
+        "Home",
+        "Matches",
+        "Teams",
+        "News",
+    ]);
+    await page.screenshot({ path: "test-results/public-mobile-menu-en.png" });
+    await page
+        .locator(".mobile-menu-primary")
+        .getByRole("link", { name: "Teams", exact: true })
+        .click();
+    await expect(page).toHaveURL(/about\?lang=en#team/);
+    await expect(page.locator("#site-navigation")).toBeHidden();
+    await page.goto("/?lang=ar");
+    await page.getByRole("button", { name: "القائمة", exact: true }).click();
+    expect(
+        await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+    ).toBe(true);
+    await page.screenshot({ path: "test-results/public-mobile-menu-ar.png" });
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#site-navigation")).toBeHidden();
+    for (const width of [320, 360, 768]) {
+        await page.setViewportSize({ width, height: 844 });
+        expect(
+            await page.evaluate(
+                () => document.documentElement.scrollWidth <= innerWidth,
+            ),
+        ).toBe(true);
+        await expect(page.locator(".mobile-header-account")).toBeVisible();
+    }
+});

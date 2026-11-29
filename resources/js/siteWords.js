@@ -1,4 +1,7 @@
 export const siteWords = {
+    Matches: ["Rencontres", "اللقاءات"],
+    Teams: ["Équipe", "الفريق"],
+    Join: ["Adhérer", "انضم"],
     "The public pages have a fixed design. Manage team profiles here and public activities in Events.":
         [
             "Les pages publiques ont un design fixe. Gérez les profils de l’équipe ici et les activités publiques dans Événements.",
