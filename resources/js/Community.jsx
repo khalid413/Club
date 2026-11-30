@@ -6,7 +6,13 @@ import {
     RotateCcw,
     Plus,
     History,
+    IdCard,
+    Mail,
+    Phone,
+    CalendarDays,
 } from "lucide-react";
+import Avatar from "./Avatar";
+import "../css/members.css";
 import { t, localeTag } from "./i18n";
 
 function ErrorMessage({ error }) {
@@ -406,7 +412,14 @@ export function HistoryDialog({ api, Modal, member, close }) {
         </Modal>
     );
 }
-export function Leaderboard({ members, admin, history, reactivate, busy }) {
+export function Leaderboard({
+    members,
+    admin,
+    history,
+    profile,
+    reactivate,
+    busy,
+}) {
     const [jail, setJail] = useState(false),
         [query, setQuery] = useState("");
     const all = members.filter(
@@ -430,7 +443,7 @@ export function Leaderboard({ members, admin, history, reactivate, busy }) {
                         {t(
                             jail
                                 ? "Reactivate members and reset their active remarks. History is preserved."
-                                : "Celebrate each member’s contribution to the club.",
+                                : "Members ranked by the points they have earned.",
                         )}
                     </p>
                 </div>
@@ -474,10 +487,18 @@ export function Leaderboard({ members, admin, history, reactivate, busy }) {
                             <tr key={m.id}>
                                 <td>{index + 1}</td>
                                 <td>
-                                    <strong>{m.name}</strong>
-                                    <small className="block muted">
-                                        {m.email}
-                                    </small>
+                                    <button
+                                        className="person-link"
+                                        onClick={() => profile(m)}
+                                    >
+                                        <Avatar user={m} />
+                                        <span>
+                                            <strong>{m.name}</strong>
+                                            <small className="block muted">
+                                                {m.email}
+                                            </small>
+                                        </span>
+                                    </button>
                                 </td>
                                 <td>
                                     <strong className="score-pill">
@@ -495,6 +516,13 @@ export function Leaderboard({ members, admin, history, reactivate, busy }) {
                                 </td>
                                 <td>
                                     <div className="community-actions">
+                                        <button
+                                            className="button secondary small"
+                                            onClick={() => profile(m)}
+                                        >
+                                            <IdCard size={15} />
+                                            {t("Profile")}
+                                        </button>
                                         <button
                                             className="button secondary small"
                                             onClick={() => history(m)}
@@ -527,8 +555,19 @@ export function Leaderboard({ members, admin, history, reactivate, busy }) {
         </section>
     );
 }
+const roleFilters = [
+    ["all", "All roles"],
+    ["member", "Members"],
+    ["staff", "Staff"],
+    ["admin", "Administrators"],
+];
 export function UsersPage({ members, changeRole, edit, busy }) {
-    const [query, setQuery] = useState("");
+    const [query, setQuery] = useState(""),
+        [role, setRole] = useState("all");
+    const count = (key) =>
+        key === "all"
+            ? members.length
+            : members.filter((m) => m.role === key).length;
     return (
         <section className="panel">
             <div className="attendance-top">
@@ -537,13 +576,29 @@ export function UsersPage({ members, changeRole, edit, busy }) {
                     <p>{t("Manage member, staff and administrator access.")}</p>
                 </div>
             </div>
-            <div className="table-tools">
+            <div className="table-tools users-tools">
                 <input
                     aria-label={t("Search users")}
                     placeholder={t("Search users")}
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                 />
+                <div
+                    className="role-filter"
+                    role="group"
+                    aria-label={t("Filter by role")}
+                >
+                    {roleFilters.map(([key, label]) => (
+                        <button
+                            key={key}
+                            aria-pressed={role === key}
+                            onClick={() => setRole(key)}
+                        >
+                            {t(label)}
+                            <span>{count(key)}</span>
+                        </button>
+                    ))}
+                </div>
             </div>
             <div className="table-scroll">
                 <table>
@@ -557,21 +612,30 @@ export function UsersPage({ members, changeRole, edit, busy }) {
                     </thead>
                     <tbody>
                         {members
-                            .filter((m) =>
-                                `${m.name} ${m.email}`
-                                    .toLowerCase()
-                                    .includes(query.toLowerCase()),
+                            .filter(
+                                (m) =>
+                                    (role === "all" || m.role === role) &&
+                                    `${m.name} ${m.email}`
+                                        .toLowerCase()
+                                        .includes(query.toLowerCase()),
                             )
                             .map((m) => (
                                 <tr key={m.id}>
                                     <td>
-                                        <strong>{m.name}</strong>
-                                        <small className="block muted">
-                                            {m.email}
-                                        </small>
+                                        <span className="person-cell">
+                                            <Avatar user={m} />
+                                            <span>
+                                                <strong>{m.name}</strong>
+                                                <small className="block muted">
+                                                    {m.email}
+                                                </small>
+                                            </span>
+                                        </span>
                                     </td>
                                     <td>
-                                        <span className="badge">
+                                        <span
+                                            className={"badge role-" + m.role}
+                                        >
                                             <ShieldCheck size={13} />
                                             {t(m.role)}
                                         </span>
@@ -842,5 +906,120 @@ export function Complaints({ api, admin, events, liveTick = 0 }) {
                 </div>
             </section>
         </div>
+    );
+}
+
+/** A member's card: photo, contact details, standing and attendance. */
+export function MemberCard({ api, Modal, member, close, showHistory }) {
+    const [attendance, setAttendance] = useState(null);
+    useEffect(() => {
+        api(`members/${member.id}/history`)
+            .then((data) => setAttendance(data.attendance))
+            .catch(() => setAttendance(false));
+    }, [member.id]);
+    const rate =
+        attendance && attendance.meetings
+            ? Math.round((attendance.attended / attendance.meetings) * 100) +
+              " %"
+            : "—";
+    const since = new Date(member.created_at).toLocaleDateString(localeTag(), {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+    });
+    const status = member.banned_at
+        ? ["is-banned", t("Banned")]
+        : member.status === "active"
+          ? ["is-active", t("Active member")]
+          : ["is-other", t(member.status)];
+    return (
+        <Modal title={t("Member profile")} close={close}>
+            <div className="member-card">
+                <div className="member-card-photo">
+                    <Avatar user={member} large />
+                </div>
+                <div className="member-card-main">
+                    <h2 dir="auto">{member.name}</h2>
+                    <div className="member-card-tags">
+                        <span className={"badge role-" + member.role}>
+                            {t(member.role)}
+                        </span>
+                        <span className={"member-status " + status[0]}>
+                            {status[1]}
+                        </span>
+                    </div>
+                    <ul className="member-card-contact">
+                        <li>
+                            <Mail size={16} aria-hidden="true" />
+                            <a href={"mailto:" + member.email} dir="ltr">
+                                {member.email}
+                            </a>
+                        </li>
+                        {member.phone && (
+                            <li>
+                                <Phone size={16} aria-hidden="true" />
+                                <a
+                                    href={
+                                        "tel:" +
+                                        member.phone.replace(/[^+0-9]/g, "")
+                                    }
+                                    dir="ltr"
+                                >
+                                    {member.phone}
+                                </a>
+                            </li>
+                        )}
+                        <li>
+                            <CalendarDays size={16} aria-hidden="true" />
+                            {t("Member since")} {since}
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <dl className="member-card-stats">
+                <div>
+                    <dt>{t("Points")}</dt>
+                    <dd>{member.score ?? 0}</dd>
+                </div>
+                <div>
+                    <dt>{t("Stars")}</dt>
+                    <dd>{member.stars ?? 0}</dd>
+                </div>
+                <div>
+                    <dt>{t("Attendance rate")}</dt>
+                    <dd>{attendance === null ? "…" : rate}</dd>
+                </div>
+                <div
+                    className={
+                        attendance && attendance.unexcused >= 3
+                            ? "is-warning"
+                            : ""
+                    }
+                >
+                    <dt>{t("Unjustified absences")}</dt>
+                    <dd>
+                        {attendance === null
+                            ? "…"
+                            : (attendance?.unexcused ?? "—")}
+                    </dd>
+                </div>
+                <div className={member.remark_count > 0 ? "is-warning" : ""}>
+                    <dt>{t("Remarks")}</dt>
+                    <dd>{member.remark_count ?? 0} / 3</dd>
+                </div>
+            </dl>
+            <div className="modal-actions">
+                <button className="button secondary" onClick={close}>
+                    {t("Close")}
+                </button>
+                <button
+                    className="button primary"
+                    onClick={() => showHistory(member)}
+                >
+                    <History size={16} />
+                    {t("History")}
+                </button>
+            </div>
+        </Modal>
     );
 }

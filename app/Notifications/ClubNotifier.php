@@ -52,4 +52,14 @@ class ClubNotifier
     {
         return User::where('role', 'admin')->where('status', 'active')->whereNull('banned_at')->get();
     }
+
+    /**
+     * Active administrators and staff, who run meetings and review absences.
+     *
+     * @return Collection<int, User>
+     */
+    public static function staff(): Collection
+    {
+        return User::whereIn('role', ['admin', 'staff'])->where('status', 'active')->whereNull('banned_at')->get();
+    }
 }

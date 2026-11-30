@@ -1,0 +1,182 @@
+/* Users role filter, clickable member names and the member card. */
+.users-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+.users-tools > input {
+    flex: 1 1 220px;
+}
+.role-filter {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid #d8e4f3;
+    border-radius: 8px;
+    background: #f3f7fd;
+}
+.role-filter button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #4b6285;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.role-filter button[aria-pressed="true"] {
+    background: #fff;
+    color: #0a2147;
+    box-shadow: 0 1px 2px #0a214714;
+}
+.role-filter button span {
+    padding: 0 7px;
+    border-radius: 999px;
+    background: #e4effc;
+    color: #0c4a9e;
+    font-size: 11px;
+}
+.badge.role-admin {
+    background: #0a2a5c;
+    color: #fff;
+}
+.badge.role-staff {
+    background: #e4effc;
+    color: #0c4a9e;
+}
+.person-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+.person-link:hover strong {
+    color: #0c4a9e;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.member-card {
+    display: grid;
+    grid-template-columns: 132px minmax(0, 1fr);
+    gap: 20px;
+    align-items: center;
+}
+.member-card-photo .avatar.large {
+    width: 132px;
+    height: 132px;
+    border-radius: 12px;
+    object-fit: cover;
+    font-size: 40px;
+}
+.member-card-main h2 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    font-stretch: 88%;
+}
+.member-card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+.member-status {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.member-status.is-active {
+    background: #ecf8f1;
+    color: #12613a;
+}
+.member-status.is-banned {
+    background: #fdecec;
+    color: #b42318;
+}
+.member-status.is-other {
+    background: #f1f3f6;
+    color: #4b5a70;
+}
+.member-card-contact {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+    color: #4b6285;
+}
+.member-card-contact li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+.member-card-contact svg {
+    flex-shrink: 0;
+    color: #0c4a9e;
+}
+.member-card-contact a {
+    color: #0a2147;
+    overflow-wrap: anywhere;
+}
+.member-card-stats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin: 20px 0 4px;
+    border: 1px solid #d8e4f3;
+    border-radius: 8px;
+}
+.member-card-stats > div {
+    padding: 10px 12px;
+}
+.member-card-stats > div + div {
+    border-inline-start: 1px solid #d8e4f3;
+}
+.member-card-stats dt {
+    font-size: 12px;
+    color: #4b6285;
+}
+.member-card-stats dd {
+    margin: 2px 0 0;
+    font-size: 20px;
+    font-weight: 700;
+    font-stretch: 88%;
+    color: #0a2147;
+}
+.member-card-stats .is-warning dd {
+    color: #b42318;
+}
+@media (max-width: 640px) {
+    .member-card {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+    }
+    .member-card-tags,
+    .member-card-contact li {
+        justify-content: center;
+    }
+    .member-card-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .member-card-stats > div:nth-child(odd) {
+        border-inline-start: 0;
+    }
+    .member-card-stats > div:nth-child(n + 3) {
+        border-top: 1px solid #d8e4f3;
+    }
+}

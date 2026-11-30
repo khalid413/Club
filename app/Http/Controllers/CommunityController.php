@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Absence;
 use App\Models\ClubEvent;
 use App\Models\User;
 use App\Notifications\ClubNotifier;
@@ -122,7 +123,10 @@ class CommunityController extends Controller
             $award->items = $items->get($award->id, collect());
         }
 
-        return ['awards' => $awards, 'remarks' => DB::table('remarks')->join('users', 'users.id', '=', 'remarks.recorded_by')->leftJoin('users as archivist', 'archivist.id', '=', 'remarks.archived_by')->where('remarks.user_id', $user->id)->select('remarks.*', 'users.name as author', 'archivist.name as archived_by_name')->orderByDesc('remarks.id')->get()];
+        $attendance = Absence::summaryFor($user);
+        unset($attendance['meeting_days']);
+
+        return ['attendance' => $attendance, 'awards' => $awards, 'remarks' => DB::table('remarks')->join('users', 'users.id', '=', 'remarks.recorded_by')->leftJoin('users as archivist', 'archivist.id', '=', 'remarks.archived_by')->where('remarks.user_id', $user->id)->select('remarks.*', 'users.name as author', 'archivist.name as archived_by_name')->orderByDesc('remarks.id')->get()];
     }
 
     public function complaints(Request $request): Collection

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AbsenceController as Absences;
 use App\Http\Controllers\ClubController as C;
 use App\Http\Controllers\CommunityController as Community;
 use App\Http\Controllers\NotificationController as Notifications;
@@ -24,6 +25,9 @@ Route::prefix('api')->group(function () {
         Route::post('notifications/read', [Notifications::class, 'read']);
         Route::post('push-subscriptions', [Notifications::class, 'subscribe'])->middleware('throttle:20,1');
         Route::delete('push-subscriptions', [Notifications::class, 'unsubscribe']);
+        Route::get('absences', [Absences::class, 'mine']);
+        Route::post('absences', [Absences::class, 'justify'])->middleware('throttle:20,1');
+        Route::delete('absences/{absence}', [Absences::class, 'withdraw']);
         Route::post('complaints', [Community::class, 'complain'])->middleware('throttle:10,1');
         Route::prefix('admin')->middleware(ClubStaff::class)->group(function () {
             Route::get('users', [Community::class, 'users']);
@@ -32,6 +36,10 @@ Route::prefix('api')->group(function () {
             Route::post('users/{user}/remarks', [Community::class, 'remark']);
             Route::post('scan', [C::class, 'scan'])->middleware('throttle:120,1');
             Route::get('attendance', [C::class, 'attendance']);
+            Route::post('meetings', [Absences::class, 'open']);
+            Route::post('meetings/{meeting}/close', [Absences::class, 'close']);
+            Route::post('meetings/{meeting}/reopen', [Absences::class, 'reopen']);
+            Route::patch('absences/{absence}', [Absences::class, 'review']);
         });
         Route::prefix('admin')->middleware([ClubStaff::class, Administrator::class])->group(function () {
             Route::get('site', [Site::class, 'manage']);

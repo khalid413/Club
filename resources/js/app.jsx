@@ -43,6 +43,7 @@ import {
     validationMessage,
 } from "./i18n";
 import PhotoUpload from "./PhotoUpload";
+import Avatar from "./Avatar";
 import PasswordInput from "./PasswordInput";
 import SiteManager from "./SiteManager";
 import {
@@ -50,6 +51,13 @@ import {
     useNotifications,
     forgetDevice,
 } from "./Notifications";
+import {
+    AbsenceList,
+    AbsenceReviewDialog,
+    MeetingBar,
+    MemberAbsences,
+    reasonLabel,
+} from "./Absences";
 import { siteText } from "./siteWords";
 import { setLanguage } from "./i18n";
 const requestedLanguage = new URLSearchParams(location.search).get("lang");
@@ -64,6 +72,7 @@ import {
     UsersPage,
     Complaints,
     RemarkBadge,
+    MemberCard,
 } from "./Community";
 
 async function api(path, options = {}) {
@@ -129,25 +138,6 @@ const timeLabel = (value) =>
               minute: "2-digit",
           })
         : value.slice(11, 16);
-const initials = (name) =>
-    name
-        .split(" ")
-        .map((n) => n[0])
-        .slice(0, 2)
-        .join("");
-function Avatar({ user, large = false }) {
-    return user.photo ? (
-        <img
-            className={"avatar " + (large ? "large" : "")}
-            src={"/storage/" + user.photo}
-            alt={user.name}
-        />
-    ) : (
-        <span className={"avatar " + (large ? "large" : "")}>
-            {initials(user.name)}
-        </span>
-    );
-}
 function Brand() {
     const locale = useLocale();
     return (
@@ -967,7 +957,7 @@ function EventForm({ event, members, close, saved }) {
         </Modal>
     );
 }
-function Calendar({ date, setDate, month, setMonth, days }) {
+function Calendar({ date, setDate, month, setMonth, days, meetings = {} }) {
     const first = new Date(month + "-01T12:00:00");
     const offset = (first.getDay() + 6) % 7;
     const count = new Date(
@@ -1025,7 +1015,8 @@ function Calendar({ date, setDate, month, setMonth, days }) {
                             className={
                                 "calendar-day " +
                                 (date === key ? "selected " : "") +
-                                (key === today() ? "today" : "")
+                                (key === today() ? "today " : "") +
+                                (key in meetings ? "has-meeting" : "")
                             }
                             onClick={() => setDate(key)}
                             aria-label={t("{date}: {count} check-ins", {
@@ -1043,6 +1034,10 @@ function Calendar({ date, setDate, month, setMonth, days }) {
                 <span>
                     <i />
                     {t("Has check-ins")}
+                </span>
+                <span className="legend-meeting">
+                    <b />
+                    {t("Meeting")}
                 </span>
                 <button
                     className="text-button"
@@ -1069,7 +1064,14 @@ function Attendance({
     award,
     remark,
     history,
+    api,
+    reload,
+    reviewAbsence,
 }) {
+    const [tab, setTab] = useState("present");
+    const absences = data.absences || [],
+        pendingAbsences = data.pending_absences || [],
+        excusedCount = absences.filter((a) => a.status === "excused").length;
     const rows = (data.rows || []).filter((m) =>
         (m.name + " " + m.email + " " + m.phone)
             .toLowerCase()
@@ -1083,13 +1085,28 @@ function Attendance({
                 .replace(/^[=+@-]/, "'$&") +
             '"';
         const csv =
-            "Name,Email,Phone,Checked in\r\n" +
-            rows
-                .map((r) =>
-                    [r.name, r.email, r.phone, r.checked_in_at]
-                        .map(cell)
-                        .join(","),
-                )
+            "Name,Email,Phone,Status,Checked in,Reason,Note\r\n" +
+            [
+                ...rows.map((r) => [
+                    r.name,
+                    r.email,
+                    r.phone,
+                    "present",
+                    r.checked_in_at,
+                    "",
+                    "",
+                ]),
+                ...absences.map((a) => [
+                    a.user?.name,
+                    a.user?.email,
+                    a.user?.phone,
+                    a.status,
+                    "",
+                    reasonLabel(a),
+                    a.staff_note,
+                ]),
+            ]
+                .map((line) => line.map(cell).join(","))
                 .join("\r\n");
         const url = URL.createObjectURL(
             new Blob([csv], { type: "text/csv;charset=utf-8" }),
@@ -1107,7 +1124,9 @@ function Attendance({
                     icon={UserRoundCheck}
                     label={t("Checked in today")}
                     value={data.today ?? "—"}
-                    note={t("Every visit counts")}
+                    note={t("Out of {count} active members", {
+                        count: data.members ?? "—",
+                    })}
                     tone="green"
                 />
                 <Stat
@@ -1144,166 +1163,254 @@ function Attendance({
                     <Calendar
                         {...{ date, setDate, month, setMonth }}
                         days={data.days || {}}
+                        meetings={data.meetings || {}}
                     />
                 </div>
                 <section className="panel attendance-panel">
-                    <div className="attendance-top">
+                    <div className="attendance-top day-header">
                         <div>
-                            <h2>
-                                {dateLabel(date, { weekday: "long" })}
-                                <span className="count-pill">
-                                    {data.rows?.length || 0}
-                                </span>
-                            </h2>
-                            <p>{t("Members checked in on this day.")}</p>
+                            <h2>{dateLabel(date, { weekday: "long" })}</h2>
+                            <ul className="day-summary">
+                                <li className="is-present">
+                                    <b>{data.rows?.length || 0}</b>
+                                    {t("present")}
+                                </li>
+                                <li className="is-absent">
+                                    <b>{absences.length}</b>
+                                    {t("absent")}
+                                </li>
+                                {excusedCount > 0 && (
+                                    <li className="is-excused">
+                                        <b>{excusedCount}</b>
+                                        {t("justified")}
+                                    </li>
+                                )}
+                            </ul>
                         </div>
                         <button
                             className="button secondary small"
                             onClick={exportCsv}
-                            disabled={!rows.length}
+                            disabled={!rows.length && !absences.length}
                         >
                             <Download size={15} />
                             {t("Export")}
                         </button>
                     </div>
-                    <div className="table-tools">
-                        <div className="search-field">
-                            <Search size={17} />
-                            <input
-                                aria-label={t("Search check-ins")}
-                                placeholder={t(
-                                    "Search by name, email or phone…",
-                                )}
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                            />
-                        </div>
-                        <span className="badge green">
-                            <span className="live-dot" />
-                            {t("Checked in")}
-                        </span>
+                    <MeetingBar
+                        api={api}
+                        date={date}
+                        meeting={data.meeting}
+                        onChange={reload}
+                        today={today()}
+                    />
+                    <div
+                        className="attendance-tabs"
+                        role="tablist"
+                        aria-label={t("Attendance lists")}
+                    >
+                        {[
+                            [
+                                "present",
+                                t("Present members"),
+                                data.rows?.length || 0,
+                            ],
+                            ["absent", t("Absent members"), absences.length],
+                            ["pending", t("To review"), pendingAbsences.length],
+                        ].map(([key, label, count]) => (
+                            <button
+                                key={key}
+                                role="tab"
+                                aria-selected={tab === key}
+                                className={
+                                    key === "pending" && count > 0
+                                        ? "has-pending"
+                                        : ""
+                                }
+                                onClick={() => setTab(key)}
+                            >
+                                {label}
+                                <span className="count-pill">{count}</span>
+                            </button>
+                        ))}
                     </div>
-                    {rows.length ? (
-                        <div className="table-scroll">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>{t("MEMBER")}</th>
-                                        <th>{t("CHECK-IN TIME")}</th>
-                                        <th>{t("STATUS")}</th>
-                                        <th>{t("Stars")}</th>
-                                        <th>{t("Actions")}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {rows.map((r) => (
-                                        <tr key={r.id}>
-                                            <td>
-                                                <div className="person-cell">
-                                                    <Avatar user={r} />
-                                                    <div>
-                                                        <strong>
-                                                            {r.name}
-                                                        </strong>
-                                                        <small>
-                                                            <bdi dir="ltr">
-                                                                {r.email}
-                                                            </bdi>
-                                                        </small>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <span className="inline muted">
-                                                    <Clock3 size={14} />
-                                                    {timeLabel(r.checked_in_at)}
-                                                </span>
-                                            </td>
-                                            <td>
-                                                <span className="presence">
-                                                    <CheckCircle2 size={15} />
-                                                    {t(
-                                                        r.banned_at
-                                                            ? "Banned"
-                                                            : "Present",
-                                                    )}
-                                                </span>
-                                            </td>
-                                            <td>
-                                                <button
-                                                    className="text-button day-stars"
-                                                    onClick={() => history(r)}
-                                                >
-                                                    <Star
-                                                        size={14}
-                                                        aria-hidden="true"
-                                                    />
-                                                    {r.day_stars || 0} · +
-                                                    {r.day_points || 0}
-                                                </button>
-                                                <RemarkBadge member={r} />
-                                            </td>
-                                            <td>
-                                                <div className="community-actions">
-                                                    <button
-                                                        className="button secondary small"
-                                                        disabled={Boolean(
-                                                            r.banned_at,
-                                                        )}
-                                                        onClick={() => award(r)}
-                                                        aria-label={t(
-                                                            "Award a star",
-                                                        )}
-                                                        title={t(
-                                                            "Award a star",
-                                                        )}
-                                                    >
-                                                        <Star size={17} />
-                                                    </button>
-                                                    <button
-                                                        className="button secondary small"
-                                                        disabled={Boolean(
-                                                            r.banned_at,
-                                                        )}
-                                                        onClick={() =>
-                                                            remark(r)
-                                                        }
-                                                        aria-label={t(
-                                                            "Add a remark",
-                                                        )}
-                                                        title={t(
-                                                            "Add a remark",
-                                                        )}
-                                                    >
-                                                        <MessageSquare
-                                                            size={16}
-                                                        />
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    ) : (
-                        <Empty
-                            icon={CalendarDays}
-                            title={
-                                search
-                                    ? t("No members found")
-                                    : t("No check-ins yet for this day")
+                    {tab === "absent" && (
+                        <AbsenceList
+                            absences={absences}
+                            review={reviewAbsence}
+                            empty={
+                                data.meeting?.closed_at
+                                    ? t("Everyone came to this meeting.")
+                                    : t(
+                                          "Absences appear here when the meeting is closed.",
+                                      )
                             }
-                        >
-                            {search
-                                ? t("Try another name or email.")
-                                : t(
-                                      "Scan a member’s QR code and their check-in will appear here.",
-                                  )}
-                        </Empty>
+                        />
+                    )}
+                    {tab === "pending" && (
+                        <AbsenceList
+                            absences={pendingAbsences}
+                            review={reviewAbsence}
+                            showDay
+                            empty={t("No justification waiting for review.")}
+                        />
+                    )}
+                    {tab === "present" && (
+                        <>
+                            <div className="table-tools">
+                                <div className="search-field">
+                                    <Search size={17} />
+                                    <input
+                                        aria-label={t("Search check-ins")}
+                                        placeholder={t(
+                                            "Search by name, email or phone…",
+                                        )}
+                                        value={search}
+                                        onChange={(e) =>
+                                            setSearch(e.target.value)
+                                        }
+                                    />
+                                </div>
+                                <span className="badge green">
+                                    <span className="live-dot" />
+                                    {t("Checked in")}
+                                </span>
+                            </div>
+                            {rows.length ? (
+                                <div className="table-scroll">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>{t("MEMBER")}</th>
+                                                <th>{t("CHECK-IN TIME")}</th>
+                                                <th>{t("STATUS")}</th>
+                                                <th>{t("Stars")}</th>
+                                                <th>{t("Actions")}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {rows.map((r) => (
+                                                <tr key={r.id}>
+                                                    <td>
+                                                        <div className="person-cell">
+                                                            <Avatar user={r} />
+                                                            <div>
+                                                                <strong>
+                                                                    {r.name}
+                                                                </strong>
+                                                                <small>
+                                                                    <bdi dir="ltr">
+                                                                        {
+                                                                            r.email
+                                                                        }
+                                                                    </bdi>
+                                                                </small>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <span className="inline muted">
+                                                            <Clock3 size={14} />
+                                                            {timeLabel(
+                                                                r.checked_in_at,
+                                                            )}
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <span className="presence">
+                                                            <CheckCircle2
+                                                                size={15}
+                                                            />
+                                                            {t(
+                                                                r.banned_at
+                                                                    ? "Banned"
+                                                                    : "Present",
+                                                            )}
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <button
+                                                            className="text-button day-stars"
+                                                            onClick={() =>
+                                                                history(r)
+                                                            }
+                                                        >
+                                                            <Star
+                                                                size={14}
+                                                                aria-hidden="true"
+                                                            />
+                                                            {r.day_stars || 0} ·
+                                                            +{r.day_points || 0}
+                                                        </button>
+                                                        <RemarkBadge
+                                                            member={r}
+                                                        />
+                                                    </td>
+                                                    <td>
+                                                        <div className="community-actions">
+                                                            <button
+                                                                className="button secondary small"
+                                                                disabled={Boolean(
+                                                                    r.banned_at,
+                                                                )}
+                                                                onClick={() =>
+                                                                    award(r)
+                                                                }
+                                                                aria-label={t(
+                                                                    "Award a star",
+                                                                )}
+                                                                title={t(
+                                                                    "Award a star",
+                                                                )}
+                                                            >
+                                                                <Star
+                                                                    size={17}
+                                                                />
+                                                            </button>
+                                                            <button
+                                                                className="button secondary small"
+                                                                disabled={Boolean(
+                                                                    r.banned_at,
+                                                                )}
+                                                                onClick={() =>
+                                                                    remark(r)
+                                                                }
+                                                                aria-label={t(
+                                                                    "Add a remark",
+                                                                )}
+                                                                title={t(
+                                                                    "Add a remark",
+                                                                )}
+                                                            >
+                                                                <MessageSquare
+                                                                    size={16}
+                                                                />
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            ) : (
+                                <Empty
+                                    icon={CalendarDays}
+                                    title={
+                                        search
+                                            ? t("No members found")
+                                            : t("No check-ins yet for this day")
+                                    }
+                                >
+                                    {search
+                                        ? t("Try another name or email.")
+                                        : t(
+                                              "Scan a member’s QR code and their check-in will appear here.",
+                                          )}
+                                </Empty>
+                            )}
+                        </>
                     )}
                     <div className="table-footer">
-                        {t("{count} members present", { count: rows.length })}{" "}
                         <span>{t("Club time · Africa/Casablanca")}</span>
                     </div>
                 </section>
@@ -2255,6 +2362,11 @@ function App() {
                             history={(member) =>
                                 setModal({ type: "history", member })
                             }
+                            api={api}
+                            reload={() => refresh({ silent: true })}
+                            reviewAbsence={(absence) =>
+                                setModal({ type: "absence", absence })
+                            }
                             {...{
                                 date,
                                 setDate,
@@ -2321,6 +2433,9 @@ function App() {
                             busy={working}
                             history={(member) =>
                                 setModal({ type: "history", member })
+                            }
+                            profile={(member) =>
+                                setModal({ type: "member-card", member })
                             }
                             reactivate={(member) =>
                                 action(async () => {
@@ -2391,10 +2506,18 @@ function App() {
                         </>
                     )}
                     {page === "profile" && (
-                        <Profile
-                            session={session}
-                            showTicket={() => setModal({ type: "ticket" })}
-                        />
+                        <>
+                            <Profile
+                                session={session}
+                                showTicket={() => setModal({ type: "ticket" })}
+                            />
+                            <MemberAbsences
+                                api={api}
+                                Modal={Modal}
+                                liveTick={liveTick}
+                                notify={notify}
+                            />
+                        </>
                     )}
                     <div className="page-footer">
                         <span>Created by Khalid</span>
@@ -2504,6 +2627,30 @@ function App() {
                 <Modal title={t("Your club pass")} close={() => setModal(null)}>
                     <TicketCard ticket={session.ticket} />
                 </Modal>
+            )}
+            {modal?.type === "member-card" && (
+                <MemberCard
+                    api={api}
+                    Modal={Modal}
+                    member={modal.member}
+                    close={() => setModal(null)}
+                    showHistory={(member) =>
+                        setModal({ type: "history", member })
+                    }
+                />
+            )}
+            {modal?.type === "absence" && (
+                <AbsenceReviewDialog
+                    api={api}
+                    Modal={Modal}
+                    absence={modal.absence}
+                    close={() => setModal(null)}
+                    saved={(message) => {
+                        setModal(null);
+                        notify(message);
+                        refresh({ silent: true });
+                    }}
+                />
             )}
             {modal?.type === "notifications" && (
                 <Modal title={t("Notifications")} close={() => setModal(null)}>
