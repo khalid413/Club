@@ -287,7 +287,9 @@ function Website() {
             const records = contents.filter((c) => c.kind === kind);
             return kind === "activity"
                 ? records.sort(
-                      (a, b) => new Date(a.starts_at) - new Date(b.starts_at),
+                      (a, b) =>
+                          (a.starts_at ? new Date(a.starts_at) : Infinity) -
+                          (b.starts_at ? new Date(b.starts_at) : Infinity),
                   )
                 : records;
         },
@@ -351,9 +353,10 @@ function Website() {
     const highlights = (profile.highlights || []).filter(
         (item) => item.title?.[locale] || item.title?.fr,
     );
-    const upcoming = list("activity").filter(
-        (c) => c.starts_at && new Date(c.starts_at) >= new Date(),
-    );
+    /** An activity without a date is announced as coming soon, so it is still upcoming. */
+    const isUpcoming = (record) =>
+        !record.starts_at || new Date(record.starts_at) >= new Date();
+    const upcoming = list("activity").filter(isUpcoming);
     const albumPhotos = list("album").flatMap((a) =>
         a.photos.map((p) => ({ ...p, album: a })),
     );
@@ -426,27 +429,32 @@ function Website() {
                 {records.map((item, index) => (
                     <li key={item.id} {...reveal(index)}>
                         <a className="agenda-row" href={href(contentUrl(item))}>
-                            <time
-                                className="agenda-date"
-                                dateTime={item.starts_at}
-                            >
-                                <strong>
-                                    {formatDate(item.starts_at, {
-                                        day: "numeric",
-                                    })}
-                                </strong>
-                                <span>
-                                    {formatDate(item.starts_at, {
-                                        month: "short",
-                                    })}
+                            {item.starts_at ? (
+                                <time
+                                    className="agenda-date"
+                                    dateTime={item.starts_at}
+                                >
+                                    <strong>
+                                        {formatDate(item.starts_at, {
+                                            day: "numeric",
+                                        })}
+                                    </strong>
+                                    <span>
+                                        {formatDate(item.starts_at, {
+                                            month: "short",
+                                        })}
+                                    </span>
+                                </time>
+                            ) : (
+                                <span className="agenda-date is-soon">
+                                    {tr("Soon")}
                                 </span>
-                            </time>
+                            )}
                             <span className="agenda-copy">
                                 <span className="agenda-meta">
-                                    {formatDate(item.starts_at, {
-                                        weekday: "long",
-                                    })}{" "}
-                                    · {displayTime(item.starts_at)}
+                                    {item.starts_at
+                                        ? `${formatDate(item.starts_at, { weekday: "long" })} · ${displayTime(item.starts_at)}`
+                                        : tr("Date coming soon")}
                                     {item.location && ` · ${item.location}`}
                                 </span>
                                 <strong>{text(item).title}</strong>
@@ -490,15 +498,17 @@ function Website() {
                             </p>
                         )}
                         <dl className="activity-facts">
-                            {record.starts_at && (
-                                <div>
-                                    <dt>
-                                        <CalendarDays size={16} />
-                                        {tr("Date")}
-                                    </dt>
-                                    <dd>{displayDate(record.starts_at)}</dd>
-                                </div>
-                            )}
+                            <div>
+                                <dt>
+                                    <CalendarDays size={16} />
+                                    {tr("Date")}
+                                </dt>
+                                <dd>
+                                    {record.starts_at
+                                        ? displayDate(record.starts_at)
+                                        : tr("Date coming soon")}
+                                </dd>
+                            </div>
                             {time && (
                                 <div>
                                     <dt>
@@ -629,6 +639,10 @@ function Website() {
                                                 month: "long",
                                             })}
                                         </>
+                                    ) : item.kind === "activity" ? (
+                                        <strong className="is-soon">
+                                            {tr("Soon")}
+                                        </strong>
                                     ) : (
                                         <img
                                             src="/images/club/club-logo.png"
@@ -639,9 +653,11 @@ function Website() {
                             )}
                         </a>
                         <div className="site-card-copy">
-                            {item.starts_at && (
+                            {(item.starts_at || item.kind === "activity") && (
                                 <p className="site-meta">
-                                    {displayDate(item.starts_at)}
+                                    {item.starts_at
+                                        ? displayDate(item.starts_at)
+                                        : tr("Date coming soon")}
                                     {item.location && ` · ${item.location}`}
                                 </p>
                             )}
@@ -1218,8 +1234,7 @@ function Website() {
                                         (c) =>
                                             section !== "activities" ||
                                             filter === "All" ||
-                                            new Date(c.starts_at) >=
-                                                new Date() ===
+                                            isUpcoming(c) ===
                                                 (filter === "Upcoming"),
                                     );
                                     return records.length ? (

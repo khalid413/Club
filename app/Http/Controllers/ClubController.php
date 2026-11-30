@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ClubEvent;
 use App\Models\User;
 use App\Notifications\ClubNotifier;
+use App\Notifications\EventDateAnnounced;
 use App\Notifications\EventPublished;
 use App\Notifications\MembershipRequested;
 use Carbon\Carbon;
@@ -111,7 +112,7 @@ class ClubController extends Controller
             $q->visibleTo($r->user());
         }
 
-        return $q->orderBy('starts_at')->get()->map(function ($event) use ($r) {
+        return $q->orderByRaw('starts_at IS NULL')->orderBy('starts_at')->get()->map(function ($event) use ($r) {
             if ($r->user()->role !== 'admin') {
                 $event->unsetRelation('recipients');
             }
@@ -122,8 +123,11 @@ class ClubController extends Controller
 
     public function saveEvent(Request $r, ?ClubEvent $event = null)
     {
-        $data = $r->validate(['title' => 'required|string|max:150', 'description' => 'required|string|max:5000', 'location' => 'nullable|string|max:200', 'starts_at' => 'required|date', 'capacity' => 'nullable|integer|min:1|max:100000', 'cover' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120', 'recipients' => 'nullable|array', 'recipients.*' => ['integer', Rule::exists('users', 'id')->where('role', 'member')->where('status', 'active')]]);
-        $data['starts_at'] = Carbon::parse($data['starts_at'])->setTimezone(config('app.timezone'));
+        $dateComingSoon = $r->boolean('date_coming_soon');
+        $data = $r->validate(['title' => 'required|string|max:150', 'description' => 'required|string|max:5000', 'location' => 'nullable|string|max:200', 'date_coming_soon' => 'nullable|boolean', 'starts_at' => $dateComingSoon ? 'nullable' : 'required|date', 'capacity' => 'nullable|integer|min:1|max:100000', 'cover' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120', 'recipients' => 'nullable|array', 'recipients.*' => ['integer', Rule::exists('users', 'id')->where('role', 'member')->where('status', 'active')]]);
+        unset($data['date_coming_soon']);
+        $data['starts_at'] = $dateComingSoon ? null : Carbon::parse($data['starts_at'])->setTimezone(config('app.timezone'));
+        $previousDate = $event?->starts_at;
         $recipients = $data['recipients'] ?? [];
         unset($data['recipients']);
         if ($r->hasFile('cover')) {
@@ -149,11 +153,13 @@ class ClubController extends Controller
 
             return $event;
         });
-        if ($created && $saved->starts_at->isFuture()) {
+        $upcoming = $saved->starts_at === null || $saved->starts_at->isFuture();
+        $dateAnnounced = ! $created && $previousDate === null && $saved->starts_at?->isFuture();
+        if (($created && $upcoming) || $dateAnnounced) {
             $audience = $recipients
                 ? User::whereIn('id', $recipients)->get()
                 : User::where('role', 'member')->where('status', 'active')->whereNull('banned_at')->get();
-            ClubNotifier::send($audience, new EventPublished($saved));
+            ClubNotifier::send($audience, $created ? new EventPublished($saved) : new EventDateAnnounced($saved));
         }
 
         return $saved;
@@ -172,7 +178,7 @@ class ClubController extends Controller
 
         return DB::transaction(function () use ($r, $event) {
             $event = ClubEvent::lockForUpdate()->findOrFail($event->id);
-            abort_if($event->starts_at->isPast(), 422, 'This event has already started.');
+            abort_if($event->starts_at?->isPast(), 422, 'This event has already started.');
             if ($event->bookings()->where('users.id', $r->user()->id)->exists()) {
                 $event->bookings()->detach($r->user()->id);
 

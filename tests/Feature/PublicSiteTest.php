@@ -144,6 +144,15 @@ class PublicSiteTest extends TestCase
         $this->assertDatabaseCount('site_photos', 0);
     }
 
+    public function test_events_without_a_date_are_public_and_listed_last(): void
+    {
+        $soon = ClubEvent::create(['title' => 'Summer trip', 'description' => 'Details soon']);
+        $dated = ClubEvent::create(['title' => 'Workshop', 'description' => 'Learn together', 'starts_at' => now()->addDay()]);
+
+        $this->getJson('/api/public/site')->assertOk()->assertJsonPath('contents.0.event_id', $dated->id)->assertJsonPath('contents.1.event_id', $soon->id)->assertJsonPath('contents.1.starts_at', null);
+        $this->get('/activities/event-'.$soon->id)->assertOk();
+    }
+
     public function test_only_unlimited_events_without_invitees_are_public(): void
     {
         $open = ClubEvent::create(['title' => 'Ideas worth sharing', 'description' => 'Everyone is welcome.', 'starts_at' => now()->addDay()]);

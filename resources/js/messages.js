@@ -113,6 +113,8 @@ export const messages = {
     "Display order": ["l’ordre d’affichage", "ترتيب العرض"],
     "Linked event": ["l’événement lié", "الفعالية المرتبطة"],
     City: ["la ville", "المدينة"],
+    "Date coming soon": ["Date à venir", "الموعد قريباً"],
+    Soon: ["Bientôt", "قريباً"],
     "Members of the club during a meeting": [
         "Des membres du club pendant une rencontre",
         "أعضاء النادي خلال أحد اللقاءات",

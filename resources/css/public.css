@@ -1697,3 +1697,13 @@ dd {
         transition: none;
     }
 }
+.agenda-date.is-soon {
+    display: grid;
+    place-items: center;
+    min-height: 62px;
+    font-size: 14px;
+    font-weight: 700;
+}
+.site-image-placeholder strong.is-soon {
+    font-size: 40px;
+}

@@ -3,6 +3,8 @@ export const siteWords = {
     Teams: ["Équipe", "الفريق"],
     Join: ["Adhérer", "انضم"],
     "Based in": ["Ville", "المدينة"],
+    Soon: ["Bientôt", "قريباً"],
+    "Date coming soon": ["Date à venir", "الموعد قريباً"],
     photos: ["photos", "صورة"],
     "Founded in": ["Créé en", "تأسس سنة"],
     Programmes: ["Programmes", "البرامج"],

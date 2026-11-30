@@ -20,7 +20,9 @@ class EventPublished extends ClubNotification
 
     protected function text(string $locale): array
     {
-        $when = $this->clubDate($this->event->starts_at, $locale, 'dddd D MMMM, HH:mm');
+        $when = $this->event->starts_at
+            ? $this->clubDate($this->event->starts_at, $locale, 'dddd D MMMM, HH:mm')
+            : ['fr' => 'Date à venir', 'ar' => 'الموعد قريباً', 'en' => 'Date coming soon'][$locale];
 
         return [
             'title' => ['fr' => 'Nouvelle activité', 'ar' => 'نشاط جديد', 'en' => 'New activity'][$locale],

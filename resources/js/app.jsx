@@ -786,7 +786,10 @@ function EventForm({ event, members, close, saved }) {
             event?.recipients?.map((x) => x.id) || [],
         ),
         [error, setError] = useState(""),
-        [busy, setBusy] = useState(false);
+        [busy, setBusy] = useState(false),
+        [dateComingSoon, setDateComingSoon] = useState(
+            Boolean(event && !event.starts_at),
+        );
     const localDate = event?.starts_at
         ? new Date(
               new Date(event.starts_at).getTime() -
@@ -800,7 +803,13 @@ function EventForm({ event, members, close, saved }) {
         setBusy(true);
         const data = new FormData(e.currentTarget);
         selected.forEach((id) => data.append("recipients[]", id));
-        data.set("starts_at", new Date(data.get("starts_at")).toISOString());
+        data.set("date_coming_soon", dateComingSoon ? "1" : "0");
+        if (dateComingSoon) data.delete("starts_at");
+        else
+            data.set(
+                "starts_at",
+                new Date(data.get("starts_at")).toISOString(),
+            );
         try {
             await api("admin/events" + (event ? "/" + event.id : ""), {
                 method: "POST",
@@ -843,15 +852,28 @@ function EventForm({ event, members, close, saved }) {
                     />
                 </label>
                 <div className="form-row">
-                    <label>
-                        {t("Date & time")}
-                        <input
-                            name="starts_at"
-                            type="datetime-local"
-                            defaultValue={localDate}
-                            required
-                        />
-                    </label>
+                    <div className="event-date-field">
+                        <label>
+                            {t("Date & time")}
+                            <input
+                                name="starts_at"
+                                type="datetime-local"
+                                defaultValue={localDate}
+                                required={!dateComingSoon}
+                                disabled={dateComingSoon}
+                            />
+                        </label>
+                        <label className="check-option">
+                            <input
+                                type="checkbox"
+                                checked={dateComingSoon}
+                                onChange={(e) =>
+                                    setDateComingSoon(e.target.checked)
+                                }
+                            />
+                            {t("Date coming soon")}
+                        </label>
+                    </div>
                     <label>
                         {t("Location")}
                         <input
@@ -1443,12 +1465,22 @@ function Members({ members, requests, edit, scan }) {
         </section>
     );
 }
+/** An event without a date is announced as "coming soon" and has not started. */
+const hasStarted = (event) =>
+    Boolean(event.starts_at) && new Date(event.starts_at) <= new Date();
 function Countdown({ date }) {
     const [now, setNow] = useState(Date.now());
     useEffect(() => {
         const id = setInterval(() => setNow(Date.now()), 60000);
         return () => clearInterval(id);
     }, []);
+    if (!date)
+        return (
+            <span className="countdown is-soon">
+                <Clock3 size={13} />
+                {t("Date coming soon")}
+            </span>
+        );
     const diff = new Date(date) - now;
     if (diff <= 0)
         return <span className="countdown">{t("Event started")}</span>;
@@ -1467,9 +1499,7 @@ function Events({ events, admin, edit, remove, book }) {
     const visible = events.filter(
         (e) =>
             filter === "all" ||
-            (filter === "upcoming"
-                ? new Date(e.starts_at) > new Date()
-                : e.booked),
+            (filter === "upcoming" ? !hasStarted(e) : e.booked),
     );
     return (
         <>
@@ -1517,18 +1547,24 @@ function Events({ events, admin, edit, remove, book }) {
                                         alt=""
                                     />
                                 )}
-                                <div className="event-date">
-                                    <strong>
-                                        {new Date(e.starts_at).getDate()}
-                                    </strong>
-                                    <span>
-                                        {new Date(
-                                            e.starts_at,
-                                        ).toLocaleDateString(localeTag(), {
-                                            month: "short",
-                                        })}
-                                    </span>
-                                </div>
+                                {e.starts_at ? (
+                                    <div className="event-date">
+                                        <strong>
+                                            {new Date(e.starts_at).getDate()}
+                                        </strong>
+                                        <span>
+                                            {new Date(
+                                                e.starts_at,
+                                            ).toLocaleDateString(localeTag(), {
+                                                month: "short",
+                                            })}
+                                        </span>
+                                    </div>
+                                ) : (
+                                    <div className="event-date is-soon">
+                                        <span>{t("Soon")}</span>
+                                    </div>
+                                )}
                                 <span className="event-audience">
                                     {admin && e.recipients?.length
                                         ? t("Invitation only")
@@ -1541,8 +1577,9 @@ function Events({ events, admin, edit, remove, book }) {
                                 <div className="event-meta">
                                     <span>
                                         <Clock3 size={14} />
-                                        {dateLabel(e.starts_at)} ·{" "}
-                                        {timeLabel(e.starts_at)}
+                                        {e.starts_at
+                                            ? `${dateLabel(e.starts_at)} · ${timeLabel(e.starts_at)}`
+                                            : t("Date coming soon")}
                                     </span>
                                     {e.location && (
                                         <span>
@@ -1629,8 +1666,7 @@ function Events({ events, admin, edit, remove, book }) {
                                                     : "primary")
                                             }
                                             disabled={
-                                                new Date(e.starts_at) <=
-                                                    new Date() ||
+                                                hasStarted(e) ||
                                                 (!e.booked &&
                                                     e.capacity &&
                                                     e.bookings_count >=
@@ -1640,8 +1676,7 @@ function Events({ events, admin, edit, remove, book }) {
                                         >
                                             {e.booked
                                                 ? t("Cancel reservation")
-                                                : new Date(e.starts_at) <=
-                                                    new Date()
+                                                : hasStarted(e)
                                                   ? t("Event started")
                                                   : e.capacity &&
                                                       e.bookings_count >=

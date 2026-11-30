@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\ClubEvent;
 use App\Models\User;
 use App\Notifications\ClubNotifier;
+use App\Notifications\EventDateAnnounced;
 use App\Notifications\EventPublished;
 use App\Notifications\EventReminder;
 use App\Notifications\FeedbackReceived;
@@ -75,6 +76,34 @@ class ClubNotificationTest extends TestCase
         Notification::assertSentToTimes($member, EventPublished::class, 1);
 
         $this->postJson('/api/admin/events', [...$open, 'title' => 'Already over', 'starts_at' => now()->subDay()->toIso8601String()])->assertCreated();
+        Notification::assertSentToTimes($member, EventPublished::class, 1);
+    }
+
+    public function test_events_can_be_announced_without_a_date_and_members_hear_when_it_is_set(): void
+    {
+        Notification::fake();
+        $admin = $this->account('admin');
+        $member = $this->account();
+        $this->actingAs($admin);
+        $soon = ['title' => 'Summer trip', 'description' => 'Details soon', 'date_coming_soon' => '1'];
+
+        $this->postJson('/api/admin/events', [...$soon, 'date_coming_soon' => '0'])->assertJsonValidationErrors('starts_at');
+        $event = $this->postJson('/api/admin/events', $soon)->assertCreated()->json();
+        $this->assertNull(ClubEvent::find($event['id'])->starts_at);
+        Notification::assertSentTo($member, EventPublished::class, fn (EventPublished $notification): bool => $notification->toArray($member)['texts']['fr']['body'] === 'Summer trip · Date à venir');
+
+        $dated = ClubEvent::create(['title' => 'Workshop', 'description' => 'Dated', 'starts_at' => now()->addDays(10)]);
+        $this->actingAs($member)->getJson('/api/events')->assertJsonPath('0.id', $dated->id)->assertJsonPath('1.id', $event['id'])->assertJsonPath('1.starts_at', null);
+        $this->postJson('/api/events/'.$event['id'].'/book')->assertOk()->assertJsonPath('booked', true);
+
+        $this->travelTo(now()->addDays(9)->setTime(18, 0));
+        $this->artisan('club:send-event-reminders')->assertSuccessful();
+        Notification::assertNotSentTo($member, EventReminder::class, fn (EventReminder $notification): bool => $notification->event->id === $event['id']);
+
+        $date = now()->addDays(5)->toIso8601String();
+        $this->actingAs($admin)->postJson('/api/admin/events/'.$event['id'], [...$soon, 'date_coming_soon' => '0', 'starts_at' => $date])->assertOk();
+        $this->postJson('/api/admin/events/'.$event['id'], [...$soon, 'date_coming_soon' => '0', 'starts_at' => now()->addDays(6)->toIso8601String()])->assertOk();
+        Notification::assertSentToTimes($member, EventDateAnnounced::class, 1);
         Notification::assertSentToTimes($member, EventPublished::class, 1);
     }
 

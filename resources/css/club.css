@@ -1523,3 +1523,31 @@ body {
         max-width: 420px;
     }
 }
+.event-date-field {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+}
+.event-date-field .check-option {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+}
+.event-date-field input:disabled {
+    background: #f3f7fd;
+    color: #8296b3;
+}
+.event-date.is-soon {
+    padding-inline: 12px;
+}
+.event-date.is-soon span {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: none;
+    color: var(--brand);
+}
+.countdown.is-soon {
+    color: var(--brand);
+}

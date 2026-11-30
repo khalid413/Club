@@ -16,6 +16,7 @@ import "../css/notifications.css";
 const icons = {
     "event.published": CalendarDays,
     "event.reminder": CalendarDays,
+    "event.dated": CalendarDays,
     "award.received": Star,
     "membership.requested": Ticket,
     "feedback.received": MessageSquare,

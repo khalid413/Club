@@ -47,10 +47,10 @@ class PublicSiteController extends Controller
     private function publicContents(): Collection
     {
         $contents = $this->content($this->published());
-        $events = ClubEvent::whereNull('capacity')->doesntHave('recipients')->orderBy('starts_at')->get(['id', 'title', 'description', 'location', 'starts_at', 'cover']);
+        $events = ClubEvent::whereNull('capacity')->doesntHave('recipients')->orderByRaw('starts_at IS NULL')->orderBy('starts_at')->get(['id', 'title', 'description', 'location', 'starts_at', 'cover']);
         foreach ($events as $event) {
             $text = ['title' => $event->title, 'summary' => Str::limit($event->description ?? '', 240), 'body' => $event->description ?? ''];
-            $contents->push((object) ['id' => 'event-'.$event->id, 'kind' => 'activity', 'slug' => 'event-'.$event->id, 'event_id' => $event->id, 'starts_at' => $event->starts_at->toIso8601String(), 'location' => $event->location, 'cover' => $event->cover ? Storage::disk('public')->url($event->cover) : null, 'translations' => ['fr' => $text, 'ar' => $text, 'en' => $text], 'photos' => [], 'published' => true]);
+            $contents->push((object) ['id' => 'event-'.$event->id, 'kind' => 'activity', 'slug' => 'event-'.$event->id, 'event_id' => $event->id, 'starts_at' => $event->starts_at?->toIso8601String(), 'location' => $event->location, 'cover' => $event->cover ? Storage::disk('public')->url($event->cover) : null, 'translations' => ['fr' => $text, 'ar' => $text, 'en' => $text], 'photos' => [], 'published' => true]);
         }
 
         return $contents;
