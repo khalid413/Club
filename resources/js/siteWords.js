@@ -11,10 +11,6 @@ export const siteWords = {
         ],
     "Scan to open": ["Scanner pour ouvrir", "امسح للفتح"],
     "Follow the club": ["Suivre le club", "تابع النادي"],
-    "Write to us on WhatsApp": [
-        "Écrivez-nous sur WhatsApp",
-        "راسلنا على واتساب",
-    ],
     Soon: ["Bientôt", "قريباً"],
     "Date coming soon": ["Date à venir", "الموعد قريباً"],
     photos: ["photos", "صورة"],

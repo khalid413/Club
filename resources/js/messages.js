@@ -95,7 +95,6 @@ export const messages = {
         "تم الإرسال. سيراجعه الفريق.",
     ],
     "Attendance lists": ["Listes de présence", "قوائم الحضور"],
-    "{count} justified": ["{count} justifiée(s)", "{count} مبرر"],
     "Everyone came to this meeting.": [
         "Tout le monde était présent à cette séance.",
         "حضر الجميع هذه الحصة.",
@@ -152,10 +151,6 @@ export const messages = {
     "The actions members earn stars for, and their points.": [
         "Les actions qui rapportent des étoiles aux membres, et leurs points.",
         "الأعمال التي يحصل بها الأعضاء على نجوم، ونقاط كل منها.",
-    ],
-    "Members checked in on this day.": [
-        "Les membres enregistrés ce jour-là.",
-        "الأعضاء المسجلون في هذا اليوم.",
     ],
     "No check-ins yet for this day": [
         "Aucune présence pour ce jour",
@@ -353,10 +348,6 @@ export const messages = {
             "Réactivez les membres et remettez leurs remarques actives à zéro. L’historique est conservé.",
             "أعد تفعيل الأعضاء وصفّر الملاحظات النشطة مع الاحتفاظ بالسجل.",
         ],
-    "Celebrate each member’s contribution to the club.": [
-        "Valorisez la contribution de chaque membre au club.",
-        "ثمّن مساهمة كل عضو في النادي.",
-    ],
     Actions: ["Actions", "الإجراءات"],
     History: ["Historique", "السجل"],
     Reactivate: ["Réactiver", "إعادة التفعيل"],
@@ -650,7 +641,6 @@ export const messages = {
     "Has check-ins": ["Présences enregistrées", "يوجد حضور"],
     Today: ["Aujourd’hui", "اليوم"],
     "Checked in today": ["Présents aujourd’hui", "الحاضرون اليوم"],
-    "Every visit counts": ["Chaque visite compte", "كل زيارة تصنع فرقاً"],
     "Active members": ["Membres actifs", "الأعضاء النشطون"],
     "Visits this month": ["Visites ce mois-ci", "زيارات هذا الشهر"],
     "Pending requests": ["Demandes en attente", "الطلبات المعلّقة"],
@@ -673,10 +663,6 @@ export const messages = {
     "Scan a member’s QR code and their check-in will appear here.": [
         "Scannez le QR d’un membre : sa présence apparaîtra ici.",
         "امسح رمز العضو وسيظهر حضوره هنا.",
-    ],
-    "{count} members present": [
-        "{count} membres présents",
-        "عدد الحاضرين: {count}",
     ],
     "Club time · Africa/Casablanca": [
         "Heure du club · Casablanca",

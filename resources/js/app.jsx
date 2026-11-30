@@ -344,12 +344,6 @@ function Auth({ onLogin }) {
                         )}
                     </p>
                 </div>
-                <figure className="story-photo">
-                    <img
-                        src="/images/club/club-community-collage.png"
-                        alt={t("Members of the club during a meeting")}
-                    />
-                </figure>
             </div>
             <main className="auth-form-side">
                 <div className="mobile-brand">
