@@ -30,6 +30,7 @@ Route::prefix('api')->group(function () {
         });
         Route::prefix('admin')->middleware([ClubStaff::class, Administrator::class])->group(function () {
             Route::get('site', [Site::class, 'manage']);
+            Route::put('site/profile', [Site::class, 'saveProfile']);
             Route::post('site/content', [Site::class, 'save']);
             Route::patch('site/content/{content}', [Site::class, 'save']);
             Route::delete('site/content/{content}', [Site::class, 'destroy']);

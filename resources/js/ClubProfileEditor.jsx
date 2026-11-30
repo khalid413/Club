@@ -1,0 +1,508 @@
+import React, { useEffect, useState } from "react";
+import {
+    ArrowDown,
+    ArrowUp,
+    CalendarDays,
+    Check,
+    MapPin,
+    Plus,
+    Trash2,
+    Users,
+} from "lucide-react";
+import { useLocale } from "./i18n";
+import { siteText } from "./siteWords";
+
+const langs = ["fr", "ar", "en"];
+const languageNames = { fr: "Français", ar: "العربية", en: "English" };
+const maxHighlights = 6;
+const blankTexts = () => ({ fr: "", ar: "", en: "" });
+const blankProfile = () => ({
+    city: blankTexts(),
+    founded_year: "",
+    members_count: "",
+    highlights: [],
+});
+
+/**
+ * Normalises the stored profile into controlled form values (no nulls).
+ */
+function toForm(profile) {
+    const base = blankProfile();
+    if (!profile) return base;
+    return {
+        city: { ...base.city, ...clean(profile.city) },
+        founded_year: profile.founded_year ?? "",
+        members_count: profile.members_count ?? "",
+        highlights: (profile.highlights || []).map((item) => ({
+            key: crypto.randomUUID(),
+            date: item.date || "",
+            title: { ...blankTexts(), ...clean(item.title) },
+            summary: { ...blankTexts(), ...clean(item.summary) },
+        })),
+    };
+}
+function clean(texts = {}) {
+    return Object.fromEntries(
+        Object.entries(texts || {}).map(([key, value]) => [key, value ?? ""]),
+    );
+}
+
+export default function ClubProfileEditor({
+    api,
+    profile,
+    activeMembers,
+    onSaved,
+}) {
+    const locale = useLocale(),
+        tr = (key) => siteText(locale, key);
+    const [form, setForm] = useState(() => toForm(profile)),
+        [lang, setLang] = useState(locale),
+        [busy, setBusy] = useState(false),
+        [dirty, setDirty] = useState(false),
+        [error, setError] = useState(""),
+        [notice, setNotice] = useState("");
+    useEffect(() => {
+        if (!dirty) setForm(toForm(profile));
+    }, [profile]);
+    const change = (next) => {
+        setForm(next);
+        setDirty(true);
+        setNotice("");
+    };
+    const setHighlight = (index, patch) =>
+        change({
+            ...form,
+            highlights: form.highlights.map((item, i) =>
+                i === index ? { ...item, ...patch } : item,
+            ),
+        });
+    const moveHighlight = (index, offset) => {
+        const highlights = [...form.highlights];
+        const [item] = highlights.splice(index, 1);
+        highlights.splice(index + offset, 0, item);
+        change({ ...form, highlights });
+    };
+    const missingIn = (l) =>
+        form.highlights.some((item) => !item.title[l]?.trim());
+    async function save(e) {
+        e.preventDefault();
+        if (busy) return;
+        setError("");
+        setNotice("");
+        const missing = langs.find(missingIn);
+        if (missing) {
+            setLang(missing);
+            setError(
+                tr(
+                    "Give each highlight a title in French, Arabic and English.",
+                ),
+            );
+            return;
+        }
+        setBusy(true);
+        try {
+            const number = (value) =>
+                value === "" || value === null ? null : Number(value);
+            const saved = await api("admin/site/profile", {
+                method: "PUT",
+                body: {
+                    city: form.city,
+                    founded_year: number(form.founded_year),
+                    members_count: number(form.members_count),
+                    highlights: form.highlights.map((item) => ({
+                        date: item.date || null,
+                        title: item.title,
+                        summary: item.summary,
+                    })),
+                },
+            });
+            setDirty(false);
+            setForm(toForm(saved));
+            setNotice(tr("Club information saved. It is now on the website."));
+            onSaved?.(saved);
+        } catch (e) {
+            setError(e.message);
+        } finally {
+            setBusy(false);
+        }
+    }
+    const previewCity =
+        form.city[locale]?.trim() || form.city.fr?.trim() || tr("City");
+    const formatDate = (date) =>
+        date
+            ? new Date(date + "T12:00:00").toLocaleDateString(
+                  { fr: "fr-FR", ar: "ar-MA", en: "en-GB" }[locale],
+                  { month: "long", year: "numeric" },
+              )
+            : tr("No date");
+    return (
+        <section className="site-admin-section" id="club-profile">
+            <header className="site-admin-section-head">
+                <span className="site-admin-index" aria-hidden="true">
+                    01
+                </span>
+                <div>
+                    <h2>{tr("Club information")}</h2>
+                    <p>
+                        {tr(
+                            "These facts appear on the home page and the About page. Leave a field empty to hide it.",
+                        )}
+                    </p>
+                </div>
+            </header>
+            <form className="club-profile" onSubmit={save} noValidate>
+                <div className="club-profile-main">
+                    <fieldset className="site-admin-card">
+                        <legend>{tr("Key facts")}</legend>
+                        <div className="club-facts-grid">
+                            <label>
+                                {tr("Founding year")}
+                                <input
+                                    type="number"
+                                    inputMode="numeric"
+                                    min={1900}
+                                    max={new Date().getFullYear()}
+                                    placeholder="2019"
+                                    value={form.founded_year}
+                                    onChange={(e) =>
+                                        change({
+                                            ...form,
+                                            founded_year: e.target.value,
+                                        })
+                                    }
+                                />
+                            </label>
+                            <label>
+                                {tr("Number of members")}
+                                <input
+                                    type="number"
+                                    inputMode="numeric"
+                                    min={0}
+                                    placeholder="120"
+                                    value={form.members_count}
+                                    onChange={(e) =>
+                                        change({
+                                            ...form,
+                                            members_count: e.target.value,
+                                        })
+                                    }
+                                />
+                            </label>
+                        </div>
+                        {activeMembers !== undefined && (
+                            <p className="club-facts-hint">
+                                <Users size={15} aria-hidden="true" />
+                                <span>
+                                    {tr("Active accounts in the member space:")}{" "}
+                                    <strong>{activeMembers}</strong>
+                                </span>
+                                <button
+                                    type="button"
+                                    className="site-admin-link"
+                                    onClick={() =>
+                                        change({
+                                            ...form,
+                                            members_count: activeMembers,
+                                        })
+                                    }
+                                >
+                                    {tr("Use this number")}
+                                </button>
+                            </p>
+                        )}
+                        <div className="club-city-grid">
+                            {langs.map((l) => (
+                                <label key={l}>
+                                    <span>
+                                        {tr("City or neighbourhood")}{" "}
+                                        <small>{languageNames[l]}</small>
+                                    </span>
+                                    <input
+                                        maxLength={120}
+                                        dir={l === "ar" ? "rtl" : "ltr"}
+                                        placeholder={
+                                            {
+                                                fr: "Tanger",
+                                                ar: "طنجة",
+                                                en: "Tangier",
+                                            }[l]
+                                        }
+                                        value={form.city[l]}
+                                        onChange={(e) =>
+                                            change({
+                                                ...form,
+                                                city: {
+                                                    ...form.city,
+                                                    [l]: e.target.value,
+                                                },
+                                            })
+                                        }
+                                    />
+                                </label>
+                            ))}
+                        </div>
+                    </fieldset>
+                    <fieldset className="site-admin-card">
+                        <legend>{tr("Past highlights")}</legend>
+                        <p className="site-admin-help">
+                            {tr(
+                                "Up to six moments the club is proud of. They are shown in this order.",
+                            )}
+                        </p>
+                        {form.highlights.length > 0 && (
+                            <div
+                                className="site-admin-languages"
+                                role="group"
+                                aria-label={tr("Language")}
+                            >
+                                {langs.map((l) => (
+                                    <button
+                                        type="button"
+                                        key={l}
+                                        aria-pressed={lang === l}
+                                        onClick={() => setLang(l)}
+                                    >
+                                        {languageNames[l]}
+                                        <span
+                                            className={
+                                                "language-state " +
+                                                (missingIn(l)
+                                                    ? "is-missing"
+                                                    : "is-complete")
+                                            }
+                                            aria-hidden="true"
+                                        />
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                        <ol className="highlight-editor-list">
+                            {form.highlights.map((item, index) => (
+                                <li className="highlight-editor" key={item.key}>
+                                    <div className="highlight-editor-bar">
+                                        <span className="highlight-number">
+                                            {String(index + 1).padStart(2, "0")}
+                                        </span>
+                                        <div className="highlight-editor-tools">
+                                            <button
+                                                type="button"
+                                                disabled={index === 0}
+                                                onClick={() =>
+                                                    moveHighlight(index, -1)
+                                                }
+                                                aria-label={tr("Move up")}
+                                            >
+                                                <ArrowUp size={16} />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                disabled={
+                                                    index ===
+                                                    form.highlights.length - 1
+                                                }
+                                                onClick={() =>
+                                                    moveHighlight(index, 1)
+                                                }
+                                                aria-label={tr("Move down")}
+                                            >
+                                                <ArrowDown size={16} />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className="is-danger"
+                                                onClick={() =>
+                                                    change({
+                                                        ...form,
+                                                        highlights:
+                                                            form.highlights.filter(
+                                                                (_, i) =>
+                                                                    i !== index,
+                                                            ),
+                                                    })
+                                                }
+                                                aria-label={tr(
+                                                    "Remove this highlight",
+                                                )}
+                                            >
+                                                <Trash2 size={16} />
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div className="highlight-editor-fields">
+                                        <label className="highlight-date">
+                                            {tr("Date")}
+                                            <input
+                                                type="date"
+                                                max={new Date()
+                                                    .toISOString()
+                                                    .slice(0, 10)}
+                                                value={item.date}
+                                                onChange={(e) =>
+                                                    setHighlight(index, {
+                                                        date: e.target.value,
+                                                    })
+                                                }
+                                            />
+                                        </label>
+                                        <label>
+                                            {tr("Title")}
+                                            <input
+                                                maxLength={160}
+                                                dir={
+                                                    lang === "ar"
+                                                        ? "rtl"
+                                                        : "ltr"
+                                                }
+                                                value={item.title[lang]}
+                                                onChange={(e) =>
+                                                    setHighlight(index, {
+                                                        title: {
+                                                            ...item.title,
+                                                            [lang]: e.target
+                                                                .value,
+                                                        },
+                                                    })
+                                                }
+                                            />
+                                        </label>
+                                        <label className="highlight-summary">
+                                            {tr("What happened")}
+                                            <textarea
+                                                rows={2}
+                                                maxLength={400}
+                                                dir={
+                                                    lang === "ar"
+                                                        ? "rtl"
+                                                        : "ltr"
+                                                }
+                                                value={item.summary[lang]}
+                                                onChange={(e) =>
+                                                    setHighlight(index, {
+                                                        summary: {
+                                                            ...item.summary,
+                                                            [lang]: e.target
+                                                                .value,
+                                                        },
+                                                    })
+                                                }
+                                            />
+                                        </label>
+                                    </div>
+                                </li>
+                            ))}
+                        </ol>
+                        {!form.highlights.length && (
+                            <p className="site-admin-empty">
+                                {tr(
+                                    "No highlights yet. Add a workshop, a forum or a trip the club has organised.",
+                                )}
+                            </p>
+                        )}
+                        <button
+                            type="button"
+                            className="site-admin-add"
+                            disabled={form.highlights.length >= maxHighlights}
+                            onClick={() =>
+                                change({
+                                    ...form,
+                                    highlights: [
+                                        ...form.highlights,
+                                        {
+                                            key: crypto.randomUUID(),
+                                            date: "",
+                                            title: blankTexts(),
+                                            summary: blankTexts(),
+                                        },
+                                    ],
+                                })
+                            }
+                        >
+                            <Plus size={17} />
+                            {form.highlights.length >= maxHighlights
+                                ? tr("Six highlights maximum")
+                                : tr("Add a highlight")}
+                        </button>
+                    </fieldset>
+                </div>
+                <aside
+                    className="club-profile-preview"
+                    aria-label={tr("Website preview")}
+                >
+                    <p className="site-admin-overline">
+                        {tr("Website preview")}
+                    </p>
+                    <div className="club-preview-band">
+                        <div>
+                            <MapPin size={16} aria-hidden="true" />
+                            <span>
+                                <small>{tr("City")}</small>
+                                {previewCity}
+                            </span>
+                        </div>
+                        <div>
+                            <CalendarDays size={16} aria-hidden="true" />
+                            <span>
+                                <small>{tr("Since")}</small>
+                                {form.founded_year || "—"}
+                            </span>
+                        </div>
+                        <div>
+                            <Users size={16} aria-hidden="true" />
+                            <span>
+                                <small>{tr("Members")}</small>
+                                {form.members_count === ""
+                                    ? "—"
+                                    : Number(form.members_count).toLocaleString(
+                                          {
+                                              fr: "fr-FR",
+                                              ar: "ar-MA",
+                                              en: "en-GB",
+                                          }[locale],
+                                      )}
+                            </span>
+                        </div>
+                    </div>
+                    <ol className="club-preview-timeline">
+                        {form.highlights.slice(0, 3).map((item) => (
+                            <li key={item.key}>
+                                <small>{formatDate(item.date)}</small>
+                                <strong>
+                                    {item.title[locale] ||
+                                        item.title.fr ||
+                                        tr("Title")}
+                                </strong>
+                            </li>
+                        ))}
+                        {!form.highlights.length && (
+                            <li className="is-placeholder">
+                                <small>{tr("No date")}</small>
+                                <strong>{tr("Your first highlight")}</strong>
+                            </li>
+                        )}
+                    </ol>
+                </aside>
+                <div className="site-admin-savebar">
+                    <div aria-live="polite">
+                        {error ? (
+                            <span className="site-admin-error">{error}</span>
+                        ) : notice ? (
+                            <span className="site-admin-saved">
+                                <Check size={16} aria-hidden="true" />
+                                {notice}
+                            </span>
+                        ) : dirty ? (
+                            <span>{tr("You have unsaved changes.")}</span>
+                        ) : (
+                            <span className="muted">
+                                {tr("Everything is up to date.")}
+                            </span>
+                        )}
+                    </div>
+                    <button className="button primary" disabled={busy}>
+                        {busy ? tr("Saving…") : tr("Save club information")}
+                    </button>
+                </div>
+            </form>
+        </section>
+    );
+}

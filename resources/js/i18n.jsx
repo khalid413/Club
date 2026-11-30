@@ -71,6 +71,10 @@ export function validationMessage(field, message) {
         slug: "Content address",
         position: "Display order",
         event_id: "Linked event",
+        city: "City",
+        founded_year: "Founding year",
+        members_count: "Number of members",
+        highlights: "Past highlights",
     };
     const label = t(labels[field.split(".")[0]] || "Member details");
     if (language === "en") return message;

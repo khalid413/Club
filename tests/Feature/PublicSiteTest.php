@@ -157,4 +157,54 @@ class PublicSiteTest extends TestCase
         $this->getJson('/api/public/site')->assertJsonCount(0, 'contents');
         $this->get('/activities/event-'.$open->id)->assertNotFound();
     }
+
+    private function profilePayload(array $attributes = []): array
+    {
+        return ['city' => ['fr' => ' Tanger ', 'ar' => 'طنجة', 'en' => ''], 'founded_year' => 2019, 'members_count' => 120, 'highlights' => [['date' => '2025-06-14', 'title' => ['fr' => 'Forum des idées', 'ar' => 'منتدى الأفكار', 'en' => 'Ideas forum'], 'summary' => ['fr' => 'Douze projets présentés.']]], ...$attributes];
+    }
+
+    public function test_public_feed_has_an_empty_club_profile_until_an_admin_fills_it(): void
+    {
+        $this->getJson('/api/public/site')->assertOk()->assertJsonPath('profile', ['city' => ['fr' => null, 'ar' => null, 'en' => null], 'founded_year' => null, 'members_count' => null, 'highlights' => []]);
+    }
+
+    public function test_admin_saves_the_club_profile_and_the_public_feed_shows_it(): void
+    {
+        User::factory()->count(2)->create(['status' => 'active']);
+        User::factory()->create(['status' => 'active', 'banned_at' => now()]);
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->putJson('/api/admin/site/profile', $this->profilePayload())->assertOk()->assertJsonPath('city.fr', 'Tanger')->assertJsonPath('city.en', null);
+
+        $this->getJson('/api/admin/site')->assertJsonPath('profile.members_count', 120)->assertJsonPath('active_members', 3);
+        $this->getJson('/api/public/site')
+            ->assertJsonPath('profile.city.ar', 'طنجة')
+            ->assertJsonPath('profile.founded_year', 2019)
+            ->assertJsonPath('profile.highlights.0.title.en', 'Ideas forum')
+            ->assertJsonPath('profile.highlights.0.summary', ['fr' => 'Douze projets présentés.', 'ar' => null, 'en' => null]);
+
+        $this->putJson('/api/admin/site/profile', $this->profilePayload(['founded_year' => null, 'highlights' => []]))->assertOk();
+        $this->getJson('/api/public/site')->assertJsonPath('profile.founded_year', null)->assertJsonCount(0, 'profile.highlights');
+        $this->assertDatabaseCount('site_settings', 1);
+    }
+
+    public function test_club_profile_rejects_future_facts_and_incomplete_highlights(): void
+    {
+        $this->actingAs($this->admin());
+        $nextYear = now()->year + 1;
+
+        $this->putJson('/api/admin/site/profile', $this->profilePayload(['founded_year' => $nextYear]))->assertJsonValidationErrors(['founded_year' => 'must not be greater than '.now()->year]);
+        $this->putJson('/api/admin/site/profile', $this->profilePayload(['highlights' => [['date' => now()->addDay()->toDateString(), 'title' => ['fr' => 'A', 'ar' => 'B', 'en' => 'C']]]]))->assertJsonValidationErrors('highlights.0.date');
+        $this->putJson('/api/admin/site/profile', $this->profilePayload(['highlights' => [['title' => ['fr' => 'Seulement en français']]]]))->assertJsonValidationErrors(['highlights.0.title.ar', 'highlights.0.title.en']);
+        $this->putJson('/api/admin/site/profile', $this->profilePayload(['highlights' => array_fill(0, 7, ['title' => ['fr' => 'A', 'ar' => 'B', 'en' => 'C']])]))->assertJsonValidationErrors('highlights');
+        $this->putJson('/api/admin/site/profile', $this->profilePayload(['members_count' => -1]))->assertJsonValidationErrors('members_count');
+        $this->assertDatabaseCount('site_settings', 0);
+    }
+
+    public function test_only_admins_can_change_the_club_profile(): void
+    {
+        $this->putJson('/api/admin/site/profile', $this->profilePayload())->assertUnauthorized();
+        $this->actingAs(User::factory()->create(['role' => 'staff', 'status' => 'active']))->putJson('/api/admin/site/profile', $this->profilePayload())->assertForbidden();
+        $this->assertDatabaseCount('site_settings', 0);
+    }
 }

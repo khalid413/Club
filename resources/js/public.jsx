@@ -9,10 +9,7 @@ import {
     X,
     ChevronLeft,
     ChevronRight,
-    Heart,
-    Sparkles,
     Users,
-    Lightbulb,
     Mail,
     Phone,
     MapPin,
@@ -26,6 +23,7 @@ import fixedContents from "./siteContent.json";
 const requestedLanguage = new URLSearchParams(location.search).get("lang");
 if (["fr", "ar", "en"].includes(requestedLanguage))
     setLanguage(requestedLanguage);
+const clubName = "Club Élite des Jeunes";
 const routes = [
     ["", "Home"],
     ["about", "About"],
@@ -36,11 +34,73 @@ const routes = [
     ["achievements", "Achievements"],
     ["contact", "Contact"],
 ];
-function Reveal({ children, className = "", as: Tag = "div" }) {
+const localeTags = { fr: "fr-FR", ar: "ar-MA", en: "en-GB" };
+const emptyProfile = {
+    city: {},
+    founded_year: null,
+    members_count: null,
+    highlights: [],
+};
+const prefersReducedMotion = () =>
+    matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (!prefersReducedMotion())
+    document.documentElement.classList.add("can-reveal");
+
+/**
+ * Props that make an element slide in once it scrolls into view.
+ * The index staggers siblings so lists appear one item after another.
+ */
+const reveal = (index = 0, kind = "up") => ({
+    "data-reveal": kind,
+    style: { "--reveal-index": index },
+});
+
+/**
+ * Counts from 0 to `value` the first time the number becomes visible.
+ * Screen readers always get the final value.
+ */
+function CountUp({ value, format = (number) => String(number) }) {
+    const ref = useRef(null);
+    const [current, setCurrent] = useState(() =>
+        prefersReducedMotion() ? value : 0,
+    );
+    useEffect(() => {
+        if (prefersReducedMotion()) {
+            setCurrent(value);
+            return;
+        }
+        let frame = null;
+        const run = () => {
+            const start = performance.now(),
+                duration = 1600;
+            const step = (now) => {
+                const progress = Math.min(1, (now - start) / duration);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                setCurrent(Math.round(value * eased));
+                if (progress < 1) frame = requestAnimationFrame(step);
+            };
+            frame = requestAnimationFrame(step);
+        };
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    observer.disconnect();
+                    run();
+                }
+            },
+            { threshold: 0.4 },
+        );
+        observer.observe(ref.current);
+        return () => {
+            observer.disconnect();
+            if (frame !== null) cancelAnimationFrame(frame);
+        };
+    }, [value]);
     return (
-        <Tag data-reveal className={className}>
-            {children}
-        </Tag>
+        <span ref={ref} className="count-up">
+            <span aria-hidden="true">{format(current)}</span>
+            <span className="visually-hidden">{format(value)}</span>
+        </span>
     );
 }
 function Lightbox({ photos, index, setIndex, close, locale, tr }) {
@@ -132,6 +192,7 @@ function Website() {
         tr = (key) => siteText(locale, key),
         [data, setData] = useState({
             contents: fixedContents,
+            profile: emptyProfile,
             contact: {},
             has_space: false,
         }),
@@ -151,6 +212,7 @@ function Website() {
             .then((dynamic) =>
                 setData({
                     ...dynamic,
+                    profile: dynamic.profile || emptyProfile,
                     contact: {},
                     contents: [...fixedContents, ...dynamic.contents],
                 }),
@@ -187,30 +249,11 @@ function Website() {
         };
     }, [menu]);
     useEffect(() => {
-        document.title = `${tr(routes.find((r) => r[0] === section)?.[1] || "Home")} · Club Élite des Jeunes`;
+        document.title = `${tr(routes.find((r) => r[0] === section)?.[1] || "Home")} · ${clubName}`;
         const url = new URL(location.href);
         url.searchParams.set("lang", locale);
         history.replaceState(null, "", url);
     }, [locale, section]);
-    useEffect(() => {
-        if (!data || matchMedia("(prefers-reduced-motion: reduce)").matches)
-            return;
-        const observer = new IntersectionObserver(
-            (entries) =>
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add("is-visible");
-                        observer.unobserve(entry.target);
-                    }
-                }),
-            { threshold: 0.08 },
-        );
-        document.querySelectorAll("[data-reveal]").forEach((el) => {
-            el.classList.add("will-reveal");
-            observer.observe(el);
-        });
-        return () => observer.disconnect();
-    }, [data, section, filter, locale]);
     useEffect(() => {
         const key = (e) => {
             if (e.key === "Escape") {
@@ -222,6 +265,23 @@ function Website() {
         window.addEventListener("keydown", key);
         return () => window.removeEventListener("keydown", key);
     }, []);
+    useEffect(() => {
+        if (!document.documentElement.classList.contains("can-reveal")) return;
+        const observer = new IntersectionObserver(
+            (entries) =>
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.setAttribute("data-shown", "");
+                        observer.unobserve(entry.target);
+                    }
+                }),
+            { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
+        );
+        document
+            .querySelectorAll("[data-reveal]:not([data-shown])")
+            .forEach((element) => observer.observe(element));
+        return () => observer.disconnect();
+    });
     const contents = data?.contents || [],
         list = (kind) => {
             const records = contents.filter((c) => c.kind === kind);
@@ -237,93 +297,227 @@ function Website() {
         cover = (record) => record?.cover || record?.photos?.[0]?.url;
     const home = page("home"),
         about = page("about");
-    const icons = [Users, Sparkles, Heart, Lightbulb];
     const record = slug
         ? contents.find((c) => contentUrl(c) === location.pathname)
         : null;
+    const toDate = (date) =>
+        new Date(date.includes("T") ? date : date.replace(" ", "T") + "+01:00");
+    const formatDate = (date, options) =>
+        toDate(date).toLocaleDateString(localeTags[locale], {
+            timeZone: "Africa/Casablanca",
+            ...options,
+        });
     const displayDate = (date) =>
-        new Date(
-            date.includes("T") ? date : date.replace(" ", "T") + "+01:00",
-        ).toLocaleDateString(
-            { fr: "fr-FR", ar: "ar-MA", en: "en-GB" }[locale],
-            {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-                timeZone: "Africa/Casablanca",
-            },
-        );
+        formatDate(date, { day: "numeric", month: "long", year: "numeric" });
+    const displayTime = (date) =>
+        toDate(date).toLocaleTimeString(localeTags[locale], {
+            hour: "2-digit",
+            minute: "2-digit",
+            timeZone: "Africa/Casablanca",
+        });
+    const joinLink = data.has_space
+        ? href("/space")
+        : href("/space") + "&register=1";
+    const joinLabel = tr(data.has_space ? "My space" : "Join the club");
+    const profile = data.profile || emptyProfile;
+    const city = profile.city?.[locale] || profile.city?.fr || "";
+    const groupedNumber = (number) => number.toLocaleString(localeTags[locale]);
+    const facts = [
+        city && { label: tr("Based in"), value: city },
+        profile.founded_year && {
+            label: tr("Founded in"),
+            value: (
+                <CountUp
+                    key={"year-" + profile.founded_year}
+                    value={Number(profile.founded_year)}
+                />
+            ),
+        },
+        profile.members_count && {
+            label: tr("Members"),
+            value: (
+                <CountUp
+                    key={"members-" + profile.members_count}
+                    value={Number(profile.members_count)}
+                    format={groupedNumber}
+                />
+            ),
+        },
+        {
+            label: tr("Programmes"),
+            value: <CountUp value={list("program").length} />,
+        },
+    ].filter(Boolean);
+    const highlights = (profile.highlights || []).filter(
+        (item) => item.title?.[locale] || item.title?.fr,
+    );
+    const upcoming = list("activity").filter(
+        (c) => c.starts_at && new Date(c.starts_at) >= new Date(),
+    );
+    const albumPhotos = list("album").flatMap((a) =>
+        a.photos.map((p) => ({ ...p, album: a })),
+    );
     function Intro({ eyebrow, title, description }) {
         return (
-            <Reveal className="site-intro">
-                <p className="site-eyebrow">{eyebrow}</p>
+            <header className="site-intro" {...reveal()}>
+                <p className="site-crumbs">
+                    <a href={href("/")}>{clubName}</a>
+                    <span aria-hidden="true">/</span>
+                    <span>{eyebrow}</span>
+                </p>
                 <h1>{title}</h1>
                 {description && <p className="site-lead">{description}</p>}
-            </Reveal>
+            </header>
+        );
+    }
+    function SectionHead({ title, link, label, children }) {
+        return (
+            <div className="section-heading" {...reveal()}>
+                <div>
+                    <h2>{title}</h2>
+                    {children}
+                </div>
+                {link && (
+                    <a className="site-text-link" href={link}>
+                        {label}
+                        <ArrowRight size={16} aria-hidden="true" />
+                    </a>
+                )}
+            </div>
+        );
+    }
+    function Facts({ className = "" }) {
+        return (
+            <dl className={"club-facts " + className}>
+                {facts.map((fact, index) => (
+                    <div key={fact.label} {...reveal(index)}>
+                        <dt>{fact.label}</dt>
+                        <dd>{fact.value}</dd>
+                    </div>
+                ))}
+            </dl>
+        );
+    }
+    function Highlights() {
+        return (
+            <ol className="highlight-list">
+                {highlights.map((item, index) => (
+                    <li key={index} {...reveal(index)}>
+                        <p className="highlight-date">
+                            {item.date
+                                ? formatDate(item.date, {
+                                      month: "long",
+                                      year: "numeric",
+                                  })
+                                : String(index + 1).padStart(2, "0")}
+                        </p>
+                        <h3>{item.title[locale] || item.title.fr}</h3>
+                        {(item.summary?.[locale] || item.summary?.fr) && (
+                            <p>{item.summary[locale] || item.summary.fr}</p>
+                        )}
+                    </li>
+                ))}
+            </ol>
+        );
+    }
+    function Agenda({ records }) {
+        return (
+            <ol className="agenda-list">
+                {records.map((item, index) => (
+                    <li key={item.id} {...reveal(index)}>
+                        <a className="agenda-row" href={href(contentUrl(item))}>
+                            <time
+                                className="agenda-date"
+                                dateTime={item.starts_at}
+                            >
+                                <strong>
+                                    {formatDate(item.starts_at, {
+                                        day: "numeric",
+                                    })}
+                                </strong>
+                                <span>
+                                    {formatDate(item.starts_at, {
+                                        month: "short",
+                                    })}
+                                </span>
+                            </time>
+                            <span className="agenda-copy">
+                                <span className="agenda-meta">
+                                    {formatDate(item.starts_at, {
+                                        weekday: "long",
+                                    })}{" "}
+                                    · {displayTime(item.starts_at)}
+                                    {item.location && ` · ${item.location}`}
+                                </span>
+                                <strong>{text(item).title}</strong>
+                                {text(item).summary && (
+                                    <span className="agenda-summary">
+                                        {text(item).summary}
+                                    </span>
+                                )}
+                            </span>
+                            <ArrowRight
+                                className="agenda-arrow"
+                                size={20}
+                                aria-hidden="true"
+                            />
+                        </a>
+                    </li>
+                ))}
+            </ol>
         );
     }
     function ActivityDetail({ record }) {
         const past =
             record.starts_at && new Date(record.starts_at) < new Date();
-        const time =
-            record.starts_at &&
-            new Date(record.starts_at).toLocaleTimeString(
-                { fr: "fr-FR", ar: "ar-MA", en: "en-US" }[locale],
-                {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                    timeZone: "Africa/Casablanca",
-                },
-            );
+        const time = record.starts_at && displayTime(record.starts_at);
         return (
             <>
                 <section className="activity-hero">
-                    <Reveal className="activity-heading">
-                        <p className="site-eyebrow">
-                            {tr("Activities")} <span> / </span>{" "}
-                            {tr(past ? "Past event" : "Let's meet")}
+                    <div className="activity-heading" {...reveal()}>
+                        <p className="site-crumbs">
+                            <a href={href("/activities")}>{tr("Activities")}</a>
+                            <span aria-hidden="true">/</span>
+                            <span>{tr(past ? "Past event" : "Upcoming")}</span>
                         </p>
-                        {record.event_id && (
-                            <span className="activity-open">
-                                <Users size={15} />
-                                {tr("Room for everyone")}
-                            </span>
-                        )}
                         <h1>{text(record).title}</h1>
-                        <p className="site-lead">
-                            {tr("A moment to connect, discover and share.")}
-                        </p>
-                        <div className="activity-facts">
+                        {record.event_id && !past && (
+                            <p className="activity-open">
+                                <Users size={16} aria-hidden="true" />
+                                {tr(
+                                    "Open to every member, no limit on places.",
+                                )}
+                            </p>
+                        )}
+                        <dl className="activity-facts">
                             {record.starts_at && (
                                 <div>
-                                    <CalendarDays />
-                                    <span>
-                                        <small>{tr("Date")}</small>
-                                        <strong>
-                                            {displayDate(record.starts_at)}
-                                        </strong>
-                                    </span>
+                                    <dt>
+                                        <CalendarDays size={16} />
+                                        {tr("Date")}
+                                    </dt>
+                                    <dd>{displayDate(record.starts_at)}</dd>
                                 </div>
                             )}
                             {time && (
                                 <div>
-                                    <Clock3 />
-                                    <span>
-                                        <small>{tr("Time · Morocco")}</small>
-                                        <strong>{time}</strong>
-                                    </span>
+                                    <dt>
+                                        <Clock3 size={16} />
+                                        {tr("Time · Morocco")}
+                                    </dt>
+                                    <dd>{time}</dd>
                                 </div>
                             )}
                             {record.location && (
                                 <div>
-                                    <MapPin />
-                                    <span>
-                                        <small>{tr("Location")}</small>
-                                        <strong>{record.location}</strong>
-                                    </span>
+                                    <dt>
+                                        <MapPin size={16} />
+                                        {tr("Location")}
+                                    </dt>
+                                    <dd>{record.location}</dd>
                                 </div>
                             )}
-                        </div>
+                        </dl>
                         {!past && (
                             <a
                                 className="site-button"
@@ -341,36 +535,23 @@ function Website() {
                                 <ArrowRight size={18} />
                             </a>
                         )}
-                    </Reveal>
-                    <Reveal
+                    </div>
+                    <figure
                         className={
                             "activity-visual" +
                             (!cover(record) ? " activity-no-photo" : "")
                         }
+                        {...reveal(1, "image")}
                     >
                         <img
                             src={cover(record) || "/images/club/club-logo.png"}
-                            alt={
-                                cover(record)
-                                    ? text(record).title
-                                    : "Club Élite des Jeunes"
-                            }
+                            alt={cover(record) ? text(record).title : clubName}
                         />
-                        <div className="activity-photo-note">
-                            <Sparkles size={20} />
-                            <span>
-                                Club Élite des Jeunes
-                                <small>
-                                    {tr("Together, a little further.")}
-                                </small>
-                            </span>
-                        </div>
-                    </Reveal>
+                    </figure>
                 </section>
                 <section className="activity-story">
-                    <Reveal className="activity-description">
-                        <p className="site-eyebrow">{tr("The gathering")}</p>
-                        <h2>{tr("What to expect")}</h2>
+                    <div className="activity-description" {...reveal()}>
+                        <h2>{tr("About this activity")}</h2>
                         <div className="site-prose">
                             {(text(record).body || text(record).summary || "")
                                 .split("\n\n")
@@ -378,20 +559,19 @@ function Website() {
                                     <p key={i}>{part}</p>
                                 ))}
                         </div>
-                    </Reveal>
-                    <Reveal className="activity-invitation">
-                        <Users size={28} />
+                    </div>
+                    <aside className="activity-invitation" {...reveal(1)}>
                         <h2>
                             {tr(
                                 past
-                                    ? "See you next time"
-                                    : "Be part of the moment",
+                                    ? "This activity has taken place"
+                                    : "How to take part",
                             )}
                         </h2>
                         <p>
                             {tr(
                                 past
-                                    ? "Explore the next activities and find your next gathering."
+                                    ? "See what is coming next on the club agenda."
                                     : "Join the club, then reserve your place from your member space.",
                             )}
                         </p>
@@ -414,7 +594,7 @@ function Website() {
                             )}
                             <ArrowRight size={16} />
                         </a>
-                    </Reveal>
+                    </aside>
                 </section>
             </>
         );
@@ -422,28 +602,47 @@ function Website() {
     function Cards({ records }) {
         return (
             <div className="site-cards">
-                {records.map((item) => (
-                    <Reveal as="article" className="site-card" key={item.id}>
+                {records.map((item, index) => (
+                    <article
+                        className="site-card"
+                        key={item.id}
+                        {...reveal(index % 3)}
+                    >
                         <a
                             href={href(contentUrl(item))}
                             className="site-card-image"
+                            tabIndex={-1}
+                            aria-hidden="true"
                         >
                             {cover(item) ? (
-                                <img
-                                    loading="lazy"
-                                    src={cover(item)}
-                                    alt={text(item).title}
-                                />
+                                <img loading="lazy" src={cover(item)} alt="" />
                             ) : (
-                                <div className="site-image-placeholder">
-                                    <Sparkles size={56} />
-                                </div>
+                                <span className="site-image-placeholder">
+                                    {item.starts_at ? (
+                                        <>
+                                            <strong>
+                                                {formatDate(item.starts_at, {
+                                                    day: "numeric",
+                                                })}
+                                            </strong>
+                                            {formatDate(item.starts_at, {
+                                                month: "long",
+                                            })}
+                                        </>
+                                    ) : (
+                                        <img
+                                            src="/images/club/club-logo.png"
+                                            alt=""
+                                        />
+                                    )}
+                                </span>
                             )}
                         </a>
                         <div className="site-card-copy">
                             {item.starts_at && (
                                 <p className="site-meta">
                                     {displayDate(item.starts_at)}
+                                    {item.location && ` · ${item.location}`}
                                 </p>
                             )}
                             <h3>
@@ -452,47 +651,75 @@ function Website() {
                                 </a>
                             </h3>
                             <p>{text(item).summary}</p>
-                            <a
-                                className="site-text-link"
-                                href={href(contentUrl(item))}
-                            >
-                                {tr(
-                                    item.kind === "album"
-                                        ? "Open album"
-                                        : "Read more",
-                                )}
-                            </a>
                         </div>
-                    </Reveal>
+                    </article>
                 ))}
             </div>
         );
     }
     const Join = () => (
-        <Reveal as="section" className="site-join">
-            <div className="join-orbit" aria-hidden="true" />
-            <p className="site-eyebrow">CLUB ÉLITE DES JEUNES</p>
-            <h2>{tr("Your next chapter starts here.")}</h2>
-            <p>
-                {tr(
-                    "Bring your ideas, your curiosity and your energy. We’ll make room for the rest, together.",
-                )}
-            </p>
-            <a
-                className="site-button white"
-                href={
-                    data?.has_space
-                        ? href("/space")
-                        : href("/space") + "&register=1"
-                }
-            >
-                {tr(data?.has_space ? "My space" : "Join the club")}
-            </a>
-            <small>
-                {tr("Apply online. Receive your QR pass. Meet your community.")}
-            </small>
-        </Reveal>
+        <section className="site-join">
+            <div className="site-container join-grid">
+                <div {...reveal()}>
+                    <h2>{tr("How to join the club")}</h2>
+                    <p>
+                        {tr(
+                            "Membership is open to young people who want to take part. It takes three steps.",
+                        )}
+                    </p>
+                    <a className="site-button white" href={joinLink}>
+                        {joinLabel}
+                        <ArrowRight size={18} aria-hidden="true" />
+                    </a>
+                </div>
+                <ol className="join-steps">
+                    <li {...reveal(0)}>
+                        <strong>{tr("Apply online")}</strong>
+                        <span>
+                            {tr(
+                                "Fill in the short form with your name and contact details.",
+                            )}
+                        </span>
+                    </li>
+                    <li {...reveal(1)}>
+                        <strong>{tr("Get your QR pass")}</strong>
+                        <span>
+                            {tr(
+                                "Once the team validates your request, your pass appears in your member space.",
+                            )}
+                        </span>
+                    </li>
+                    <li {...reveal(2)}>
+                        <strong>{tr("Come to an activity")}</strong>
+                        <span>
+                            {tr(
+                                "Reserve your place and show your pass at the entrance.",
+                            )}
+                        </span>
+                    </li>
+                </ol>
+            </div>
+        </section>
     );
+    const intros = {
+        programs: [
+            "Our programmes",
+            "Four areas of work. You can join one or several, with no previous experience.",
+        ],
+        activities: [
+            "Club agenda",
+            "Upcoming activities open to members, and the ones that have already taken place.",
+        ],
+        albums: [
+            "Photo albums",
+            "Photos taken during the club’s meetings and activities.",
+        ],
+        news: ["Club news", "Announcements and updates from the club."],
+        achievements: [
+            "What the club has achieved",
+            "Projects, partnerships and milestones, added as they happen.",
+        ],
+    };
     return (
         <div className="public-site" id="top">
             <a className="site-skip" href="#main">
@@ -506,13 +733,13 @@ function Website() {
                 <a
                     className="site-brand"
                     href={href("/")}
-                    aria-label="Club Élite des Jeunes"
+                    aria-label={clubName}
                 >
                     <img
                         src="/images/club/club-logo.png"
                         alt=""
-                        width="64"
-                        height="64"
+                        width="56"
+                        height="56"
                     />
                     <span>
                         Club Élite<span>des Jeunes</span>
@@ -594,15 +821,8 @@ function Website() {
                         ))}
                     </div>
                     <div className="mobile-menu-account">
-                        <a
-                            className="site-button"
-                            href={
-                                data.has_space
-                                    ? href("/space")
-                                    : href("/space") + "&register=1"
-                            }
-                        >
-                            {tr(data.has_space ? "My space" : "Join the club")}
+                        <a className="site-button" href={joinLink}>
+                            {joinLabel}
                         </a>
                         {!data.has_space && (
                             <a className="mobile-sign-in" href={href("/space")}>
@@ -617,14 +837,8 @@ function Website() {
                             "mobile-header-account" +
                             (data.has_space ? " is-member" : "")
                         }
-                        href={
-                            data.has_space
-                                ? href("/space")
-                                : href("/space") + "&register=1"
-                        }
-                        aria-label={tr(
-                            data.has_space ? "My space" : "Join the club",
-                        )}
+                        href={joinLink}
+                        aria-label={joinLabel}
                     >
                         {data.has_space ? <UserRound size={21} /> : tr("Join")}
                     </a>
@@ -636,13 +850,9 @@ function Website() {
                     )}
                     <a
                         className="site-button compact site-desktop-account"
-                        href={
-                            data?.has_space
-                                ? href("/space")
-                                : href("/space") + "&register=1"
-                        }
+                        href={joinLink}
                     >
-                        {tr(data?.has_space ? "My space" : "Join the club")}
+                        {joinLabel}
                     </a>
                 </div>
             </header>
@@ -669,99 +879,61 @@ function Website() {
                     ))}
                 {data && !section && (
                     <>
-                        <section className="site-hero site-container">
-                            <div className="hero-wording">
-                                <p className="site-eyebrow">
-                                    {tr("A generation of possibilities.")}
-                                </p>
-                                <h1>{text(home).title}</h1>
-                                <p className="site-lead">
-                                    {text(home).summary}
-                                </p>
-                                <div className="site-hero-actions">
-                                    <a
-                                        className="site-button"
-                                        href={
-                                            data.has_space
-                                                ? href("/space")
-                                                : href("/space") + "&register=1"
-                                        }
-                                    >
-                                        {tr(
-                                            data.has_space
-                                                ? "My space"
-                                                : "Join the club",
-                                        )}
-                                    </a>
-                                    <a
-                                        className="site-text-link"
-                                        href={href("/about")}
-                                    >
-                                        {tr("Discover our story")}
-                                    </a>
-                                </div>
-                                <div className="hero-bottom-note">
-                                    <div
-                                        className="hero-symbols"
-                                        aria-hidden="true"
-                                    >
-                                        <Users />
-                                        <Sparkles />
-                                        <Heart />
-                                    </div>
-                                    <p>
-                                        {tr(
-                                            "Real connections. Shared ambitions.",
-                                        )}
+                        <section className="site-hero">
+                            <div className="site-container hero-grid">
+                                <div className="hero-wording">
+                                    <p className="hero-kicker" {...reveal(0)}>
+                                        {clubName}
+                                        {city && <span>{city}</span>}
                                     </p>
+                                    <h1 {...reveal(1)}>{text(home).title}</h1>
+                                    <p className="site-lead" {...reveal(2)}>
+                                        {text(home).summary}
+                                    </p>
+                                    <div
+                                        className="site-hero-actions"
+                                        {...reveal(3)}
+                                    >
+                                        <a
+                                            className="site-button"
+                                            href={joinLink}
+                                        >
+                                            {joinLabel}
+                                            <ArrowRight
+                                                size={18}
+                                                aria-hidden="true"
+                                            />
+                                        </a>
+                                        <a
+                                            className="site-text-link"
+                                            href={href("/about")}
+                                        >
+                                            {tr("About the club")}
+                                        </a>
+                                    </div>
                                 </div>
+                                <figure
+                                    className="hero-figure"
+                                    {...reveal(1, "image")}
+                                >
+                                    <img
+                                        src={cover(home)}
+                                        alt={tr(
+                                            "Members of the club during a meeting",
+                                        )}
+                                        fetchPriority="high"
+                                    />
+                                </figure>
                             </div>
-                            <div className="hero-art">
-                                <div className="hero-halo" />
-                                <img
-                                    className="hero-main-photo"
-                                    src={cover(home)}
-                                    alt={tr("LIFE AT THE CLUB")}
-                                    fetchPriority="high"
-                                />
-                                <div className="hero-photo-label">
-                                    <Sparkles />
-                                    <span>
-                                        {tr("Together, we go further.")}
-                                    </span>
-                                </div>
-                                <div className="hero-seal" aria-hidden="true">
-                                    ✳
+                            <div className="hero-facts">
+                                <div className="site-container">
+                                    {Facts({})}
                                 </div>
                             </div>
                         </section>
-                        <div className="site-ribbon">
-                            <span>{tr("Learn. Create. Contribute.")}</span>
-                            <span aria-hidden="true">✳</span>
-                            <span>{tr("Together, we go further.")}</span>
-                            <span aria-hidden="true">✳</span>
-                        </div>
-                        <section className="site-container site-section site-about-split">
-                            <Reveal className="about-photo">
-                                <img
-                                    src={cover(about)}
-                                    alt={text(about).title}
-                                    loading="lazy"
-                                />
-                                <span
-                                    className="photo-corner"
-                                    aria-hidden="true"
-                                >
-                                    ✳
-                                </span>
-                            </Reveal>
-                            <Reveal className="about-wording">
-                                <p className="site-eyebrow">
-                                    {tr("OUR STORY")}
-                                </p>
-                                <h2>
-                                    {tr("More than a club. A place to belong.")}
-                                </h2>
+                        <section className="site-container site-section home-about">
+                            <h2 {...reveal()}>{tr("Who we are")}</h2>
+                            <div {...reveal(1)}>
                                 <p className="site-lead">
                                     {text(about).summary}
                                 </p>
@@ -769,158 +941,87 @@ function Website() {
                                     className="site-text-link"
                                     href={href("/about")}
                                 >
-                                    {tr("Discover our story")}
+                                    {tr("Mission, values and team")}
+                                    <ArrowRight size={16} aria-hidden="true" />
                                 </a>
-                            </Reveal>
+                            </div>
                         </section>
-                        <section className="site-program-section">
-                            <div className="site-container">
-                                <Reveal className="section-heading">
-                                    <div>
-                                        <p className="site-eyebrow">
-                                            {tr("FIND YOUR PATH")}
-                                        </p>
-                                        <h2>
-                                            {tr(
-                                                "A little curiosity. A world to explore.",
-                                            )}
-                                        </h2>
-                                    </div>
-                                    <a
-                                        className="site-text-link"
-                                        href={href("/programs")}
-                                    >
-                                        {tr("Explore our programs")}
-                                    </a>
-                                </Reveal>
-                                <div className="program-grid">
+                        <section className="site-band">
+                            <div className="site-container site-section">
+                                {SectionHead({
+                                    title: tr("Our programmes"),
+                                    link: href("/programs"),
+                                    label: tr("All programmes"),
+                                })}
+                                <ol className="program-list">
                                     {list("program")
                                         .slice(0, 4)
-                                        .map((program, index) => {
-                                            const Icon = icons[index % 4];
-                                            return (
-                                                <Reveal
-                                                    as="article"
-                                                    className="program-tile"
-                                                    key={program.id}
+                                        .map((program, index) => (
+                                            <li
+                                                key={program.id}
+                                                {...reveal(index)}
+                                            >
+                                                <a
+                                                    href={href(
+                                                        contentUrl(program),
+                                                    )}
                                                 >
-                                                    <Icon size={32} />
+                                                    <span className="program-number">
+                                                        {String(
+                                                            index + 1,
+                                                        ).padStart(2, "0")}
+                                                    </span>
                                                     <h3>
-                                                        <a
-                                                            href={href(
-                                                                contentUrl(
-                                                                    program,
-                                                                ),
-                                                            )}
-                                                        >
-                                                            {
-                                                                text(program)
-                                                                    .title
-                                                            }
-                                                        </a>
+                                                        {text(program).title}
                                                     </h3>
                                                     <p>
                                                         {text(program).summary}
                                                     </p>
-                                                    <a
-                                                        href={href(
-                                                            contentUrl(program),
-                                                        )}
-                                                        className="site-text-link"
-                                                    >
-                                                        {tr(
-                                                            "Explore this program",
-                                                        )}
-                                                    </a>
-                                                </Reveal>
-                                            );
-                                        })}
-                                </div>
+                                                </a>
+                                            </li>
+                                        ))}
+                                </ol>
                             </div>
                         </section>
                         <section className="site-container site-section">
-                            <Reveal className="section-heading">
-                                <div>
-                                    <p className="site-eyebrow">
-                                        {tr("ON THE AGENDA")}
-                                    </p>
-                                    <h2>{tr("Our next moments together.")}</h2>
-                                </div>
-                                <a
-                                    className="site-text-link"
-                                    href={href("/activities")}
-                                >
-                                    {tr("All activities")}
-                                </a>
-                            </Reveal>
-                            {list("activity").filter(
-                                (c) =>
-                                    c.starts_at &&
-                                    new Date(c.starts_at) >= new Date(),
-                            ).length ? (
-                                <Cards
-                                    records={list("activity")
-                                        .filter(
-                                            (c) =>
-                                                c.starts_at &&
-                                                new Date(c.starts_at) >=
-                                                    new Date(),
-                                        )
-                                        .slice(0, 3)}
-                                />
+                            {SectionHead({
+                                title: tr("Upcoming activities"),
+                                link: href("/activities"),
+                                label: tr("Full agenda"),
+                            })}
+                            {upcoming.length ? (
+                                Agenda({ records: upcoming.slice(0, 4) })
                             ) : (
-                                <Reveal className="site-empty">
-                                    <Sparkles />
-                                    <div>
-                                        <h3>
-                                            {tr(
-                                                "New gatherings are on their way.",
-                                            )}
-                                        </h3>
-                                        <p>
-                                            {tr(
-                                                "Our next activities will appear here when announced by the club.",
-                                            )}
-                                        </p>
-                                    </div>
-                                </Reveal>
+                                <p className="site-empty">
+                                    {tr(
+                                        "No activity has been announced yet. New dates are published here and in the member space.",
+                                    )}
+                                </p>
                             )}
                         </section>
-                        <section className="site-albums-section">
-                            <div className="site-container">
-                                <Reveal className="section-heading">
-                                    <div>
-                                        <p className="site-eyebrow">
-                                            {tr("LIFE AT THE CLUB")}
-                                        </p>
-                                        <h2>
-                                            {tr(
-                                                "Small moments. Lasting memories.",
-                                            )}
-                                        </h2>
-                                    </div>
-                                    <a
-                                        className="site-text-link"
-                                        href={href("/albums")}
-                                    >
-                                        {tr("Explore the albums")}
-                                    </a>
-                                </Reveal>
-                                <div className="home-photo-strip">
-                                    {list("album")
-                                        .flatMap((a) =>
-                                            a.photos.map((p) => ({
-                                                ...p,
-                                                album: a,
-                                            })),
-                                        )
-                                        .slice(0, 3)
-                                        .map((p) => (
-                                            <Reveal
-                                                key={p.id}
-                                                className="home-photo"
-                                            >
+                        {highlights.length > 0 && (
+                            <section className="site-container site-section home-highlights">
+                                {SectionHead({
+                                    title: tr("What the club has done"),
+                                })}
+                                {Highlights({})}
+                            </section>
+                        )}
+                        {albumPhotos.length > 0 && (
+                            <section className="site-band">
+                                <div className="site-container site-section">
+                                    {SectionHead({
+                                        title: tr("Life at the club"),
+                                        link: href("/albums"),
+                                        label: tr("See the albums"),
+                                    })}
+                                    <div className="home-mosaic">
+                                        {albumPhotos
+                                            .slice(0, 3)
+                                            .map((p, index) => (
                                                 <a
+                                                    key={p.id}
+                                                    {...reveal(index, "image")}
                                                     href={href(
                                                         contentUrl(p.album),
                                                     )}
@@ -931,68 +1032,79 @@ function Website() {
                                                         alt={p.captions[locale]}
                                                     />
                                                 </a>
-                                            </Reveal>
-                                        ))}
+                                            ))}
+                                    </div>
+                                    <p className="home-mosaic-caption">
+                                        {text(albumPhotos[0].album).title}
+                                        <span>
+                                            {albumPhotos[0].album.photos.length}{" "}
+                                            {tr("photos")}
+                                        </span>
+                                    </p>
                                 </div>
-                            </div>
-                        </section>
+                            </section>
+                        )}
                         {list("news").length > 0 && (
                             <section className="site-container site-section">
-                                <Reveal className="section-heading">
-                                    <h2>{tr("What’s new at the club?")}</h2>
-                                    <a
-                                        className="site-text-link"
-                                        href={href("/news")}
-                                    >
-                                        {tr("News")}
-                                    </a>
-                                </Reveal>
-                                <Cards records={list("news").slice(0, 3)} />
+                                {SectionHead({
+                                    title: tr("Club news"),
+                                    link: href("/news"),
+                                    label: tr("All news"),
+                                })}
+                                {Cards({ records: list("news").slice(0, 3) })}
                             </section>
                         )}
                         {list("achievement").length > 0 && (
                             <section className="site-container site-section">
-                                <Reveal className="section-heading">
-                                    <h2>
-                                        {tr(
-                                            "Ideas that become something real.",
-                                        )}
-                                    </h2>
-                                </Reveal>
-                                <Cards
-                                    records={list("achievement").slice(0, 3)}
-                                />
+                                {SectionHead({
+                                    title: tr("What the club has achieved"),
+                                    link: href("/achievements"),
+                                    label: tr("All achievements"),
+                                })}
+                                {Cards({
+                                    records: list("achievement").slice(0, 3),
+                                })}
                             </section>
                         )}
-                        <div className="site-container site-section">
-                            <Join />
-                        </div>
+                        {Join({})}
                     </>
                 )}
                 {data && section === "about" && (
                     <>
                         <div className="site-container">
-                            <Intro
-                                eyebrow={tr("About")}
-                                title={text(about).title}
-                                description={text(about).summary}
-                            />
-                            <Reveal className="site-wide-photo">
+                            {Intro({
+                                eyebrow: tr("About"),
+                                title: text(about).title,
+                                description: text(about).summary,
+                            })}
+                            <figure
+                                className="site-wide-photo"
+                                {...reveal(0, "image")}
+                            >
                                 <img
                                     src={cover(about)}
-                                    alt={text(about).title}
+                                    alt={tr(
+                                        "Members of the club during a meeting",
+                                    )}
                                 />
-                            </Reveal>
+                            </figure>
+                            {Facts({ className: "about-facts" })}
                             <section className="site-section editorial-grid">
                                 {list("about-section")
                                     .filter((item) => item.slug !== "team")
-                                    .map((item) => (
-                                        <Reveal key={item.id}>
+                                    .map((item, index) => (
+                                        <article
+                                            key={item.id}
+                                            {...reveal(index)}
+                                        >
                                             <span
-                                                className="editorial-symbol"
+                                                className="editorial-number"
                                                 aria-hidden="true"
                                             >
-                                                ✳
+                                                {String(index + 1).padStart(
+                                                    2,
+                                                    "0",
+                                                )}
                                             </span>
                                             <h2>{text(item).title}</h2>
                                             <p className="about-section-copy">
@@ -1003,9 +1115,17 @@ function Website() {
                                                     {text(item).body}
                                                 </p>
                                             )}
-                                        </Reveal>
+                                        </article>
                                     ))}
                             </section>
+                            {highlights.length > 0 && (
+                                <section className="site-section about-highlights">
+                                    {SectionHead({
+                                        title: tr("What the club has done"),
+                                    })}
+                                    {Highlights({})}
+                                </section>
+                            )}
                             <section
                                 id="team"
                                 className="about-team site-section"
@@ -1013,33 +1133,36 @@ function Website() {
                                 {list("about-section")
                                     .filter((item) => item.slug === "team")
                                     .map((item) => (
-                                        <Reveal
-                                            className="section-heading"
-                                            key={item.id}
-                                        >
-                                            <div>
-                                                <p className="site-eyebrow">
-                                                    Club Élite des Jeunes
-                                                </p>
-                                                <h2>{text(item).title}</h2>
-                                                <p className="site-lead about-section-copy">
-                                                    {text(item).summary}
-                                                </p>
-                                                {text(item).body && (
-                                                    <p className="about-section-copy">
-                                                        {text(item).body}
-                                                    </p>
-                                                )}
-                                            </div>
-                                        </Reveal>
+                                        <React.Fragment key={item.id}>
+                                            {SectionHead({
+                                                title: text(item).title,
+                                                children: (
+                                                    <>
+                                                        <p className="site-lead about-section-copy">
+                                                            {text(item).summary}
+                                                        </p>
+                                                        {text(item).body && (
+                                                            <p className="about-section-copy">
+                                                                {
+                                                                    text(item)
+                                                                        .body
+                                                                }
+                                                            </p>
+                                                        )}
+                                                    </>
+                                                ),
+                                            })}
+                                        </React.Fragment>
                                     ))}
-                                <TeamCarousel
-                                    members={list("team")}
-                                    locale={locale}
-                                />
+                                <div {...reveal()}>
+                                    <TeamCarousel
+                                        members={list("team")}
+                                        locale={locale}
+                                    />
+                                </div>
                             </section>
-                            <Join />
                         </div>
+                        {Join({})}
                     </>
                 )}
                 {data &&
@@ -1051,171 +1174,141 @@ function Website() {
                         "achievements",
                     ].includes(section) &&
                     !slug && (
-                        <div className="site-container">
-                            <Intro
-                                eyebrow={tr(
-                                    routes.find((r) => r[0] === section)[1],
+                        <>
+                            <div className="site-container site-listing">
+                                {Intro({
+                                    eyebrow: tr(
+                                        routes.find((r) => r[0] === section)[1],
+                                    ),
+                                    title: tr(intros[section][0]),
+                                    description: tr(intros[section][1]),
+                                })}
+                                {section === "activities" && (
+                                    <div
+                                        className="site-filters"
+                                        role="group"
+                                        aria-label={tr("Filter activities")}
+                                    >
+                                        {["All", "Upcoming", "Past"].map(
+                                            (key) => (
+                                                <button
+                                                    key={key}
+                                                    aria-pressed={
+                                                        filter === key
+                                                    }
+                                                    onClick={() =>
+                                                        setFilter(key)
+                                                    }
+                                                >
+                                                    {tr(key)}
+                                                </button>
+                                            ),
+                                        )}
+                                    </div>
                                 )}
-                                title={tr(
-                                    {
-                                        programs:
-                                            "Four paths. Your own way forward.",
-                                        activities: "The club, in motion.",
-                                        albums: "Our memories, together.",
-                                        news: "What’s new at the club?",
-                                        achievements:
-                                            "Ideas that become something real.",
-                                    }[section],
-                                )}
-                                description={tr(
-                                    {
-                                        programs:
-                                            "No experience required. Curiosity is a good start.",
-                                        activities:
-                                            "Discover what’s coming and revisit what brought us together.",
-                                        albums: "Explore the faces, conversations and ideas that make the club.",
-                                        news: "Announcements and stories from our community.",
-                                        achievements:
-                                            "Projects, partnerships and milestones, shared as they happen.",
-                                    }[section],
-                                )}
-                            />
-                            {section === "activities" && (
-                                <div className="site-filters">
-                                    {["All", "Upcoming", "Past"].map((key) => (
-                                        <button
-                                            key={key}
-                                            aria-pressed={filter === key}
-                                            onClick={() => setFilter(key)}
-                                        >
-                                            {tr(key)}
-                                        </button>
-                                    ))}
-                                </div>
-                            )}
-                            {(() => {
-                                const kind = {
-                                    programs: "program",
-                                    activities: "activity",
-                                    albums: "album",
-                                    news: "news",
-                                    achievements: "achievement",
-                                }[section];
-                                const records = list(kind).filter(
-                                    (c) =>
-                                        section !== "activities" ||
-                                        filter === "All" ||
-                                        new Date(c.starts_at) >= new Date() ===
-                                            (filter === "Upcoming"),
-                                );
-                                return records.length ? (
-                                    <Cards records={records} />
-                                ) : (
-                                    <div className="site-empty">
-                                        <Sparkles />
-                                        <p>
+                                {(() => {
+                                    const kind = {
+                                        programs: "program",
+                                        activities: "activity",
+                                        albums: "album",
+                                        news: "news",
+                                        achievements: "achievement",
+                                    }[section];
+                                    const records = list(kind).filter(
+                                        (c) =>
+                                            section !== "activities" ||
+                                            filter === "All" ||
+                                            new Date(c.starts_at) >=
+                                                new Date() ===
+                                                (filter === "Upcoming"),
+                                    );
+                                    return records.length ? (
+                                        Cards({ records: records })
+                                    ) : (
+                                        <p className="site-empty">
                                             {tr(
                                                 {
                                                     activities:
-                                                        "Our next activities will appear here when announced by the club.",
+                                                        "No activity has been announced yet. New dates are published here and in the member space.",
                                                     albums: "No albums published yet.",
                                                     news: "News will be shared here soon.",
                                                     achievements:
                                                         "Our achievements will be documented here.",
                                                     programs:
-                                                        "No experience required. Curiosity is a good start.",
+                                                        "Programmes will be listed here soon.",
                                                 }[section],
                                             )}
                                         </p>
-                                    </div>
-                                );
-                            })()}
-                            <div className="site-section">
-                                <Join />
+                                    );
+                                })()}
                             </div>
-                        </div>
+                            {Join({})}
+                        </>
                     )}
                 {data && record && (
                     <div className="site-container site-detail">
-                        <a
-                            className="site-text-link back-link"
-                            href={href("/" + section)}
-                        >
-                            {tr("Back to the collection")}
-                        </a>
                         {record.kind === "activity" ? (
-                            <ActivityDetail record={record} />
+                            ActivityDetail({ record: record })
                         ) : (
                             <>
-                                <Intro
-                                    eyebrow={tr(
+                                {Intro({
+                                    eyebrow: tr(
                                         routes.find(
                                             (r) => r[0] === section,
                                         )?.[1] || "About",
-                                    )}
-                                    title={text(record).title}
-                                    description={text(record).summary}
-                                />
-                                {record.starts_at && (
+                                    ),
+                                    title: text(record).title,
+                                    description: text(record).summary,
+                                })}
+                                {(record.starts_at || record.location) && (
                                     <p className="site-date">
-                                        {displayDate(record.starts_at)}
-                                    </p>
-                                )}
-                                {record.location && (
-                                    <p className="site-date">
-                                        <MapPin size={18} aria-hidden="true" />{" "}
-                                        {record.location}
+                                        {record.starts_at &&
+                                            displayDate(record.starts_at)}
+                                        {record.location && (
+                                            <>
+                                                <MapPin
+                                                    size={16}
+                                                    aria-hidden="true"
+                                                />
+                                                {record.location}
+                                            </>
+                                        )}
                                     </p>
                                 )}
                                 {cover(record) && (
-                                    <Reveal className="site-wide-photo">
+                                    <figure
+                                        className="site-wide-photo"
+                                        {...reveal(0, "image")}
+                                    >
                                         <img
                                             src={cover(record)}
                                             alt={text(record).title}
                                         />
-                                    </Reveal>
+                                    </figure>
                                 )}
-                                <Reveal className="site-prose">
+                                <div className="site-prose">
                                     {(text(record).body || "")
                                         .split("\n\n")
                                         .map((part, i) => (
                                             <p key={i}>{part}</p>
                                         ))}
-                                </Reveal>
-                                {record.kind === "activity" && (
-                                    <a
-                                        className="site-button"
-                                        href={
-                                            data.has_space
-                                                ? href("/space") +
-                                                  "&page=events"
-                                                : href("/space") + "&register=1"
-                                        }
-                                    >
-                                        {tr(
-                                            data.has_space
-                                                ? "Reserve in my space"
-                                                : "Join the club",
-                                        )}
-                                    </a>
-                                )}
+                                </div>
                             </>
                         )}
                         {record.photos.length > 0 && (
                             <div className="site-gallery">
                                 {record.photos.map((p, i) => (
-                                    <Reveal key={p.id}>
-                                        <button
-                                            onClick={() => setPhoto(i)}
-                                            aria-label={p.captions[locale]}
-                                        >
-                                            <img
-                                                src={p.url}
-                                                alt={p.captions[locale]}
-                                                loading="lazy"
-                                            />
-                                        </button>
-                                    </Reveal>
+                                    <button
+                                        key={p.id}
+                                        onClick={() => setPhoto(i)}
+                                        aria-label={p.captions[locale]}
+                                    >
+                                        <img
+                                            src={p.url}
+                                            alt={p.captions[locale]}
+                                            loading="lazy"
+                                        />
+                                    </button>
                                 ))}
                             </div>
                         )}
@@ -1229,22 +1322,34 @@ function Website() {
                                 tr={tr}
                             />
                         )}
+                        <a
+                            className="site-text-link back-link"
+                            href={href("/" + section)}
+                        >
+                            {tr("Back to the collection")}
+                        </a>
                     </div>
                 )}
                 {data && section === "contact" && (
                     <div className="site-container">
-                        <Intro
-                            eyebrow={tr("Contact")}
-                            title={text(page("contact")).title}
-                            description={text(page("contact")).summary}
-                        />
+                        {Intro({
+                            eyebrow: tr("Contact"),
+                            title: text(page("contact")).title,
+                            description: text(page("contact")).summary,
+                        })}
                         <section className="contact-grid">
-                            <Reveal className="contact-panel">
+                            <div className="contact-panel" {...reveal(0)}>
                                 <h2>{tr("Official contact details")}</h2>
+                                {city && (
+                                    <p>
+                                        <MapPin aria-hidden="true" />
+                                        {city}
+                                    </p>
+                                )}
                                 {!data.contact.email &&
                                     !data.contact.phone &&
                                     !data.contact.address?.[locale] && (
-                                        <p>
+                                        <p className="muted">
                                             {tr(
                                                 "Contact details are being confirmed.",
                                             )}
@@ -1285,8 +1390,11 @@ function Website() {
                                             </a>
                                         ),
                                 )}
-                            </Reveal>
-                            <Reveal className="contact-panel accent">
+                            </div>
+                            <div
+                                className="contact-panel accent"
+                                {...reveal(1)}
+                            >
                                 <h2>{tr("Already a member?")}</h2>
                                 <p>
                                     {tr(
@@ -1295,24 +1403,26 @@ function Website() {
                                 </p>
                                 <a
                                     href={href("/space")}
-                                    className="site-button"
+                                    className="site-button white"
                                 >
                                     {tr("My space")}
                                 </a>
-                            </Reveal>
+                            </div>
                         </section>
-                        <p className="site-prose">
-                            {text(page("contact")).body}
-                        </p>
+                        {text(page("contact")).body && (
+                            <p className="site-prose contact-note">
+                                {text(page("contact")).body}
+                            </p>
+                        )}
                     </div>
                 )}
                 {data && section === "privacy" && (
                     <div className="site-container">
-                        <Intro
-                            eyebrow={tr("Privacy")}
-                            title={text(page("privacy")).title}
-                            description={text(page("privacy")).summary}
-                        />
+                        {Intro({
+                            eyebrow: tr("Privacy"),
+                            title: text(page("privacy")).title,
+                            description: text(page("privacy")).summary,
+                        })}
                         <div className="site-prose">
                             {(text(page("privacy")).body || "")
                                 .split("\n\n")
@@ -1326,12 +1436,30 @@ function Website() {
             <footer className="site-footer">
                 <div className="site-container">
                     <div className="footer-main">
-                        <div>
+                        <div className="footer-identity">
                             <a className="footer-brand" href={href("/")}>
-                                Club Élite des Jeunes
-                                <span>نادي نخبة الشباب</span>
+                                <img
+                                    src="/images/club/club-logo.png"
+                                    alt=""
+                                    width="48"
+                                    height="48"
+                                />
+                                <span>
+                                    {clubName}
+                                    <span lang="ar">نادي نخبة الشباب</span>
+                                </span>
                             </a>
-                            <p>{tr("Youthful energy. Shared impact.")}</p>
+                            {(city || profile.founded_year) && (
+                                <p>
+                                    {[
+                                        city,
+                                        profile.founded_year &&
+                                            `${tr("Founded in")} ${profile.founded_year}`,
+                                    ]
+                                        .filter(Boolean)
+                                        .join(" · ")}
+                                </p>
+                            )}
                         </div>
                         <nav aria-label="Footer">
                             {routes.slice(1).map(([path, label]) => (
@@ -1340,13 +1468,25 @@ function Website() {
                                 </a>
                             ))}
                         </nav>
-                        <a className="site-button white" href={href("/space")}>
-                            {tr(data?.has_space ? "My space" : "Sign in")}
-                        </a>
+                        <div className="footer-account">
+                            <p>
+                                {tr(
+                                    data?.has_space
+                                        ? "Your member space"
+                                        : "Already a member?",
+                                )}
+                            </p>
+                            <a
+                                className="site-button white"
+                                href={href("/space")}
+                            >
+                                {tr(data?.has_space ? "My space" : "Sign in")}
+                            </a>
+                        </div>
                     </div>
                     <div className="footer-bottom">
                         <span>
-                            © {new Date().getFullYear()} Club Élite des Jeunes
+                            © {new Date().getFullYear()} {clubName}
                         </span>
                         <span className="creator-credit">
                             Created by <strong>Khalid</strong>

@@ -7,18 +7,18 @@
         "cover": "/images/club/club-community-collage.png",
         "translations": {
             "fr": {
-                "title": "Les idées nous rassemblent. L’action nous fait grandir.",
-                "summary": "Un lieu pour apprendre, créer et prendre sa place. Au Club Élite des Jeunes, les rencontres deviennent des projets et les envies deviennent des initiatives.",
+                "title": "Le club où les jeunes apprennent, créent et lancent leurs projets.",
+                "summary": "Ateliers, rencontres et actions citoyennes, organisés avec les membres. Tu t’inscris en ligne, l’équipe valide ta demande et ton pass QR te donne accès aux activités.",
                 "body": "Ensemble, donnons vie à ce qui nous anime."
             },
             "ar": {
-                "title": "أفكار تجمعنا. ومبادرات تنمّينا.",
-                "summary": "مساحة نتعلّم فيها ونبدع ونجد مكاننا. في نادي نخبة الشباب تتحول اللقاءات إلى مشاريع والطموحات إلى مبادرات.",
+                "title": "النادي الذي يتعلم فيه الشباب ويبدعون ويطلقون مشاريعهم.",
+                "summary": "ورشات ولقاءات ومبادرات مواطنة تُنظَّم مع الأعضاء. تسجّل عبر الإنترنت، يصادق الفريق على طلبك، وتمنحك بطاقة QR الولوج إلى الأنشطة.",
                 "body": "معاً، نمنح أفكارنا فرصة لتصبح واقعاً."
             },
             "en": {
-                "title": "Ideas bring us together. Action helps us grow.",
-                "summary": "A place to learn, create and belong. At Club Élite des Jeunes, connections become projects and enthusiasm becomes action.",
+                "title": "The club where young people learn, create and launch their own projects.",
+                "summary": "Workshops, meetings and community action, organised with our members. Apply online, the team approves your request and your QR pass gets you into activities.",
                 "body": "Together, let’s make room for what inspires us."
             }
         },
@@ -33,18 +33,18 @@
         "cover": "/images/club/1ersience2.jpg",
         "translations": {
             "fr": {
-                "title": "Une place pour chaque talent.",
-                "summary": "Nous réunissons les jeunes autour de l’apprentissage, de la créativité et de l’engagement. Ici, chacun peut partager une idée, découvrir ses capacités et avancer avec les autres.",
+                "title": "Un club, quatre programmes.",
+                "summary": "Le Club Élite des Jeunes réunit des jeunes autour du leadership, de la culture, de l’engagement citoyen et du numérique. Chaque membre peut proposer une idée, la travailler en équipe et la présenter au club.",
                 "body": "Notre mission\nPermettre aux jeunes de découvrir leurs capacités, de développer leurs compétences et de participer à la vie de leur communauté.\n\nNotre vision\nUn collectif où chaque jeune trouve une occasion de s’exprimer, d’apprendre et d’agir avec les autres.\n\nNos valeurs\nLe respect, la coopération, l’initiative, l’apprentissage continu et la responsabilité.\n\nNotre équipe\nLe club avance grâce à ses membres et à ses commissions. Chacun apporte son regard, son énergie et ses idées."
             },
             "ar": {
-                "title": "مساحة لكل موهبة.",
-                "summary": "نجمع الشباب حول التعلم والإبداع والمبادرة. هنا يستطيع كل شخص مشاركة أفكاره واكتشاف قدراته والتقدم مع الآخرين.",
+                "title": "نادٍ واحد، أربعة برامج.",
+                "summary": "يجمع نادي نخبة الشباب الشباب حول القيادة والثقافة والمواطنة والرقمي. يستطيع كل عضو أن يقترح فكرة ويطوّرها مع فريق ثم يعرضها على النادي.",
                 "body": "رسالتنا\nتمكين الشباب من اكتشاف قدراتهم وتنمية مهاراتهم والمشاركة الإيجابية في مجتمعهم.\n\nرؤيتنا\nمجتمع يجد فيه كل شاب فرصة للتعبير والتعلم والعمل مع الآخرين.\n\nقيمنا\nالاحترام والتعاون والمبادرة والتعلم المستمر والمسؤولية.\n\nفريقنا\nيتقدم النادي بفضل أعضائه ولجانه. يساهم كل فرد برؤيته وطاقته وأفكاره."
             },
             "en": {
-                "title": "A place for every talent.",
-                "summary": "We bring young people together through learning, creativity and community action. Here, everyone can share an idea, discover their abilities and move forward together.",
+                "title": "One club, four programmes.",
+                "summary": "Club Élite des Jeunes brings young people together around leadership, culture, civic engagement and digital skills. Any member can propose an idea, develop it with a team and present it to the club.",
                 "body": "Our mission\nHelp young people discover their abilities, develop their skills and contribute to their community.\n\nOur vision\nA community where every young person has an opportunity to express themselves, learn and work with others.\n\nOur values\nRespect, cooperation, initiative, continuous learning and responsibility.\n\nOur team\nThe club grows through its members and committees. Everyone brings their perspective, energy and ideas."
             }
         },
@@ -59,18 +59,18 @@
         "cover": null,
         "translations": {
             "fr": {
-                "title": "La conversation commence ici.",
-                "summary": "Une question, une idée ou l’envie de nous rejoindre ? Faisons connaissance.",
+                "title": "Contacter le club",
+                "summary": "Pour une question sur l’adhésion, une activité ou un partenariat.",
                 "body": "Les coordonnées officielles seront affichées ici dès leur confirmation. Les membres peuvent déjà contacter l’administration depuis la rubrique Réclamations de leur espace."
             },
             "ar": {
-                "title": "الحوار يبدأ هنا.",
-                "summary": "لديك سؤال أو فكرة أو رغبة في الانضمام؟ لنتعرف على بعضنا.",
+                "title": "التواصل مع النادي",
+                "summary": "لأي سؤال حول العضوية أو نشاط أو شراكة.",
                 "body": "ستظهر هنا بيانات التواصل الرسمية بعد تأكيدها. يمكن للأعضاء التواصل مع الإدارة من خلال قسم الشكاوى في فضائهم."
             },
             "en": {
-                "title": "The conversation starts here.",
-                "summary": "A question, an idea or an interest in joining? Let’s get to know each other.",
+                "title": "Contact the club",
+                "summary": "For questions about membership, an activity or a partnership.",
                 "body": "Official contact details will appear here once confirmed. Members can already contact the administration through Feedback in their personal space."
             }
         },
@@ -85,17 +85,17 @@
         "cover": null,
         "translations": {
             "fr": {
-                "title": "Vos informations, votre espace.",
+                "title": "Confidentialité",
                 "summary": "Les informations utiles pour comprendre le fonctionnement de ce site et de votre compte.",
                 "body": "L’espace membre utilise votre nom, vos coordonnées et votre photo pour gérer l’adhésion et le ticket QR. Les présences, les étoiles et les remarques sont accessibles selon les droits de votre compte.\n\nVos réclamations sont consultables par vous et par les administrateurs. Les contenus du site public sont publiés séparément par l’administration.\n\nLa langue choisie est enregistrée dans votre navigateur. La connexion utilise une session pour vous reconnaître.\n\nPour une question sur vos informations ou une demande concernant une photo publiée, contactez l’administration via votre espace membre ou les coordonnées officielles disponibles sur la page Contact."
             },
             "ar": {
-                "title": "معلوماتك وفضاؤك.",
+                "title": "الخصوصية",
                 "summary": "معلومات تساعدك على فهم طريقة عمل الموقع وحسابك.",
                 "body": "يستخدم فضاء العضو اسمك وبيانات التواصل وصورتك لإدارة العضوية وتذكرة QR. يمكن الوصول إلى الحضور والنجوم والملاحظات وفق صلاحيات الحساب.\n\nيمكنك أنت والمسؤولون الاطلاع على شكاواك. تنشر الإدارة محتويات الموقع العام بشكل منفصل.\n\nتُحفظ اللغة المختارة في متصفحك. ويستخدم تسجيل الدخول جلسة للتعرف عليك.\n\nللاستفسار عن معلوماتك أو صورة منشورة، تواصل مع الإدارة عبر فضاء العضو أو بيانات التواصل الرسمية المتاحة في صفحة الاتصال."
             },
             "en": {
-                "title": "Your information, your space.",
+                "title": "Privacy",
                 "summary": "Information to help you understand how this website and your account work.",
                 "body": "The member space uses your name, contact details and photo to manage membership and your QR pass. Attendance, stars and remarks are available according to account permissions.\n\nYour feedback is visible to you and administrators. Public website content is published separately by the administration.\n\nYour language preference is saved in your browser. Sign-in uses a session to recognise you.\n\nFor questions about your information or a published photo, contact the administration through your member space or the official details available on the Contact page."
             }

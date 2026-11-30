@@ -2,6 +2,175 @@ export const siteWords = {
     Matches: ["Rencontres", "اللقاءات"],
     Teams: ["Équipe", "الفريق"],
     Join: ["Adhérer", "انضم"],
+    "Based in": ["Ville", "المدينة"],
+    photos: ["photos", "صورة"],
+    "Founded in": ["Créé en", "تأسس سنة"],
+    Programmes: ["Programmes", "البرامج"],
+    "Open to every member, no limit on places.": [
+        "Ouverte à tous les membres, sans limite de places.",
+        "مفتوح لجميع الأعضاء، بدون حد للمقاعد.",
+    ],
+    "About this activity": ["À propos de cette activité", "عن هذا النشاط"],
+    "This activity has taken place": [
+        "Cette activité a déjà eu lieu",
+        "انتهى هذا النشاط",
+    ],
+    "How to take part": ["Comment participer", "كيف تشارك"],
+    "See what is coming next on the club agenda.": [
+        "Consultez les prochaines dates dans l’agenda du club.",
+        "اطّلع على المواعيد القادمة في أجندة النادي.",
+    ],
+    "How to join the club": ["Rejoindre le club", "كيف تنضم إلى النادي"],
+    "Membership is open to young people who want to take part. It takes three steps.":
+        [
+            "L’adhésion est ouverte aux jeunes qui veulent s’impliquer. Elle se fait en trois étapes.",
+            "العضوية مفتوحة للشباب الراغبين في المشاركة، وتتم في ثلاث خطوات.",
+        ],
+    "Apply online": ["Inscris-toi en ligne", "سجّل عبر الإنترنت"],
+    "Fill in the short form with your name and contact details.": [
+        "Remplis le formulaire avec ton nom et tes coordonnées.",
+        "املأ الاستمارة القصيرة باسمك ومعلومات التواصل.",
+    ],
+    "Get your QR pass": ["Reçois ton pass QR", "احصل على بطاقة QR"],
+    "Once the team validates your request, your pass appears in your member space.":
+        [
+            "Dès que l’équipe valide ta demande, ton pass apparaît dans ton espace membre.",
+            "بعد أن يصادق الفريق على طلبك، تظهر بطاقتك في فضاء العضو.",
+        ],
+    "Come to an activity": ["Viens à une activité", "احضر نشاطاً"],
+    "Reserve your place and show your pass at the entrance.": [
+        "Réserve ta place et présente ton pass à l’entrée.",
+        "احجز مكانك وقدّم بطاقتك عند الدخول.",
+    ],
+    "Our programmes": ["Nos programmes", "برامجنا"],
+    "Four areas of work. You can join one or several, with no previous experience.":
+        [
+            "Quatre domaines d’action. Tu peux en suivre un ou plusieurs, sans expérience préalable.",
+            "أربعة مجالات عمل. يمكنك المشاركة في واحد أو أكثر دون خبرة سابقة.",
+        ],
+    "Club agenda": ["Agenda du club", "أجندة النادي"],
+    "Upcoming activities open to members, and the ones that have already taken place.":
+        [
+            "Les prochaines activités ouvertes aux membres, et celles qui ont déjà eu lieu.",
+            "الأنشطة القادمة المفتوحة للأعضاء، والأنشطة التي أُقيمت سابقاً.",
+        ],
+    "Photo albums": ["Albums photo", "ألبومات الصور"],
+    "Photos taken during the club’s meetings and activities.": [
+        "Des photos prises pendant les rencontres et les activités du club.",
+        "صور التُقطت خلال لقاءات النادي وأنشطته.",
+    ],
+    "Club news": ["Actualités du club", "أخبار النادي"],
+    "Announcements and updates from the club.": [
+        "Annonces et nouvelles du club.",
+        "إعلانات ومستجدات النادي.",
+    ],
+    "What the club has achieved": [
+        "Les réalisations du club",
+        "إنجازات النادي",
+    ],
+    "Projects, partnerships and milestones, added as they happen.": [
+        "Projets, partenariats et étapes importantes, ajoutés au fil du temps.",
+        "مشاريع وشراكات ومحطات مهمة، تُضاف أولاً بأول.",
+    ],
+    "About the club": ["Découvrir le club", "تعرّف على النادي"],
+    "Members of the club during a meeting": [
+        "Des membres du club pendant une rencontre",
+        "أعضاء النادي خلال أحد اللقاءات",
+    ],
+    "Who we are": ["Qui sommes-nous", "من نحن"],
+    "Mission, values and team": [
+        "Mission, valeurs et équipe",
+        "الرسالة والقيم والفريق",
+    ],
+    "All programmes": ["Tous les programmes", "كل البرامج"],
+    "Upcoming activities": ["Prochaines activités", "الأنشطة القادمة"],
+    "Full agenda": ["Tout l’agenda", "الأجندة كاملة"],
+    "No activity has been announced yet. New dates are published here and in the member space.":
+        [
+            "Aucune activité n’est annoncée pour le moment. Les nouvelles dates sont publiées ici et dans l’espace membre.",
+            "لم يُعلن عن أي نشاط بعد. تُنشر المواعيد الجديدة هنا وفي فضاء الأعضاء.",
+        ],
+    "What the club has done": ["Ce que le club a déjà fait", "ما أنجزه النادي"],
+    "Life at the club": ["La vie du club", "الحياة في النادي"],
+    "See the albums": ["Voir les albums", "مشاهدة الألبومات"],
+    "All news": ["Toutes les actualités", "كل الأخبار"],
+    "All achievements": ["Toutes les réalisations", "كل الإنجازات"],
+    "Filter activities": ["Filtrer les activités", "تصفية الأنشطة"],
+    "Programmes will be listed here soon.": [
+        "Les programmes seront bientôt présentés ici.",
+        "ستُعرض البرامج هنا قريباً.",
+    ],
+    "Your member space": ["Votre espace membre", "فضاء العضو"],
+    "Website sections": ["Sections du site", "أقسام الموقع"],
+    "Manage the club information and the team shown on your public website.":
+        [
+            "Gérez les informations du club et l’équipe présentées sur votre site public.",
+            "أدر معلومات النادي والفريق المعروضين على موقعك العام.",
+        ],
+    "Club information": ["Informations du club", "معلومات النادي"],
+    highlight: ["moment marquant", "نشاط بارز"],
+    highlights: ["moments marquants", "أنشطة بارزة"],
+    published: ["publiés", "منشور"],
+    "Pages and photos have a fixed design. Public activities come from Events.":
+        [
+            "Les pages et les photos ont un design fixe. Les activités publiques viennent des Événements.",
+            "للصفحات والصور تصميم ثابت. الأنشطة العامة تأتي من صفحة الفعاليات.",
+        ],
+    "These facts appear on the home page and the About page. Leave a field empty to hide it.":
+        [
+            "Ces informations apparaissent sur l’accueil et la page À propos. Laissez un champ vide pour le masquer.",
+            "تظهر هذه المعلومات في الصفحة الرئيسية وصفحة من نحن. اترك الحقل فارغاً لإخفائه.",
+        ],
+    "Key facts": ["Repères", "معطيات أساسية"],
+    "Founding year": ["Année de création", "سنة التأسيس"],
+    "Number of members": ["Nombre de membres", "عدد الأعضاء"],
+    "Active accounts in the member space:": [
+        "Comptes actifs dans l’espace membre :",
+        "الحسابات النشطة في فضاء الأعضاء:",
+    ],
+    "Use this number": ["Utiliser ce nombre", "استخدام هذا العدد"],
+    "City or neighbourhood": ["Ville ou quartier", "المدينة أو الحي"],
+    "Past highlights": ["Moments marquants", "أنشطة بارزة"],
+    "Up to six moments the club is proud of. They are shown in this order.": [
+        "Jusqu’à six moments dont le club est fier. Ils s’affichent dans cet ordre.",
+        "حتى ستة أنشطة يفخر بها النادي. تُعرض بهذا الترتيب.",
+    ],
+    Language: ["Langue", "اللغة"],
+    "Move up": ["Monter", "نقل للأعلى"],
+    "Move down": ["Descendre", "نقل للأسفل"],
+    "Remove this highlight": ["Retirer ce moment", "حذف هذا النشاط"],
+    "What happened": ["Ce qui s’est passé", "ماذا حدث"],
+    "No highlights yet. Add a workshop, a forum or a trip the club has organised.":
+        [
+            "Aucun moment pour l’instant. Ajoutez un atelier, un forum ou une sortie organisés par le club.",
+            "لا توجد أنشطة بعد. أضف ورشة أو منتدى أو رحلة نظمها النادي.",
+        ],
+    "Six highlights maximum": ["Six moments maximum", "ستة أنشطة كحد أقصى"],
+    "Add a highlight": ["Ajouter un moment", "إضافة نشاط بارز"],
+    "Website preview": ["Aperçu sur le site", "معاينة على الموقع"],
+    City: ["Ville", "المدينة"],
+    Since: ["Depuis", "منذ"],
+    Members: ["Membres", "الأعضاء"],
+    "No date": ["Sans date", "بدون تاريخ"],
+    "Your first highlight": ["Votre premier moment", "أول نشاط بارز"],
+    "You have unsaved changes.": [
+        "Modifications non enregistrées.",
+        "لديك تغييرات غير محفوظة.",
+    ],
+    "Everything is up to date.": ["Tout est à jour.", "كل شيء محدّث."],
+    "Saving…": ["Enregistrement…", "جارٍ الحفظ…"],
+    "Save club information": [
+        "Enregistrer les informations",
+        "حفظ معلومات النادي",
+    ],
+    "Give each highlight a title in French, Arabic and English.": [
+        "Donnez un titre à chaque moment en français, en arabe et en anglais.",
+        "أضف عنواناً لكل نشاط بالفرنسية والعربية والإنجليزية.",
+    ],
+    "Club information saved. It is now on the website.": [
+        "Informations enregistrées. Elles sont visibles sur le site.",
+        "تم حفظ المعلومات. أصبحت ظاهرة على الموقع.",
+    ],
     "The public pages have a fixed design. Manage team profiles here and public activities in Events.":
         [
             "Les pages publiques ont un design fixe. Gérez les profils de l’équipe ici et les activités publiques dans Événements.",

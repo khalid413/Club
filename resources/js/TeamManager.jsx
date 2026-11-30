@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { Plus, Users, Trash2 } from "lucide-react";
+import { Check, Plus, Trash2, UserRound, Users } from "lucide-react";
 import { useLocale } from "./i18n";
 import { siteText } from "./siteWords";
 const langs = ["fr", "ar", "en"];
+const languageNames = { fr: "Français", ar: "العربية", en: "English" };
 const empty = () => ({
     kind: "team",
     slug: "member-" + crypto.randomUUID(),
@@ -34,6 +35,10 @@ export default function TeamManager({ api, data, load, Modal }) {
     }, [file]);
     const members = data.contents.filter((c) => c.kind === "team");
     const image = preview || form?.cover || form?.photos?.[0]?.url;
+    const thumbnail = (member) => member.cover || member.photos?.[0]?.url;
+    const missingIn = (l) =>
+        !form?.translations[l]?.title?.trim() ||
+        !form?.translations[l]?.summary?.trim();
     function edit(member) {
         setForm(member);
         setFile(null);
@@ -59,11 +64,7 @@ export default function TeamManager({ api, data, load, Modal }) {
         let id = form.id;
         try {
             if (form.published) {
-                const missing = langs.find(
-                    (l) =>
-                        !form.translations[l]?.title?.trim() ||
-                        !form.translations[l]?.summary?.trim(),
-                );
+                const missing = langs.find(missingIn);
                 if (missing) {
                     setLang(missing);
                     throw Error(
@@ -120,11 +121,14 @@ export default function TeamManager({ api, data, load, Modal }) {
         }
     }
     return (
-        <section className="team-admin">
-            <div className="team-admin-heading">
+        <section className="site-admin-section team-admin" id="team-members">
+            <header className="site-admin-section-head team-admin-heading">
+                <span className="site-admin-index" aria-hidden="true">
+                    02
+                </span>
                 <div>
                     <h2>{tr("Team members")}</h2>
-                    <p className="muted">
+                    <p>
                         {tr(
                             "One profile per person: a photo, name, role and description. Published profiles appear in the carousel.",
                         )}
@@ -137,7 +141,7 @@ export default function TeamManager({ api, data, load, Modal }) {
                     <Plus size={17} />
                     {tr("Add team member")}
                 </button>
-            </div>
+            </header>
             {error && (
                 <p className="error" role="alert">
                     {error}
@@ -145,14 +149,15 @@ export default function TeamManager({ api, data, load, Modal }) {
             )}
             {notice && (
                 <p role="status" className="site-manager-notice">
+                    <Check size={16} aria-hidden="true" />
                     {notice}
                 </p>
             )}
             <div className="site-editor-grid">
-                <section className="panel community-card site-content-list">
+                <section className="site-admin-card site-content-list">
                     {!members.length && (
                         <div className="team-admin-empty">
-                            <Users size={32} />
+                            <Users size={28} />
                             <h3>{tr("No team members yet")}</h3>
                             <p>
                                 {tr(
@@ -170,7 +175,17 @@ export default function TeamManager({ api, data, load, Modal }) {
                             key={member.id}
                             onClick={() => edit(member)}
                         >
-                            <span>
+                            <span
+                                className="team-list-thumb"
+                                aria-hidden="true"
+                            >
+                                {thumbnail(member) ? (
+                                    <img src={thumbnail(member)} alt="" />
+                                ) : (
+                                    <UserRound size={20} />
+                                )}
+                            </span>
+                            <span className="team-list-text">
                                 <strong>
                                     {member.translations[locale]?.title ||
                                         member.translations.fr?.title ||
@@ -179,13 +194,14 @@ export default function TeamManager({ api, data, load, Modal }) {
                                 <small>
                                     {member.translations[locale]?.summary}
                                 </small>
-                                <small>
-                                    {tr(
-                                        member.published
-                                            ? "Published"
-                                            : "Draft",
-                                    )}
-                                </small>
+                            </span>
+                            <span
+                                className={
+                                    "site-admin-pill " +
+                                    (member.published ? "is-live" : "is-draft")
+                                }
+                            >
+                                {tr(member.published ? "Published" : "Draft")}
                             </span>
                         </button>
                     ))}
@@ -193,14 +209,14 @@ export default function TeamManager({ api, data, load, Modal }) {
                 {form ? (
                     <form
                         onSubmit={save}
-                        className="panel community-card community-form team-profile-form"
+                        className="site-admin-card community-form team-profile-form"
                     >
                         <div className="team-admin-photo">
                             <div>
                                 {image ? (
                                     <img src={image} alt={tr("Member photo")} />
                                 ) : (
-                                    <Users size={44} />
+                                    <UserRound size={40} />
                                 )}
                             </div>
                             <label>
@@ -220,92 +236,125 @@ export default function TeamManager({ api, data, load, Modal }) {
                                 </small>
                             </label>
                         </div>
-                        <div className="community-actions">
+                        <div
+                            className="site-admin-languages"
+                            role="group"
+                            aria-label={tr("Language")}
+                        >
                             {langs.map((l) => (
                                 <button
                                     type="button"
-                                    className={
-                                        "button " +
-                                        (lang === l ? "primary" : "secondary")
-                                    }
                                     aria-pressed={lang === l}
                                     key={l}
                                     onClick={() => setLang(l)}
                                 >
-                                    {
-                                        {
-                                            fr: "Français",
-                                            ar: "العربية",
-                                            en: "English",
-                                        }[l]
-                                    }
+                                    {languageNames[l]}
+                                    <span
+                                        className={
+                                            "language-state " +
+                                            (missingIn(l)
+                                                ? "is-missing"
+                                                : "is-complete")
+                                        }
+                                        aria-hidden="true"
+                                    />
                                 </button>
                             ))}
                         </div>
-                        <label>
-                            {tr("Name")}
-                            <input
-                                maxLength={180}
-                                value={form.translations[lang]?.title || ""}
-                                dir={lang === "ar" ? "rtl" : "ltr"}
-                                onChange={(e) =>
-                                    update("title", e.target.value)
-                                }
-                            />
-                        </label>
-                        <label>
-                            {tr("Role")}
-                            <input
-                                maxLength={700}
-                                value={form.translations[lang]?.summary || ""}
-                                dir={lang === "ar" ? "rtl" : "ltr"}
-                                onChange={(e) =>
-                                    update("summary", e.target.value)
-                                }
-                            />
-                        </label>
-                        <label>
-                            {tr("Short description")}
-                            <textarea
-                                rows={4}
-                                maxLength={30000}
-                                value={form.translations[lang]?.body || ""}
-                                dir={lang === "ar" ? "rtl" : "ltr"}
-                                onChange={(e) => update("body", e.target.value)}
-                            />
-                        </label>
-                        <label>
-                            {tr("Display order")}
-                            <input
-                                type="number"
-                                min={0}
-                                max={10000}
-                                value={form.position}
-                                onChange={(e) =>
-                                    setForm({
-                                        ...form,
-                                        position: e.target.value,
-                                    })
-                                }
-                            />
-                        </label>
-                        <label className="check-option">
-                            <input
-                                type="checkbox"
-                                checked={form.published}
-                                onChange={(e) =>
-                                    setForm({
-                                        ...form,
-                                        published: e.target.checked,
-                                    })
-                                }
-                            />
-                            {tr("Show this member on the website")}
-                        </label>
-                        <div className="community-actions">
-                            <button disabled={busy} className="button primary">
-                                {tr("Save member")}
-                            </button>
+                        <div className="team-form-fields">
+                            <label>
+                                {tr("Name")}
+                                <input
+                                    maxLength={180}
+                                    value={form.translations[lang]?.title || ""}
+                                    dir={lang === "ar" ? "rtl" : "ltr"}
+                                    onChange={(e) =>
+                                        update("title", e.target.value)
+                                    }
+                                />
+                            </label>
+                            <label>
+                                {tr("Role")}
+                                <input
+                                    maxLength={700}
+                                    value={
+                                        form.translations[lang]?.summary || ""
+                                    }
+                                    dir={lang === "ar" ? "rtl" : "ltr"}
+                                    onChange={(e) =>
+                                        update("summary", e.target.value)
+                                    }
+                                />
+                            </label>
+                            <label className="team-form-wide">
+                                {tr("Short description")}
+                                <textarea
+                                    rows={4}
+                                    maxLength={30000}
+                                    value={form.translations[lang]?.body || ""}
+                                    dir={lang === "ar" ? "rtl" : "ltr"}
+                                    onChange={(e) =>
+                                        update("body", e.target.value)
+                                    }
+                                />
+                            </label>
+                            <label>
+                                {tr("Display order")}
+                                <input
+                                    type="number"
+                                    min={0}
+                                    max={10000}
+                                    value={form.position}
+                                    onChange={(e) =>
+                                        setForm({
+                                            ...form,
+                                            position: e.target.value,
+                                        })
+                                    }
+                                />
+                            </label>
+                            <label className="site-admin-switch">
+                                <input
+                                    type="checkbox"
+                                    checked={form.published}
+                                    onChange={(e) =>
+                                        setForm({
+                                            ...form,
+                                            published: e.target.checked,
+                                        })
+                                    }
+                                />
+                                <span aria-hidden="true" />
+                                {tr("Show this member on the website")}
+                            </label>
+                        </div>
+                        <aside className="team-profile-preview">
+                            <small>{tr("Card preview")}</small>
+                            <div className="team-preview-card">
+                                <div className="team-preview-portrait">
+                                    {image ? (
+                                        <img src={image} alt="" />
+                                    ) : (
+                                        <UserRound size={36} />
+                                    )}
+                                </div>
+                                <div>
+                                    <strong>
+                                        {form.translations[lang]?.summary ||
+                                            tr("Role")}
+                                    </strong>
+                                    <h3>
+                                        {form.translations[lang]?.title ||
+                                            tr("Name")}
+                                    </h3>
+                                    <p>
+                                        {form.translations[lang]?.body ||
+                                            tr("Short description")}
+                                    </p>
+                                </div>
+                            </div>
+                        </aside>
+                        <div className="team-form-actions">
                             {form.id && (
                                 <button
                                     type="button"
@@ -317,24 +366,14 @@ export default function TeamManager({ api, data, load, Modal }) {
                                     {tr("Delete")}
                                 </button>
                             )}
+                            <button disabled={busy} className="button primary">
+                                {tr("Save member")}
+                            </button>
                         </div>
-                        <aside className="team-profile-preview">
-                            <small>{tr("Card preview")}</small>
-                            {image && <img src={image} alt="" />}
-                            <h3>
-                                {form.translations[lang]?.title || tr("Name")}
-                            </h3>
-                            <strong>
-                                {form.translations[lang]?.summary || tr("Role")}
-                            </strong>
-                            <p>
-                                {form.translations[lang]?.body ||
-                                    tr("Short description")}
-                            </p>
-                        </aside>
                     </form>
                 ) : (
-                    <div className="panel community-card">
+                    <div className="site-admin-card team-admin-placeholder">
+                        <UserRound size={30} aria-hidden="true" />
                         <h3>{tr("Add or select a team member")}</h3>
                         <p className="muted">
                             {tr(

@@ -10,7 +10,7 @@ test("public pages, three languages, albums and registration entry", async ({
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("/?lang=fr");
     await expect(page.locator(".site-hero h1")).toContainText(
-        "Les idées nous rassemblent",
+        "Le club où les jeunes apprennent",
     );
     const language = page.getByRole("button", {
         name: "Language / Langue / اللغة",
@@ -63,7 +63,9 @@ test("public pages, three languages, albums and registration entry", async ({
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/?lang=ar");
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-    await expect(page.locator(".site-hero h1")).toContainText("أفكار تجمعنا");
+    await expect(page.locator(".site-hero h1")).toContainText(
+        "النادي الذي يتعلم فيه الشباب",
+    );
     await page.waitForTimeout(1100);
     expect(
         await page.evaluate(
@@ -89,10 +91,10 @@ test("public pages, three languages, albums and registration entry", async ({
     await page.reload();
     await expect(page.locator(".site-hero")).toBeVisible();
     expect(
-        await page
-            .locator(".hero-seal")
-            .evaluate((el) => getComputedStyle(el).animationName),
-    ).toBe("none");
+        await page.evaluate(
+            () => getComputedStyle(document.documentElement).scrollBehavior,
+        ),
+    ).toBe("auto");
     expect(errors).toEqual([]);
 });
 

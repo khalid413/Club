@@ -1993,7 +1993,9 @@ function App() {
     const titles = {
         site: [
             publicLabel("Public website"),
-            publicLabel("Manage the team displayed on your public website."),
+            publicLabel(
+                "Manage the club information and the team shown on your public website.",
+            ),
         ],
         users: [
             t("Users"),

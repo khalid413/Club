@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ClubEvent;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Query\Builder;
@@ -55,9 +56,63 @@ class PublicSiteController extends Controller
         return $contents;
     }
 
+    /**
+     * The club facts shown on the public website and edited by administrators.
+     *
+     * @return array{city: array{fr: ?string, ar: ?string, en: ?string}, founded_year: ?int, members_count: ?int, highlights: list<array{date: ?string, title: array{fr: string, ar: string, en: string}, summary: array{fr: ?string, ar: ?string, en: ?string}}>}
+     */
+    private function profile(): array
+    {
+        $stored = DB::table('site_settings')->where('key', 'club_profile')->value('value');
+        $profile = $stored ? json_decode($stored, true) : [];
+
+        return [
+            'city' => ['fr' => null, 'ar' => null, 'en' => null, ...($profile['city'] ?? [])],
+            'founded_year' => $profile['founded_year'] ?? null,
+            'members_count' => $profile['members_count'] ?? null,
+            'highlights' => $profile['highlights'] ?? [],
+        ];
+    }
+
     public function index(Request $request): array
     {
-        return ['contents' => $this->publicContents(), 'has_space' => $request->user()?->status === 'active'];
+        return ['contents' => $this->publicContents(), 'profile' => $this->profile(), 'has_space' => $request->user()?->status === 'active'];
+    }
+
+    /**
+     * @return array{city: array<string, ?string>, founded_year: ?int, members_count: ?int, highlights: list<array<string, mixed>>}
+     */
+    public function saveProfile(Request $request): array
+    {
+        $rules = [
+            'city' => 'present|array:fr,ar,en',
+            'founded_year' => 'nullable|integer|min:1900|max:'.now()->year,
+            'members_count' => 'nullable|integer|min:0|max:1000000',
+            'highlights' => 'present|array|max:6',
+            'highlights.*' => 'array:date,title,summary',
+            'highlights.*.date' => 'nullable|date_format:Y-m-d|before_or_equal:today',
+            'highlights.*.title' => 'required|array:fr,ar,en',
+            'highlights.*.summary' => 'nullable|array:fr,ar,en',
+        ];
+        foreach (['fr', 'ar', 'en'] as $locale) {
+            $rules["city.$locale"] = 'nullable|string|max:120';
+            $rules["highlights.*.title.$locale"] = 'required|string|max:160';
+            $rules["highlights.*.summary.$locale"] = 'nullable|string|max:400';
+        }
+        $data = $request->validate($rules);
+        $profile = [
+            'city' => array_map(fn (?string $city): ?string => filled($city) ? trim($city) : null, ['fr' => null, 'ar' => null, 'en' => null, ...$data['city']]),
+            'founded_year' => $data['founded_year'] ?? null,
+            'members_count' => $data['members_count'] ?? null,
+            'highlights' => array_map(fn (array $highlight): array => [
+                'date' => $highlight['date'] ?? null,
+                'title' => $highlight['title'],
+                'summary' => ['fr' => null, 'ar' => null, 'en' => null, ...($highlight['summary'] ?? [])],
+            ], $data['highlights']),
+        ];
+        DB::table('site_settings')->updateOrInsert(['key' => 'club_profile'], ['value' => json_encode($profile, JSON_UNESCAPED_UNICODE)]);
+
+        return $this->profile();
     }
 
     public function page(Request $request, ?string $section = null, ?string $slug = null): View
@@ -74,7 +129,7 @@ class PublicSiteController extends Controller
 
     public function manage(): array
     {
-        return ['contents' => $this->content(DB::table('site_contents')->where('kind', 'team'))];
+        return ['contents' => $this->content(DB::table('site_contents')->where('kind', 'team')), 'profile' => $this->profile(), 'active_members' => User::where('status', 'active')->whereNull('banned_at')->count()];
     }
 
     public function save(Request $request, ?int $content = null): JsonResponse
