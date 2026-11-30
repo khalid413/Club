@@ -2501,11 +2501,6 @@ function App() {
                             {t("or")} <strong>{t("Add to Home screen")}</strong>
                             .
                         </p>
-                        <p className="muted">
-                            {t(
-                                "Installation and camera access require HTTPS (or localhost during development).",
-                            )}
-                        </p>
                     </div>
                 </Modal>
             )}

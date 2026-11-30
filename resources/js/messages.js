@@ -679,11 +679,6 @@ export const messages = {
         "Ajouter à l’écran d’accueil",
         "إضافة إلى الشاشة الرئيسية",
     ],
-    "Installation and camera access require HTTPS (or localhost during development).":
-        [
-            "L’installation et la caméra nécessitent HTTPS (ou localhost en développement).",
-            "التثبيت والوصول إلى الكاميرا يتطلبان HTTPS (أو localhost أثناء التطوير).",
-        ],
     "Delete this event?": ["Supprimer cet événement ?", "حذف هذه الفعالية؟"],
     "” and its reservations will be permanently removed.": [
         " » et ses réservations seront définitivement supprimés.",
