@@ -140,8 +140,7 @@ class PublicSiteController extends Controller
     {
         $rules = [
             'city' => 'present|array:fr,ar,en',
-            // A club about to launch can already give next year as its founding year.
-            'founded_year' => 'nullable|integer|min:1900|max:'.(now()->year + 1),
+            'founded_year' => 'nullable|integer|min:1900|max:'.now()->year,
             'members_count' => 'nullable|integer|min:0|max:1000000',
             'highlights' => 'present|array|max:6',
             'highlights.*' => 'array:date,title,summary',

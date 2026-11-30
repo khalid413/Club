@@ -178,7 +178,7 @@ export default function ClubProfileEditor({
                                     type="number"
                                     inputMode="numeric"
                                     min={1900}
-                                    max={new Date().getFullYear() + 1}
+                                    max={new Date().getFullYear()}
                                     placeholder="2019"
                                     value={form.founded_year}
                                     onChange={(e) =>
