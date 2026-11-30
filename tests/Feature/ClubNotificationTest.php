@@ -79,6 +79,30 @@ class ClubNotificationTest extends TestCase
         Notification::assertSentToTimes($member, EventPublished::class, 1);
     }
 
+    public function test_events_with_selected_members_invite_only_them_including_members_added_later(): void
+    {
+        Notification::fake();
+        $admin = $this->account('admin');
+        [$first, $second, $later, $outsider] = [$this->account(), $this->account(), $this->account(), $this->account()];
+        $banned = $this->account('member', ['banned_at' => now()]);
+        $this->actingAs($admin);
+        $event = ['title' => 'Leadership retreat', 'description' => 'Selected members only', 'starts_at' => now()->addDays(3)->toIso8601String(), 'recipients' => [$first->id, $second->id, $banned->id]];
+
+        $id = $this->postJson('/api/admin/events', $event)->assertCreated()->json('id');
+        Notification::assertSentTo([$first, $second], EventPublished::class, fn (EventPublished $notification): bool => $notification->invitation && $notification->toArray($first)['texts']['fr']['title'] === 'Tu es invité(e) à une activité');
+        Notification::assertNotSentTo([$outsider, $later, $banned], EventPublished::class);
+
+        $this->postJson('/api/admin/events/'.$id, [...$event, 'recipients' => [$first->id, $later->id]])->assertOk();
+        Notification::assertSentToTimes($later, EventPublished::class, 1);
+        Notification::assertSentToTimes($first, EventPublished::class, 1);
+        Notification::assertNotSentTo($outsider, EventPublished::class);
+
+        $this->travelTo(now()->addDays(2)->setTime(18, 0));
+        $this->artisan('club:send-event-reminders')->assertSuccessful();
+        Notification::assertSentTo([$first, $later], EventReminder::class);
+        Notification::assertNotSentTo([$second, $outsider], EventReminder::class);
+    }
+
     public function test_events_can_be_announced_without_a_date_and_members_hear_when_it_is_set(): void
     {
         Notification::fake();

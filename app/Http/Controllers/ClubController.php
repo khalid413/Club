@@ -145,6 +145,7 @@ class ClubController extends Controller
         }
 
         $created = $event === null;
+        $previousRecipients = $event ? $event->recipients()->pluck('users.id') : collect();
         $saved = DB::transaction(function () use ($event, $data, $recipients) {
             if ($event) {
                 $event = ClubEvent::lockForUpdate()->findOrFail($event->id);
@@ -163,11 +164,16 @@ class ClubController extends Controller
         });
         $upcoming = $saved->starts_at === null || $saved->starts_at->isFuture();
         $dateAnnounced = ! $created && $previousDate === null && $saved->starts_at?->isFuture();
+        $invitation = $recipients !== [];
+        // An event with selected members is announced to them only; otherwise to every active member.
+        $audience = User::where('role', 'member')->where('status', 'active')->whereNull('banned_at')
+            ->when($invitation, fn ($query) => $query->whereIn('id', $recipients));
         if (($created && $upcoming) || $dateAnnounced) {
-            $audience = $recipients
-                ? User::whereIn('id', $recipients)->get()
-                : User::where('role', 'member')->where('status', 'active')->whereNull('banned_at')->get();
-            ClubNotifier::send($audience, $created ? new EventPublished($saved) : new EventDateAnnounced($saved));
+            ClubNotifier::send($audience->get(), $created ? new EventPublished($saved, $invitation) : new EventDateAnnounced($saved));
+        } elseif ($upcoming && $invitation && $previousRecipients->isNotEmpty()) {
+            // Members added to the selection after publication receive their invitation now.
+            $added = array_diff($recipients, $previousRecipients->all());
+            ClubNotifier::send($audience->whereIn('id', $added)->get(), new EventPublished($saved, true));
         }
 
         return $saved;

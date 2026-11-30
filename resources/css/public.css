@@ -1707,3 +1707,264 @@ dd {
 .site-image-placeholder strong.is-soon {
     font-size: 40px;
 }
+
+/*
+ * Wide screens: the hero is a full-width split. The photo sits directly under the header
+ * and against the right edge; the text uses the left part with a moderate margin.
+ */
+@media (min-width: 901px) {
+    .site-hero {
+        padding-top: 0;
+    }
+    .site-hero .hero-grid {
+        width: 100%;
+        margin: 0;
+        grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+        gap: 0;
+    }
+    .site-hero .hero-wording {
+        padding-block: clamp(32px, 6svh, 72px);
+        padding-inline: clamp(32px, 6vw, 112px) clamp(32px, 4vw, 64px);
+    }
+    .site-hero .hero-figure {
+        margin: 0;
+        border-radius: 0;
+    }
+    .hero-facts > .site-container {
+        width: 100%;
+        margin: 0;
+        padding-inline: clamp(32px, 6vw, 112px);
+    }
+}
+
+/* Social links: a bar on the side of the page with a QR code card on hover. */
+.social-bar {
+    position: fixed;
+    top: 50%;
+    inset-inline-start: 0;
+    z-index: 25;
+    display: grid;
+    gap: 2px;
+    padding: 6px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-inline-start: 0;
+    border-start-end-radius: 10px;
+    border-end-end-radius: 10px;
+    box-shadow: 0 6px 18px #0a214714;
+    transform: translateY(-50%);
+}
+.social-link {
+    --brand-color: var(--blue-700);
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    color: var(--brand-color);
+    transition:
+        background 0.2s,
+        color 0.2s,
+        transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.social-link.is-whatsapp,
+.social-list .is-whatsapp {
+    --brand-color: #1f9d55;
+}
+.social-link.is-instagram,
+.social-list .is-instagram {
+    --brand-color: #d6246e;
+}
+.social-link.is-facebook,
+.social-list .is-facebook {
+    --brand-color: #1877f2;
+}
+.social-link:hover,
+.social-link:focus-visible {
+    background: var(--brand-color);
+    color: var(--white);
+    transform: translateX(3px) scale(1.06);
+}
+[dir="rtl"] .social-link:hover,
+[dir="rtl"] .social-link:focus-visible {
+    transform: translateX(-3px) scale(1.06);
+}
+.social-link:hover svg {
+    animation: social-pulse 0.6s ease;
+}
+.social-link:active {
+    transform: scale(0.92);
+}
+.social-card {
+    position: absolute;
+    top: 50%;
+    inset-inline-start: calc(100% + 14px);
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    width: 168px;
+    padding: 14px 12px 12px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--brand-color);
+    border-radius: 10px;
+    box-shadow: 0 12px 30px #0a21471f;
+    color: var(--ink);
+    text-align: center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate(-6px, -50%);
+    transition:
+        opacity 0.2s,
+        transform 0.2s,
+        visibility 0.2s;
+}
+[dir="rtl"] .social-card {
+    transform: translate(6px, -50%);
+}
+.social-link:hover .social-card,
+.social-link:focus-visible .social-card {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(0, -50%);
+}
+.social-card svg {
+    margin-bottom: 6px;
+    animation: none !important;
+}
+.social-card strong {
+    font-size: 14px;
+}
+.social-card span {
+    font-size: 13px;
+    color: var(--ink-soft);
+}
+.social-card small {
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--brand-color);
+    font-weight: 600;
+}
+@keyframes social-pulse {
+    0% {
+        transform: scale(1);
+    }
+    40% {
+        transform: scale(1.22) rotate(-6deg);
+    }
+    70% {
+        transform: scale(0.95);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Social links on the Contact page and in the footer. */
+.social-list {
+    display: grid;
+    gap: 10px;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.social-list a {
+    --brand-color: var(--blue-700);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    transition:
+        border-color 0.2s,
+        transform 0.2s;
+}
+.social-list a svg {
+    flex-shrink: 0;
+    color: var(--brand-color);
+}
+.social-list a:hover {
+    border-color: var(--brand-color);
+    transform: translateY(-2px);
+}
+.social-list strong,
+.social-list small {
+    display: block;
+}
+.social-list small {
+    color: var(--ink-soft);
+}
+.contact-panel .social-list a {
+    display: flex;
+}
+.footer-social {
+    display: flex;
+    gap: 8px;
+    margin-top: 18px;
+}
+.footer-social a {
+    padding: 8px;
+    border-color: #ffffff2b;
+}
+.footer-social a svg {
+    color: #dce9fa;
+}
+.footer-social a:hover {
+    border-color: #ffffff80;
+    background: #ffffff14;
+}
+
+/* Keep page content clear of the side bar on desktop. */
+@media (min-width: 901px) {
+    .site-container {
+        width: min(1200px, calc(100% - 128px));
+    }
+    .site-hero .hero-wording,
+    .hero-facts > .site-container {
+        padding-inline-start: clamp(72px, 6vw, 112px);
+    }
+}
+
+/* Phones: three round icons in the bottom corner; tapping opens the network. */
+@media (max-width: 900px) {
+    .social-bar {
+        top: auto;
+        bottom: 14px;
+        inset-inline-start: 14px;
+        display: flex;
+        gap: 6px;
+        padding: 5px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        transform: none;
+    }
+    .social-link {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+    }
+    .social-link:hover,
+    .social-link:focus-visible,
+    [dir="rtl"] .social-link:hover,
+    [dir="rtl"] .social-link:focus-visible {
+        transform: scale(1.06);
+    }
+}
+@media (hover: none), (max-width: 900px) {
+    .social-card {
+        display: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .social-link,
+    .social-card,
+    .social-list a {
+        transition: none;
+    }
+    .social-link:hover svg {
+        animation: none;
+    }
+}

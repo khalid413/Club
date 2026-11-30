@@ -71,7 +71,61 @@ class PublicSiteController extends Controller
             'founded_year' => $profile['founded_year'] ?? null,
             'members_count' => $profile['members_count'] ?? null,
             'highlights' => $profile['highlights'] ?? [],
+            'socials' => array_key_exists('socials', $profile)
+                ? ['whatsapp' => null, 'instagram' => null, 'facebook' => null, ...$profile['socials']]
+                : self::DEFAULT_SOCIALS,
         ];
+    }
+
+    /**
+     * The club's own accounts, used until an administrator edits them.
+     */
+    private const DEFAULT_SOCIALS = [
+        'whatsapp' => '212788726159',
+        'instagram' => 'https://www.instagram.com/club_elite_des_jeunes',
+        'facebook' => 'https://www.facebook.com/share/1FtNRtS2kW/',
+    ];
+
+    /**
+     * Requires an https link on one of the given sites, for example instagram.com.
+     *
+     * @param  array<int, string>  $hosts
+     */
+    private function linkOn(array $hosts): \Closure
+    {
+        return function (string $attribute, mixed $value, \Closure $fail) use ($hosts): void {
+            $host = strtolower((string) parse_url((string) $value, PHP_URL_HOST));
+            $allowed = collect($hosts)->contains(fn (string $site): bool => $host === $site || str_ends_with($host, '.'.$site));
+            if (! $allowed) {
+                $fail('The :attribute must be a link to '.$hosts[0].'.');
+            }
+        };
+    }
+
+    /**
+     * Keeps WhatsApp numbers in international form: 0788726159 becomes 212788726159.
+     */
+    private function whatsappNumber(?string $number): ?string
+    {
+        $digits = preg_replace('/\D/', '', (string) $number);
+        if ($digits === '') {
+            return null;
+        }
+
+        return strlen($digits) === 10 && str_starts_with($digits, '0') ? '212'.substr($digits, 1) : $digits;
+    }
+
+    /**
+     * Drops tracking parameters such as ?hvrq=… from a profile link.
+     */
+    private function cleanLink(?string $link): ?string
+    {
+        if (! filled($link)) {
+            return null;
+        }
+        $parts = parse_url(trim($link));
+
+        return $parts['scheme'].'://'.$parts['host'].($parts['path'] ?? '');
     }
 
     public function index(Request $request): array
@@ -93,6 +147,10 @@ class PublicSiteController extends Controller
             'highlights.*.date' => 'nullable|date_format:Y-m-d|before_or_equal:today',
             'highlights.*.title' => 'required|array:fr,ar,en',
             'highlights.*.summary' => 'nullable|array:fr,ar,en',
+            'socials' => 'sometimes|array:whatsapp,instagram,facebook',
+            'socials.whatsapp' => ['nullable', 'string', 'regex:/^\+?[0-9 ]{8,18}$/'],
+            'socials.instagram' => ['nullable', 'url:https', 'max:300', $this->linkOn(['instagram.com'])],
+            'socials.facebook' => ['nullable', 'url:https', 'max:300', $this->linkOn(['facebook.com', 'fb.com', 'fb.me'])],
         ];
         foreach (['fr', 'ar', 'en'] as $locale) {
             $rules["city.$locale"] = 'nullable|string|max:120';
@@ -109,6 +167,13 @@ class PublicSiteController extends Controller
                 'title' => $highlight['title'],
                 'summary' => ['fr' => null, 'ar' => null, 'en' => null, ...($highlight['summary'] ?? [])],
             ], $data['highlights']),
+            'socials' => array_key_exists('socials', $data)
+                ? [
+                    'whatsapp' => $this->whatsappNumber($data['socials']['whatsapp'] ?? null),
+                    'instagram' => $this->cleanLink($data['socials']['instagram'] ?? null),
+                    'facebook' => $this->cleanLink($data['socials']['facebook'] ?? null),
+                ]
+                : $this->profile()['socials'],
         ];
         DB::table('site_settings')->updateOrInsert(['key' => 'club_profile'], ['value' => json_encode($profile, JSON_UNESCAPED_UNICODE)]);
 

@@ -3,6 +3,18 @@ export const siteWords = {
     Teams: ["Équipe", "الفريق"],
     Join: ["Adhérer", "انضم"],
     "Based in": ["Ville", "المدينة"],
+    "Social networks": ["Réseaux sociaux", "شبكات التواصل"],
+    "Shown on the side of every public page with a QR code, on the Contact page and in the footer. Leave a field empty to hide it.":
+        [
+            "Affichés sur le côté de chaque page publique avec un QR code, sur la page Contact et dans le pied de page. Laissez un champ vide pour le masquer.",
+            "تظهر على جانب كل صفحة عامة مع رمز QR، وفي صفحة الاتصال وأسفل الموقع. اترك الحقل فارغاً لإخفائه.",
+        ],
+    "Scan to open": ["Scanner pour ouvrir", "امسح للفتح"],
+    "Follow the club": ["Suivre le club", "تابع النادي"],
+    "Write to us on WhatsApp": [
+        "Écrivez-nous sur WhatsApp",
+        "راسلنا على واتساب",
+    ],
     Soon: ["Bientôt", "قريباً"],
     "Date coming soon": ["Date à venir", "الموعد قريباً"],
     photos: ["photos", "صورة"],

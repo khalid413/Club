@@ -174,7 +174,7 @@ class PublicSiteTest extends TestCase
 
     public function test_public_feed_has_an_empty_club_profile_until_an_admin_fills_it(): void
     {
-        $this->getJson('/api/public/site')->assertOk()->assertJsonPath('profile', ['city' => ['fr' => null, 'ar' => null, 'en' => null], 'founded_year' => null, 'members_count' => null, 'highlights' => []]);
+        $this->getJson('/api/public/site')->assertOk()->assertJsonPath('profile', ['city' => ['fr' => null, 'ar' => null, 'en' => null], 'founded_year' => null, 'members_count' => null, 'highlights' => [], 'socials' => ['whatsapp' => '212788726159', 'instagram' => 'https://www.instagram.com/club_elite_des_jeunes', 'facebook' => 'https://www.facebook.com/share/1FtNRtS2kW/']]);
     }
 
     public function test_admin_saves_the_club_profile_and_the_public_feed_shows_it(): void
@@ -195,6 +195,26 @@ class PublicSiteTest extends TestCase
         $this->putJson('/api/admin/site/profile', $this->profilePayload(['founded_year' => null, 'highlights' => []]))->assertOk();
         $this->getJson('/api/public/site')->assertJsonPath('profile.founded_year', null)->assertJsonCount(0, 'profile.highlights');
         $this->assertDatabaseCount('site_settings', 1);
+    }
+
+    public function test_admin_edits_the_club_social_links_which_are_normalised_and_can_be_removed(): void
+    {
+        $this->actingAs($this->admin());
+
+        $this->putJson('/api/admin/site/profile', $this->profilePayload(['socials' => ['whatsapp' => '07 88 72 61 59', 'instagram' => 'https://www.instagram.com/club_elite_des_jeunes?hvrq=MXFzc3ZmNHNobTUzMA==', 'facebook' => '']]))->assertOk();
+        $this->getJson('/api/public/site')->assertJsonPath('profile.socials', ['whatsapp' => '212788726159', 'instagram' => 'https://www.instagram.com/club_elite_des_jeunes', 'facebook' => null]);
+
+        $this->putJson('/api/admin/site/profile', $this->profilePayload())->assertOk();
+        $this->getJson('/api/public/site')->assertJsonPath('profile.socials.instagram', 'https://www.instagram.com/club_elite_des_jeunes');
+    }
+
+    public function test_club_social_links_must_point_to_the_right_site(): void
+    {
+        $this->actingAs($this->admin());
+
+        $this->putJson('/api/admin/site/profile', $this->profilePayload(['socials' => ['whatsapp' => 'call me', 'instagram' => 'https://evil.example/instagram.com', 'facebook' => 'http://www.facebook.com/club']]))
+            ->assertJsonValidationErrors(['socials.whatsapp', 'socials.instagram', 'socials.facebook']);
+        $this->assertDatabaseCount('site_settings', 0);
     }
 
     public function test_club_profile_rejects_future_facts_and_incomplete_highlights(): void

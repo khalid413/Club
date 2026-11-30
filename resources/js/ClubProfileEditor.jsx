@@ -21,7 +21,14 @@ const blankProfile = () => ({
     founded_year: "",
     members_count: "",
     highlights: [],
+    socials: { whatsapp: "", instagram: "", facebook: "" },
 });
+
+/** Shows a stored WhatsApp number (212…) the way people type it in Morocco (07…). */
+const localPhone = (number) =>
+    number && number.startsWith("212") && number.length === 12
+        ? "0" + number.slice(3)
+        : number || "";
 
 /**
  * Normalises the stored profile into controlled form values (no nulls).
@@ -39,6 +46,11 @@ function toForm(profile) {
             title: { ...blankTexts(), ...clean(item.title) },
             summary: { ...blankTexts(), ...clean(item.summary) },
         })),
+        socials: {
+            whatsapp: localPhone(profile.socials?.whatsapp),
+            instagram: profile.socials?.instagram || "",
+            facebook: profile.socials?.facebook || "",
+        },
     };
 }
 function clean(texts = {}) {
@@ -109,6 +121,11 @@ export default function ClubProfileEditor({
                     city: form.city,
                     founded_year: number(form.founded_year),
                     members_count: number(form.members_count),
+                    socials: {
+                        whatsapp: form.socials.whatsapp || null,
+                        instagram: form.socials.instagram || null,
+                        facebook: form.socials.facebook || null,
+                    },
                     highlights: form.highlights.map((item) => ({
                         date: item.date || null,
                         title: item.title,
@@ -234,6 +251,54 @@ export default function ClubProfileEditor({
                                                 city: {
                                                     ...form.city,
                                                     [l]: e.target.value,
+                                                },
+                                            })
+                                        }
+                                    />
+                                </label>
+                            ))}
+                        </div>
+                    </fieldset>
+                    <fieldset className="site-admin-card">
+                        <legend>{tr("Social networks")}</legend>
+                        <p className="site-admin-help">
+                            {tr(
+                                "Shown on the side of every public page with a QR code, on the Contact page and in the footer. Leave a field empty to hide it.",
+                            )}
+                        </p>
+                        <div className="club-social-grid">
+                            {[
+                                ["whatsapp", "WhatsApp", "tel", "0788726159"],
+                                [
+                                    "instagram",
+                                    "Instagram",
+                                    "url",
+                                    "https://www.instagram.com/…",
+                                ],
+                                [
+                                    "facebook",
+                                    "Facebook",
+                                    "url",
+                                    "https://www.facebook.com/…",
+                                ],
+                            ].map(([key, label, type, placeholder]) => (
+                                <label key={key}>
+                                    {label}
+                                    <input
+                                        type={type}
+                                        dir="ltr"
+                                        inputMode={
+                                            type === "tel" ? "tel" : "url"
+                                        }
+                                        placeholder={placeholder}
+                                        maxLength={300}
+                                        value={form.socials[key]}
+                                        onChange={(e) =>
+                                            change({
+                                                ...form,
+                                                socials: {
+                                                    ...form.socials,
+                                                    [key]: e.target.value,
                                                 },
                                             })
                                         }

@@ -75,6 +75,7 @@ export function validationMessage(field, message) {
         founded_year: "Founding year",
         members_count: "Number of members",
         highlights: "Past highlights",
+        socials: "Social networks",
     };
     const label = t(labels[field.split(".")[0]] || "Member details");
     if (language === "en") return message;

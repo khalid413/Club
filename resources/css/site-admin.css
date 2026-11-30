@@ -732,3 +732,13 @@ fieldset.site-admin-card {
         text-align: center;
     }
 }
+.club-social-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+@media (max-width: 900px) {
+    .club-social-grid {
+        grid-template-columns: 1fr;
+    }
+}

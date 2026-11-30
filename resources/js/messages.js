@@ -1,5 +1,6 @@
 // English source messages with French and Arabic equivalents. Member content is never translated.
 export const messages = {
+    "Social networks": ["les réseaux sociaux", "شبكات التواصل"],
     Profile: ["Profil", "الملف"],
     "All roles": ["Tous", "الكل"],
     Staff: ["Équipe", "الفريق"],

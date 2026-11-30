@@ -18,6 +18,7 @@ import { useLocale, setLanguage, LanguageSwitcher } from "./i18n";
 import { siteText, contentUrl } from "./siteWords";
 import "../css/public.css";
 import TeamCarousel from "./TeamCarousel";
+import { SocialBar, SocialList, socialLinks } from "./SocialLinks";
 import fixedContents from "./siteContent.json";
 
 const requestedLanguage = new URLSearchParams(location.search).get("lang");
@@ -879,6 +880,7 @@ function Website() {
                     aria-hidden="true"
                 />
             )}
+            <SocialBar socials={profile.socials} tr={tr} />
             <main id="main">
                 {!data &&
                     (error ? (
@@ -1361,9 +1363,11 @@ function Website() {
                                         {city}
                                     </p>
                                 )}
+                                <SocialList socials={profile.socials} />
                                 {!data.contact.email &&
                                     !data.contact.phone &&
-                                    !data.contact.address?.[locale] && (
+                                    !data.contact.address?.[locale] &&
+                                    !socialLinks(profile.socials).length && (
                                         <p className="muted">
                                             {tr(
                                                 "Contact details are being confirmed.",
@@ -1475,6 +1479,11 @@ function Website() {
                                         .join(" · ")}
                                 </p>
                             )}
+                            <SocialList
+                                socials={profile.socials}
+                                showHandle={false}
+                                className="footer-social"
+                            />
                         </div>
                         <nav aria-label="Footer">
                             {routes.slice(1).map(([path, label]) => (
