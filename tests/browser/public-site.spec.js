@@ -138,7 +138,7 @@ test("admin manages only the team and returns between site and space", async ({
         .click();
     await expect(page.locator(".sidebar")).toBeVisible();
     await expect(
-        page.getByRole("heading", { name: "Attendance.", exact: true }),
+        page.getByRole("heading", { name: "Attendance", exact: true }),
     ).toBeVisible();
     await page.setViewportSize({ width: 390, height: 844 });
     await page

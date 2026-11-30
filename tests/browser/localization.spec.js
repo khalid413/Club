@@ -76,7 +76,7 @@ test("French and Arabic preserve registration input and show the chosen circular
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("lang", "ar");
     await expect(
-        page.getByRole("heading", { name: "سعداء بعودتك." }),
+        page.getByRole("heading", { name: "تسجيل الدخول", exact: true }),
     ).toBeVisible();
     await page
         .getByRole("button", { name: "Language / Langue / اللغة", exact: true })
@@ -84,7 +84,7 @@ test("French and Arabic preserve registration input and show the chosen circular
     await page.getByRole("menuitemradio", { name: /Français/ }).click();
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
     await expect(
-        page.getByRole("heading", { name: "Heureux de vous revoir." }),
+        page.getByRole("heading", { name: "Se connecter", exact: true }),
     ).toBeVisible();
     expect(errors).toEqual([]);
 });
@@ -108,7 +108,7 @@ test("Arabic admin workspace mirrors navigation and translates events and dialog
         .getByRole("button", { name: "تسجيل الدخول", exact: true })
         .click();
     await expect(
-        page.getByRole("heading", { name: "الحضور.", exact: true }),
+        page.getByRole("heading", { name: "الحضور", exact: true }),
     ).toBeVisible();
     await expect(page.locator("tbody tr").first()).toBeVisible();
     const sidebar = await page.locator(".sidebar").boundingBox();
@@ -150,7 +150,7 @@ test("Arabic admin workspace mirrors navigation and translates events and dialog
     await page.getByRole("menuitemradio", { name: /Français/ }).click();
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
     await expect(
-        page.getByRole("heading", { name: "Présences.", exact: true }),
+        page.getByRole("heading", { name: "Présences", exact: true }),
     ).toBeVisible();
     await page
         .getByRole("button", { name: "Language / Langue / اللغة", exact: true })

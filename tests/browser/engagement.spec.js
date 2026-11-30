@@ -81,9 +81,7 @@ test("staff recognition, ban, member feedback and administrator reactivation", a
             .getByRole("button", { name: "Award a star", exact: true })
             .click();
         await expect(staffPage.getByRole("dialog")).toHaveCount(0);
-        await expect(attendanceRow).toContainText(
-            `⭐ ${count} · +${count * 4}`,
-        );
+        await expect(attendanceRow).toContainText(`${count} · +${count * 4}`);
     }
     for (let count = 1; count <= 3; count++) {
         await attendanceRow

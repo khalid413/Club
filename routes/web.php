@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ClubController as C;
 use App\Http\Controllers\CommunityController as Community;
+use App\Http\Controllers\NotificationController as Notifications;
 use App\Http\Controllers\PublicSiteController as Site;
 use App\Http\Middleware\ActiveMember;
 use App\Http\Middleware\Administrator;
@@ -19,6 +20,10 @@ Route::prefix('api')->group(function () {
         Route::post('events/{event}/book', [C::class, 'book']);
         Route::get('members/{user}/history', [Community::class, 'history']);
         Route::get('complaints', [Community::class, 'complaints']);
+        Route::get('notifications', [Notifications::class, 'index']);
+        Route::post('notifications/read', [Notifications::class, 'read']);
+        Route::post('push-subscriptions', [Notifications::class, 'subscribe'])->middleware('throttle:20,1');
+        Route::delete('push-subscriptions', [Notifications::class, 'unsubscribe']);
         Route::post('complaints', [Community::class, 'complain'])->middleware('throttle:10,1');
         Route::prefix('admin')->middleware(ClubStaff::class)->group(function () {
             Route::get('users', [Community::class, 'users']);

@@ -25,7 +25,6 @@ import {
     ScanLine,
     Search,
     ShieldCheck,
-    Sparkles,
     Ticket,
     Trash2,
     UserRound,
@@ -46,6 +45,11 @@ import {
 import PhotoUpload from "./PhotoUpload";
 import PasswordInput from "./PasswordInput";
 import SiteManager from "./SiteManager";
+import {
+    NotificationPanel,
+    useNotifications,
+    forgetDevice,
+} from "./Notifications";
 import { siteText } from "./siteWords";
 import { setLanguage } from "./i18n";
 const requestedLanguage = new URLSearchParams(location.search).get("lang");
@@ -245,9 +249,7 @@ function TicketCard({ ticket, pending = false }) {
     return (
         <div className="ticket-card">
             <span className="eyebrow">
-                {pending
-                    ? t("YOUR FIRST STEP STARTS HERE")
-                    : t("YOUR MEMBERSHIP PASS")}
+                {pending ? t("Membership request") : t("Membership pass")}
             </span>
             <div className="ticket-qr">
                 <QRCodeSVG
@@ -345,36 +347,19 @@ function Auth({ onLogin }) {
             <div className="auth-story">
                 <Brand />
                 <div className="story-content">
-                    <span className="pill">
-                        <span className="live-dot" />
-                        {t("A LITTLE MORE CONNECTED")}
-                    </span>
-                    <h1>
-                        {t("Good people.")}
-                        <br />
-                        {t("Great moments.")}
-                        <br />
-                        <em>{t("One community.")}</em>
-                    </h1>
+                    <h1>{t("Member space")}</h1>
                     <p>
                         {t(
-                            "Your next experience starts here. A space to show up, connect, and be part of something good.",
+                            "Sign in to show your pass, book events and follow your stars. New members send a request that an administrator approves.",
                         )}
                     </p>
-                    <div className="story-art">
-                        <div className="orbit orbit-one" />
-                        <div className="orbit orbit-two" />
-                        <div className="art-pass">
-                            <QrCode size={58} />
-                            <span>{t("YOU BELONG HERE")}</span>
-                        </div>
-                        <span className="art-star">✳</span>
-                    </div>
                 </div>
-                <div className="story-bottom">
-                    {t("YOUR CLUB, CONNECTED")}
-                    <span>{t("EST. 2026")}</span>
-                </div>
+                <figure className="story-photo">
+                    <img
+                        src="/images/club/club-community-collage.png"
+                        alt={t("Members of the club during a meeting")}
+                    />
+                </figure>
             </div>
             <main className="auth-form-side">
                 <div className="mobile-brand">
@@ -409,23 +394,18 @@ function Auth({ onLogin }) {
                         </>
                     ) : (
                         <>
-                            <span className="eyebrow">
-                                {register
-                                    ? t("MAKE IT OFFICIAL")
-                                    : t("WELCOME TO YOUR CLUB")}
-                            </span>
                             <h1>
                                 {register
-                                    ? t("Find your people.")
-                                    : t("Welcome back.")}
+                                    ? t("Request a membership")
+                                    : t("Sign in")}
                             </h1>
                             <p className="auth-description">
                                 {register
                                     ? t(
-                                          "A few details, and you’re one step closer to joining.",
+                                          "Fill in your details and add a photo. An administrator will review your request.",
                                       )
                                     : t(
-                                          "Your community is waiting. Let’s get you inside.",
+                                          "Use the email or phone number and the password given by the club.",
                                       )}
                             </p>
                             <form onSubmit={submit}>
@@ -537,11 +517,6 @@ function Auth({ onLogin }) {
                                         : t("Join the club")}
                                 </button>
                             </p>
-                            <div className="auth-footnote">
-                                <span />
-                                {t("A space for real connections")}
-                                <span />
-                            </div>
                         </>
                     )}
                 </div>
@@ -718,7 +693,11 @@ function MemberForm({ member, close, saved }) {
     }
     return (
         <Modal
-            title={pending ? t("Welcome a new member") : t("Member details")}
+            title={
+                pending
+                    ? t("Approve a membership request")
+                    : t("Member details")
+            }
             subtitle={
                 pending
                     ? t("Review their details and set their first password.")
@@ -827,7 +806,7 @@ function EventForm({ event, members, close, saved }) {
                 method: "POST",
                 body: data,
             });
-            saved(event ? t("Event updated.") : t("Your event is live."));
+            saved(event ? t("Event updated.") : t("Event created."));
         } catch (e) {
             setError(e.message);
         } finally {
@@ -836,8 +815,8 @@ function EventForm({ event, members, close, saved }) {
     }
     return (
         <Modal
-            title={event ? t("Edit the experience") : t("Create an experience")}
-            subtitle={t("Give your community something to look forward to.")}
+            title={event ? t("Edit the event") : t("Create an event")}
+            subtitle={t("Members are notified when a new event is created.")}
             close={close}
             wide
         >
@@ -847,7 +826,7 @@ function EventForm({ event, members, close, saved }) {
                     <input
                         name="title"
                         defaultValue={event?.title}
-                        placeholder={t("What are we getting together for?")}
+                        placeholder={t("e.g. Public speaking workshop")}
                         required
                         maxLength={150}
                     />
@@ -1113,7 +1092,7 @@ function Attendance({
                     icon={Users}
                     label={t("Active members")}
                     value={data.members ?? "—"}
-                    note={t("Part of your community")}
+                    note={t("Can check in")}
                     tone="purple"
                 />
                 <Stat
@@ -1134,7 +1113,7 @@ function Attendance({
                     icon={Ticket}
                     label={t("Pending requests")}
                     value={data.pending ?? "—"}
-                    note={t("Ready for a warm welcome")}
+                    note={t("Waiting for approval")}
                     tone="blue"
                 />
             </div>
@@ -1144,40 +1123,17 @@ function Attendance({
                         {...{ date, setDate, month, setMonth }}
                         days={data.days || {}}
                     />
-                    <div className="scan-promo">
-                        <span className="promo-icon">
-                            <QrCode size={28} />
-                        </span>
-                        <h3>
-                            {t("A quick scan.")}
-                            <br />
-                            {t("A warm welcome.")}
-                        </h3>
-                        <p>
-                            {t("Check members in with their personal QR code.")}
-                        </p>
-                        <button className="button" onClick={scan}>
-                            {t("Open scanner")}
-                            <ArrowUpRight size={17} />
-                        </button>
-                        <div className="promo-orbit" />
-                    </div>
                 </div>
                 <section className="panel attendance-panel">
                     <div className="attendance-top">
                         <div>
-                            <span className="eyebrow">
-                                {t("DAILY ATTENDANCE")}
-                            </span>
                             <h2>
                                 {dateLabel(date, { weekday: "long" })}
                                 <span className="count-pill">
                                     {data.rows?.length || 0}
                                 </span>
                             </h2>
-                            <p>
-                                {t("Everyone who showed up. All in one place.")}
-                            </p>
+                            <p>{t("Members checked in on this day.")}</p>
                         </div>
                         <button
                             className="button secondary small"
@@ -1253,10 +1209,14 @@ function Attendance({
                                             </td>
                                             <td>
                                                 <button
-                                                    className="text-button"
+                                                    className="text-button day-stars"
                                                     onClick={() => history(r)}
                                                 >
-                                                    ⭐ {r.day_stars || 0} · +
+                                                    <Star
+                                                        size={14}
+                                                        aria-hidden="true"
+                                                    />
+                                                    {r.day_stars || 0} · +
                                                     {r.day_points || 0}
                                                 </button>
                                                 <RemarkBadge member={r} />
@@ -1272,6 +1232,9 @@ function Attendance({
                                                         aria-label={t(
                                                             "Award a star",
                                                         )}
+                                                        title={t(
+                                                            "Award a star",
+                                                        )}
                                                     >
                                                         <Star size={17} />
                                                     </button>
@@ -1283,11 +1246,16 @@ function Attendance({
                                                         onClick={() =>
                                                             remark(r)
                                                         }
+                                                        aria-label={t(
+                                                            "Add a remark",
+                                                        )}
+                                                        title={t(
+                                                            "Add a remark",
+                                                        )}
                                                     >
                                                         <MessageSquare
                                                             size={16}
                                                         />
-                                                        {t("Add a remark")}
                                                     </button>
                                                 </div>
                                             </td>
@@ -1302,7 +1270,7 @@ function Attendance({
                             title={
                                 search
                                     ? t("No members found")
-                                    : t("A fresh page for today")
+                                    : t("No check-ins yet for this day")
                             }
                         >
                             {search
@@ -1352,16 +1320,16 @@ function Members({ members, requests, edit, scan }) {
                 <div>
                     <h2>
                         {requests
-                            ? t("A place in your community")
+                            ? t("Membership requests")
                             : t("Your community")}{" "}
                         <span className="count-pill">{filtered.length}</span>
                     </h2>
                     <p>
                         {requests
                             ? t(
-                                  "Review registration tickets and welcome your newest members.",
+                                  "Check each request, then activate the account and set a first password.",
                               )
-                            : t("The people who make your club what it is.")}
+                            : t("All member accounts and their status.")}
                     </p>
                 </div>
                 {requests && (
@@ -1464,7 +1432,7 @@ function Members({ members, requests, edit, scan }) {
                             ? t("No matching members")
                             : requests
                               ? t("You’re all caught up")
-                              : t("Your community starts here")
+                              : t("No members yet")
                     }
                 >
                     {requests
@@ -1529,32 +1497,25 @@ function Events({ events, admin, edit, remove, book }) {
                     </button>
                 </div>
                 <span className="muted">
-                    {t("{count} experiences", { count: visible.length })}
+                    {t("{count} events", { count: visible.length })}
                 </span>
             </div>
             {visible.length ? (
                 <div className="events-grid">
                     {visible.map((e, i) => (
                         <article className="event-card" key={e.id}>
-                            <div className={"event-cover cover-" + (i % 3)}>
+                            <div className="event-cover">
                                 {e.cover ? (
                                     <img
                                         src={"/storage/" + e.cover}
                                         alt={e.title}
                                     />
                                 ) : (
-                                    <>
-                                        <span className="event-art-circle" />
-                                        <Sparkles
-                                            className="event-art-icon"
-                                            size={72}
-                                        />
-                                        <span className="event-cover-label">
-                                            {t("MADE FOR")}
-                                            <br />
-                                            {t("GOOD COMPANY.")}
-                                        </span>
-                                    </>
+                                    <img
+                                        className="event-cover-logo"
+                                        src="/images/club/club-logo.png"
+                                        alt=""
+                                    />
                                 )}
                                 <div className="event-date">
                                     <strong>
@@ -1571,7 +1532,7 @@ function Events({ events, admin, edit, remove, book }) {
                                 <span className="event-audience">
                                     {admin && e.recipients?.length
                                         ? t("Invitation only")
-                                        : t("Club experience")}
+                                        : t("Open to all members")}
                                 </span>
                             </div>
                             <div className="event-body">
@@ -1633,10 +1594,9 @@ function Events({ events, admin, edit, remove, book }) {
                                 ) : (
                                     <p className="unlimited">
                                         <Users size={15} />
-                                        {t(
-                                            "Room for everyone · {count} going",
-                                            { count: e.bookings_count },
-                                        )}
+                                        {t("No limit · {count} going", {
+                                            count: e.bookings_count,
+                                        })}
                                     </p>
                                 )}
                                 <div className="event-actions">
@@ -1702,16 +1662,13 @@ function Events({ events, admin, edit, remove, book }) {
                 </div>
             ) : (
                 <div className="panel">
-                    <Empty
-                        icon={CalendarDays}
-                        title={t("Good things are on the way")}
-                    >
+                    <Empty icon={CalendarDays} title={t("No events yet")}>
                         {admin
                             ? t(
-                                  "Create an event and bring your community together.",
+                                  "Create the first event; members will be notified.",
                               )
                             : t(
-                                  "Your next club experiences will appear here. Check back soon.",
+                                  "New events will appear here, and you will get a notification.",
                               )}
                     </Empty>
                 </div>
@@ -1725,14 +1682,14 @@ function Profile({ session, showTicket }) {
         <>
             <div className="member-hero">
                 <div>
-                    <span className="pill">{t("THIS IS YOUR SPACE")}</span>
                     <h1>
-                        {t("Good to see you,")}
-                        <br />
-                        {u.name.split(" ")[0]}
-                        <span className="lime">.</span>
+                        {t("Hello,")} {u.name.split(" ")[0]}
                     </h1>
-                    <p>{t("A community is better when you’re part of it.")}</p>
+                    <p>
+                        {t(
+                            "Show your pass at the entrance so your visit is recorded.",
+                        )}
+                    </p>
                     <button className="button" onClick={showTicket}>
                         <QrCode size={18} />
                         {t("Show my membership pass")}
@@ -1751,7 +1708,7 @@ function Profile({ session, showTicket }) {
                         {t(u.banned_at ? "Banned" : "Active member")}
                     </span>
                     <div className="mini-card-bottom">
-                        <span>{t("YOUR MEMBERSHIP PASS")}</span>
+                        <span>{t("Membership pass")}</span>
                         <QrCode size={25} />
                     </div>
                 </div>
@@ -1834,7 +1791,7 @@ function Profile({ session, showTicket }) {
                     ) : (
                         <Empty
                             icon={ScanLine}
-                            title={t("Your first visit awaits")}
+                            title={t("No visits recorded yet")}
                         >
                             {t(
                                 "Show your membership pass when you arrive. Your visits will be collected here.",
@@ -1865,11 +1822,40 @@ function App() {
         [loadError, setLoadError] = useState(""),
         [loading, setLoading] = useState(false),
         [install, setInstall] = useState(null),
-        [working, setWorking] = useState(false);
+        [working, setWorking] = useState(false),
+        [liveTick, setLiveTick] = useState(0);
     const admin = session?.user.role === "admin";
     const operator =
         ["admin", "staff"].includes(session?.user.role) &&
         !session?.user.banned_at;
+    const feed = useNotifications(api, Boolean(session));
+    /**
+     * The pages a user may open, used for links such as ?page=requests in notifications.
+     */
+    function pagesFor(user) {
+        const isOperator =
+            ["admin", "staff"].includes(user.role) && !user.banned_at;
+        const isAdmin = isOperator && user.role === "admin";
+        if (!isOperator) return ["profile", "complaints", "events"];
+        return [
+            "attendance",
+            "events",
+            "members",
+            ...(isAdmin
+                ? ["requests", "users", "norms", "site", "complaints"]
+                : []),
+        ];
+    }
+    function startPage(user) {
+        const requested = new URLSearchParams(location.search).get("page");
+        const pages = pagesFor(user);
+        return pages.includes(requested) ? requested : pages[0];
+    }
+    async function signOut() {
+        await forgetDevice(api);
+        await api("logout", { method: "POST" });
+        location.href = "/space";
+    }
     function notify(message) {
         setToast(message);
     }
@@ -1882,15 +1868,7 @@ function App() {
         api("me")
             .then((s) => {
                 setSession(s);
-                setPage(
-                    new URLSearchParams(location.search).get("page") ===
-                        "events"
-                        ? "events"
-                        : ["admin", "staff"].includes(s.user.role) &&
-                            !s.user.banned_at
-                          ? "attendance"
-                          : "profile",
-                );
+                setPage(startPage(s.user));
             })
             .catch(() => {})
             .finally(() => setReady(true));
@@ -1901,9 +1879,15 @@ function App() {
         window.addEventListener("beforeinstallprompt", capture);
         return () => window.removeEventListener("beforeinstallprompt", capture);
     }, []);
-    async function refresh() {
-        setLoading(true);
-        setLoadError("");
+    /**
+     * Reloads the page data. A silent refresh (live updates) keeps the screen as it is
+     * and ignores a temporary network error instead of showing it.
+     */
+    async function refresh({ silent = false } = {}) {
+        if (!silent) {
+            setLoading(true);
+            setLoadError("");
+        }
         try {
             const [ev, ...rest] = await Promise.all([
                 api("events"),
@@ -1922,14 +1906,39 @@ function App() {
                 setAttendance(rest[2]);
             } else setSession(rest[0]);
         } catch (e) {
-            setLoadError(e.message);
+            if (!silent) setLoadError(e.message);
         } finally {
-            setLoading(false);
+            if (!silent) setLoading(false);
         }
     }
     useEffect(() => {
         if (session) refresh();
     }, [session?.user.id, session?.user.role, date, month, page]);
+    // Live refresh: new data appears without reloading, every 30 seconds while the app is
+    // visible, as soon as it becomes visible again, and when a push message arrives.
+    useEffect(() => {
+        if (!session) return;
+        const tick = () => {
+            if (document.visibilityState !== "visible") return;
+            refresh({ silent: true });
+            feed.reload();
+            setLiveTick((value) => value + 1);
+        };
+        const id = setInterval(tick, 30000);
+        const onVisible = () => {
+            if (document.visibilityState === "visible") tick();
+        };
+        const onPush = (event) => {
+            if (event.data?.type === "club-push") tick();
+        };
+        document.addEventListener("visibilitychange", onVisible);
+        navigator.serviceWorker?.addEventListener("message", onPush);
+        return () => {
+            clearInterval(id);
+            document.removeEventListener("visibilitychange", onVisible);
+            navigator.serviceWorker?.removeEventListener("message", onPush);
+        };
+    }, [session?.user.id, session?.user.role, date, month, page, feed.reload]);
     async function action(fn) {
         if (working) return;
         setWorking(true);
@@ -1950,7 +1959,7 @@ function App() {
         return (
             <div className="loading-page">
                 <Brand />
-                <p>{t("Getting your space ready…")}</p>
+                <p>{t("Loading…")}</p>
             </div>
         );
     if (!session)
@@ -1958,15 +1967,7 @@ function App() {
             <Auth
                 onLogin={(s) => {
                     setSession(s);
-                    setPage(
-                        new URLSearchParams(location.search).get("page") ===
-                            "events"
-                            ? "events"
-                            : ["admin", "staff"].includes(s.user.role) &&
-                                !s.user.banned_at
-                              ? "attendance"
-                              : "profile",
-                    );
+                    setPage(startPage(s.user));
                 }}
             />
         );
@@ -2003,23 +2004,25 @@ function App() {
         ],
         norms: [
             t("Norms"),
-            t("Reward the actions that make your club better."),
+            t("The actions members earn stars for, and their points."),
         ],
-        complaints: [t("Feedback"), t("Your voice helps the club grow.")],
-        attendance: [
-            t("Attendance"),
-            t("A little presence makes a big difference."),
+        complaints: [
+            t("Feedback"),
+            t(
+                "Questions and complaints sent to the administration, with replies.",
+            ),
         ],
+        attendance: [t("Attendance"), t("Who checked in, day by day.")],
         requests: [
             t("Account requests"),
-            t("Every new connection starts with a hello."),
+            t("New membership requests waiting for approval."),
         ],
-        events: [
-            t("Club experiences"),
-            t("Make time for something memorable."),
+        events: [t("Events"), t("Upcoming and past club events.")],
+        members: [
+            t("Members"),
+            t("Members ranked by the points they have earned."),
         ],
-        members: [t("Members"), t("Good people. One growing community.")],
-        profile: [t("My space"), t("Your people, your moments, your club.")],
+        profile: [t("My space"), t("Your pass, your visits and your stars.")],
     };
     return (
         <div className="app-shell">
@@ -2079,12 +2082,7 @@ function App() {
                     </button>
                     <button
                         className="sidebar-user"
-                        onClick={() =>
-                            action(async () => {
-                                await api("logout", { method: "POST" });
-                                window.location.href = "/space";
-                            })
-                        }
+                        onClick={() => action(signOut)}
                     >
                         <Avatar user={session.user} />
                         <span>
@@ -2129,11 +2127,21 @@ function App() {
                         )}
                         <button
                             className="icon-button notification-button"
-                            aria-label={t("Notifications")}
+                            aria-label={
+                                feed.unread > 0
+                                    ? t("Notifications ({count} unread)", {
+                                          count: feed.unread,
+                                      })
+                                    : t("Notifications")
+                            }
                             onClick={() => setModal({ type: "notifications" })}
                         >
                             <Bell size={20} />
-                            <i />
+                            {feed.unread > 0 && (
+                                <i aria-hidden="true">
+                                    {feed.unread > 9 ? "9+" : feed.unread}
+                                </i>
+                            )}
                         </button>
                         <span className="topbar-divider" />
                         <Avatar user={session.user} />
@@ -2143,12 +2151,7 @@ function App() {
                         <button
                             className="icon-button mobile-logout"
                             aria-label={t("Sign out")}
-                            onClick={() =>
-                                action(async () => {
-                                    await api("logout", { method: "POST" });
-                                    location.href = "/space";
-                                })
-                            }
+                            onClick={() => action(signOut)}
                         >
                             <LogOut size={18} />
                         </button>
@@ -2157,15 +2160,7 @@ function App() {
                 <main className="main-content">
                     <div className="page-heading">
                         <div>
-                            <span className="eyebrow">
-                                {admin
-                                    ? t("THE CLUB / ADMINISTRATION")
-                                    : t("THE CLUB / COMMUNITY")}
-                            </span>
-                            <h1>
-                                {titles[page][0]}
-                                <span className="heading-dot">.</span>
-                            </h1>
+                            <h1>{titles[page][0]}</h1>
                             <p>{titles[page][1]}</p>
                         </div>
                         {page === "attendance" && (
@@ -2308,7 +2303,7 @@ function App() {
                         />
                     )}
                     {page === "complaints" && (
-                        <Complaints {...{ api, admin, events }} />
+                        <Complaints {...{ api, admin, events, liveTick }} />
                     )}
                     {page === "events" && (
                         <Events
@@ -2326,7 +2321,7 @@ function App() {
                                     notify(
                                         result.booked
                                             ? t(
-                                                  "You’re on the list. See you there!",
+                                                  "Place reserved. You will get a reminder the day before.",
                                               )
                                             : t("Reservation cancelled."),
                                     );
@@ -2477,16 +2472,20 @@ function App() {
             )}
             {modal?.type === "notifications" && (
                 <Modal title={t("Notifications")} close={() => setModal(null)}>
-                    <Empty icon={Bell} title={t("A little quiet for now")}>
-                        {t(
-                            "Club notifications are coming in a future update. You can find current invitations in Events.",
-                        )}
-                    </Empty>
+                    <NotificationPanel
+                        api={api}
+                        feed={feed}
+                        open={(target) => {
+                            setModal(null);
+                            if (pagesFor(session.user).includes(target))
+                                setPage(target);
+                        }}
+                    />
                 </Modal>
             )}
             {modal?.type === "install" && (
                 <Modal
-                    title={t("Your club, one tap away")}
+                    title={t("Install the app")}
                     close={() => setModal(null)}
                 >
                     <div className="install-content">

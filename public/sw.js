@@ -1,4 +1,4 @@
-const CACHE = "club-static-v5";
+const CACHE = "club-static-v6";
 self.addEventListener("install", (event) => {
     event.waitUntil(
         caches
@@ -69,4 +69,59 @@ self.addEventListener("fetch", (event) => {
                     }),
             ),
         );
+});
+
+// Push notifications: show the message, then let any open app window refresh its data.
+self.addEventListener("push", (event) => {
+    let message = {};
+    try {
+        message = event.data ? event.data.json() : {};
+    } catch {
+        message = { title: event.data ? event.data.text() : "" };
+    }
+    const title = message.title || "Club Élite des Jeunes";
+    event.waitUntil(
+        Promise.all([
+            self.registration.showNotification(title, {
+                body: message.body,
+                icon: message.icon || "/icons/club-192.png",
+                badge: message.badge || "/icons/club-192.png",
+                lang: message.lang,
+                dir: message.dir,
+                tag: message.tag,
+                data: message.data || {},
+            }),
+            self.clients
+                .matchAll({ type: "window", includeUncontrolled: true })
+                .then((windows) =>
+                    windows.forEach((client) =>
+                        client.postMessage({ type: "club-push" }),
+                    ),
+                ),
+        ]),
+    );
+});
+
+// Tapping a notification focuses the open app on the right page, or opens it.
+self.addEventListener("notificationclick", (event) => {
+    event.notification.close();
+    const target = new URL(
+        event.notification.data?.url || "/space",
+        self.location.origin,
+    );
+    if (target.origin !== self.location.origin) return;
+    event.waitUntil(
+        self.clients
+            .matchAll({ type: "window", includeUncontrolled: true })
+            .then((windows) => {
+                const open = windows.find((client) =>
+                    new URL(client.url).pathname.startsWith("/space"),
+                );
+                if (open)
+                    return open
+                        .navigate(target.href)
+                        .then((client) => (client || open).focus());
+                return self.clients.openWindow(target.href);
+            }),
+    );
 });

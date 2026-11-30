@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
@@ -13,8 +14,10 @@ Artisan::command('club:admin', function () {
             $this->error($error);
         }
 
-return 1;
+        return 1;
     }
     User::create([...$data, 'role' => 'admin', 'status' => 'active', 'qr_token' => (string) Str::uuid()]);
     $this->info('Administrator created. You can now sign in.');
 })->purpose('Create a club administrator securely');
+
+Schedule::command('club:send-event-reminders')->hourlyAt(0)->between('18:00', '21:00')->timezone(config('app.timezone'))->withoutOverlapping();

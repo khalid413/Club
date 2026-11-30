@@ -343,8 +343,12 @@ export function HistoryDialog({ api, Modal, member, close }) {
                                         key={award.id}
                                         className="history-entry"
                                     >
-                                        <strong>
-                                            ⭐ +{award.points} · {award.day}
+                                        <strong className="day-stars">
+                                            <Star
+                                                size={14}
+                                                aria-hidden="true"
+                                            />
+                                            +{award.points} · {award.day}
                                         </strong>
                                         <small>
                                             {award.author} ·{" "}
@@ -480,7 +484,12 @@ export function Leaderboard({ members, admin, history, reactivate, busy }) {
                                         {m.score}
                                     </strong>
                                 </td>
-                                <td>⭐ {m.stars}</td>
+                                <td>
+                                    <span className="day-stars">
+                                        <Star size={14} aria-hidden="true" />
+                                        {m.stars}
+                                    </span>
+                                </td>
                                 <td>
                                     <RemarkBadge member={m} />
                                 </td>
@@ -618,7 +627,7 @@ export function UsersPage({ members, changeRole, edit, busy }) {
         </section>
     );
 }
-export function Complaints({ api, admin, events }) {
+export function Complaints({ api, admin, events, liveTick = 0 }) {
     const [rows, setRows] = useState([]),
         [error, setError] = useState(""),
         [busy, setBusy] = useState(false),
@@ -633,6 +642,10 @@ export function Complaints({ api, admin, events }) {
     useEffect(() => {
         load().catch((e) => setError(e.message));
     }, []);
+    useEffect(() => {
+        // Live refresh: pick up new feedback and replies quietly.
+        if (liveTick > 0) load().catch(() => {});
+    }, [liveTick]);
     async function submit(e) {
         e.preventDefault();
         if (busy) return;

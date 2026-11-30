@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\ClubEvent;
 use App\Models\User;
+use App\Notifications\ClubNotifier;
+use App\Notifications\EventPublished;
+use App\Notifications\MembershipRequested;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -18,6 +21,7 @@ class ClubController extends Controller
         $data = $r->validate(['name' => 'required|string|max:120', 'email' => 'required|email|max:255|unique:users', 'phone' => ['required', 'regex:/^\+?[0-9]{8,15}$/', 'unique:users'], 'photo' => 'required|image|mimes:jpg,jpeg,png,webp|max:4096']);
         $data['photo'] = $r->file('photo')->store('members', 'public');
         $user = User::create([...$data, 'password' => Str::random(40), 'qr_token' => (string) Str::uuid()]);
+        ClubNotifier::send(ClubNotifier::administrators(), new MembershipRequested($user));
 
         return response()->json(['ticket' => $user->ticket()], 201);
     }
@@ -128,7 +132,8 @@ class ClubController extends Controller
             unset($data['cover']);
         }
 
-        return DB::transaction(function () use ($event, $data, $recipients) {
+        $created = $event === null;
+        $saved = DB::transaction(function () use ($event, $data, $recipients) {
             if ($event) {
                 $event = ClubEvent::lockForUpdate()->findOrFail($event->id);
                 abort_if(! empty($data['capacity']) && $data['capacity'] < $event->bookings()->count(), 422, 'Capacity cannot be lower than existing bookings.');
@@ -144,6 +149,14 @@ class ClubController extends Controller
 
             return $event;
         });
+        if ($created && $saved->starts_at->isFuture()) {
+            $audience = $recipients
+                ? User::whereIn('id', $recipients)->get()
+                : User::where('role', 'member')->where('status', 'active')->whereNull('banned_at')->get();
+            ClubNotifier::send($audience, new EventPublished($saved));
+        }
+
+        return $saved;
     }
 
     public function deleteEvent(ClubEvent $event)

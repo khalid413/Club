@@ -23,10 +23,10 @@ function applyLanguage() {
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
     document.title =
         language === "ar"
-            ? "Club — ناديك، أقرب إليك"
+            ? "فضاء العضو · Club Élite des Jeunes"
             : language === "fr"
-              ? "Club — Votre club, connecté"
-              : "Club — Your club, connected";
+              ? "Espace membre · Club Élite des Jeunes"
+              : "Member space · Club Élite des Jeunes";
 }
 applyLanguage();
 export function setLanguage(value) {

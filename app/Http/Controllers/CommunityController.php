@@ -4,6 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\ClubEvent;
 use App\Models\User;
+use App\Notifications\ClubNotifier;
+use App\Notifications\FeedbackReceived;
+use App\Notifications\FeedbackReplied;
+use App\Notifications\StarsAwarded;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -66,6 +70,7 @@ class CommunityController extends Controller
             abort_unless($norms->count() === count($data['norm_ids']), 422, 'Select active norms only.');
             $id = DB::table('awards')->insertGetId(['user_id' => $user->id, 'recorded_by' => $request->user()->id, 'day' => $data['day'], 'points' => $norms->sum('points'), 'created_at' => now(), 'updated_at' => now()]);
             DB::table('award_items')->insert($norms->map(fn ($norm): array => ['award_id' => $id, 'norm_id' => $norm->id, 'title' => $norm->title, 'points' => $norm->points])->all());
+            ClubNotifier::send($user, new StarsAwarded((int) $norms->sum('points'), $norms->pluck('title')->all()));
 
             return response()->json(['id' => $id, 'points' => $norms->sum('points')], 201);
         }, 3);
@@ -134,6 +139,7 @@ class CommunityController extends Controller
             abort_unless(ClubEvent::visibleTo($request->user())->whereKey($data['event_id'])->exists(), 403);
         }
         $id = DB::table('complaints')->insertGetId([...$data, 'user_id' => $request->user()->id, 'created_at' => now(), 'updated_at' => now()]);
+        ClubNotifier::send(ClubNotifier::administrators(), new FeedbackReceived($request->user()->name, $data['subject']));
 
         return response()->json(['id' => $id], 201);
     }
@@ -141,8 +147,13 @@ class CommunityController extends Controller
     public function reply(Request $request, int $complaint): array
     {
         $data = $request->validate(['reply' => 'required|string|max:5000', 'status' => ['required', Rule::in(['open', 'resolved'])]]);
-        abort_unless(DB::table('complaints')->where('id', $complaint)->exists(), 404);
+        $record = DB::table('complaints')->find($complaint);
+        abort_unless($record, 404);
         DB::table('complaints')->where('id', $complaint)->update([...$data, 'replied_by' => $request->user()->id, 'updated_at' => now()]);
+        $author = User::find($record->user_id);
+        if ($author) {
+            ClubNotifier::send($author, new FeedbackReplied($record->subject, $data['status'] === 'resolved'));
+        }
 
         return ['ok' => true];
     }

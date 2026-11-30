@@ -1,11 +1,159 @@
 // English source messages with French and Arabic equivalents. Member content is never translated.
 export const messages = {
+    "Who checked in, day by day.": [
+        "Les présences, jour par jour.",
+        "الحضور يوماً بيوم.",
+    ],
+    "New membership requests waiting for approval.": [
+        "Les nouvelles demandes d’adhésion en attente de validation.",
+        "طلبات العضوية الجديدة في انتظار المصادقة.",
+    ],
+    "Upcoming and past club events.": [
+        "Les activités du club, à venir et passées.",
+        "أنشطة النادي القادمة والسابقة.",
+    ],
+    "Members ranked by the points they have earned.": [
+        "Les membres classés selon les points obtenus.",
+        "الأعضاء مرتّبون حسب النقاط التي حصلوا عليها.",
+    ],
+    "Your pass, your visits and your stars.": [
+        "Ton pass, tes visites et tes étoiles.",
+        "بطاقتك وزياراتك ونجومك.",
+    ],
+    "Questions and complaints sent to the administration, with replies.": [
+        "Questions et réclamations envoyées à l’administration, avec les réponses.",
+        "الأسئلة والشكاوى المرسلة إلى الإدارة مع الردود.",
+    ],
+    "The actions members earn stars for, and their points.": [
+        "Les actions qui rapportent des étoiles aux membres, et leurs points.",
+        "الأعمال التي يحصل بها الأعضاء على نجوم، ونقاط كل منها.",
+    ],
+    "Members checked in on this day.": [
+        "Les membres enregistrés ce jour-là.",
+        "الأعضاء المسجلون في هذا اليوم.",
+    ],
+    "No check-ins yet for this day": [
+        "Aucune présence pour ce jour",
+        "لا يوجد حضور مسجل في هذا اليوم",
+    ],
+    "Membership requests": ["Demandes d’adhésion", "طلبات العضوية"],
+    "All member accounts and their status.": [
+        "Tous les comptes membres et leur statut.",
+        "جميع حسابات الأعضاء وحالتها.",
+    ],
+    "Check each request, then activate the account and set a first password.": [
+        "Vérifie chaque demande, puis active le compte et définis un premier mot de passe.",
+        "راجع كل طلب، ثم فعّل الحساب وحدد كلمة مرور أولى.",
+    ],
+    "No members yet": ["Aucun membre pour le moment", "لا يوجد أعضاء بعد"],
+    "No events yet": ["Aucune activité pour le moment", "لا توجد أنشطة بعد"],
+    "Create the first event; members will be notified.": [
+        "Crée la première activité ; les membres seront notifiés.",
+        "أنشئ أول نشاط، وسيتم إشعار الأعضاء.",
+    ],
+    "New events will appear here, and you will get a notification.": [
+        "Les nouvelles activités apparaîtront ici et tu recevras une notification.",
+        "ستظهر الأنشطة الجديدة هنا وسيصلك إشعار بها.",
+    ],
+    "No visits recorded yet": [
+        "Aucune visite enregistrée",
+        "لا توجد زيارات مسجلة بعد",
+    ],
+    "Can check in": ["Peuvent pointer", "يمكنهم تسجيل الحضور"],
+    "Waiting for approval": ["En attente de validation", "في انتظار المصادقة"],
+    "Approve a membership request": [
+        "Valider une demande d’adhésion",
+        "المصادقة على طلب عضوية",
+    ],
+    "Create an event": ["Créer une activité", "إنشاء نشاط"],
+    "Edit the event": ["Modifier l’activité", "تعديل النشاط"],
+    "Members are notified when a new event is created.": [
+        "Les membres sont notifiés à la création d’une activité.",
+        "يتلقى الأعضاء إشعاراً عند إنشاء نشاط جديد.",
+    ],
+    "e.g. Public speaking workshop": [
+        "ex. Atelier de prise de parole",
+        "مثال: ورشة فن الخطابة",
+    ],
+    "Event created.": ["Activité créée.", "تم إنشاء النشاط."],
+    "Place reserved. You will get a reminder the day before.": [
+        "Place réservée. Tu recevras un rappel la veille.",
+        "تم حجز مكانك. سيصلك تذكير قبل يوم.",
+    ],
+    "No limit · {count} going": [
+        "Sans limite · {count} inscrits",
+        "بدون حد · {count} مشاركين",
+    ],
+    "Show your pass at the entrance so your visit is recorded.": [
+        "Présente ton pass à l’entrée pour enregistrer ta visite.",
+        "قدّم بطاقتك عند الدخول لتسجيل زيارتك.",
+    ],
+    "Hello,": ["Bonjour,", "مرحباً،"],
+    "Request a membership": ["Demander une adhésion", "طلب العضوية"],
+    "Fill in your details and add a photo. An administrator will review your request.":
+        [
+            "Renseigne tes informations et ajoute une photo. Un administrateur examinera ta demande.",
+            "أدخل معلوماتك وأضف صورة. سيراجع أحد المسؤولين طلبك.",
+        ],
+    "Use the email or phone number and the password given by the club.": [
+        "Utilise l’e-mail ou le numéro et le mot de passe fournis par le club.",
+        "استعمل البريد الإلكتروني أو رقم الهاتف وكلمة المرور التي قدمها النادي.",
+    ],
+    "Sign in to show your pass, book events and follow your stars. New members send a request that an administrator approves.":
+        [
+            "Connecte-toi pour présenter ton pass, réserver les activités et suivre tes étoiles. Les nouveaux membres envoient une demande validée par un administrateur.",
+            "سجّل الدخول لعرض بطاقتك وحجز الأنشطة ومتابعة نجومك. يرسل الأعضاء الجدد طلباً يصادق عليه أحد المسؤولين.",
+        ],
+    "Membership request": ["Demande d’adhésion", "طلب العضوية"],
+    "Membership pass": ["Carte de membre", "بطاقة العضوية"],
+    "{count} events": ["{count} activités", "{count} أنشطة"],
     "Website translations": ["les traductions du site", "ترجمات الموقع"],
     "Photo captions": ["les légendes des photos", "أوصاف الصور"],
     "Content address": ["l’adresse du contenu", "عنوان المحتوى"],
     "Display order": ["l’ordre d’affichage", "ترتيب العرض"],
     "Linked event": ["l’événement lié", "الفعالية المرتبطة"],
     City: ["la ville", "المدينة"],
+    "Members of the club during a meeting": [
+        "Des membres du club pendant une rencontre",
+        "أعضاء النادي خلال أحد اللقاءات",
+    ],
+    "Notifications are on for this device.": [
+        "Les notifications sont activées sur cet appareil.",
+        "الإشعارات مفعّلة على هذا الجهاز.",
+    ],
+    "Get events, reminders and replies on this device, even when the app is closed.":
+        [
+            "Reçois les activités, les rappels et les réponses sur cet appareil, même quand l’app est fermée.",
+            "توصّل بالأنشطة والتذكيرات والردود على هذا الجهاز حتى عندما يكون التطبيق مغلقاً.",
+        ],
+    "Turn on": ["Activer", "تفعيل"],
+    "Turn off": ["Désactiver", "إيقاف"],
+    "Notifications are blocked for this site. Allow them in your browser settings.":
+        [
+            "Les notifications sont bloquées pour ce site. Autorise-les dans les réglages du navigateur.",
+            "الإشعارات محظورة لهذا الموقع. اسمح بها من إعدادات المتصفح.",
+        ],
+    "On iPhone, add the club app to your home screen first, then open it to turn on notifications.":
+        [
+            "Sur iPhone, ajoute d’abord l’app du club à l’écran d’accueil, puis ouvre-la pour activer les notifications.",
+            "على iPhone، أضف تطبيق النادي إلى الشاشة الرئيسية أولاً، ثم افتحه لتفعيل الإشعارات.",
+        ],
+    "This browser cannot receive notifications.": [
+        "Ce navigateur ne peut pas recevoir de notifications.",
+        "هذا المتصفح لا يدعم الإشعارات.",
+    ],
+    "{count} unread": ["{count} non lue(s)", "{count} غير مقروءة"],
+    "All caught up": ["Tout est lu", "لا جديد"],
+    "Mark all as read": ["Tout marquer comme lu", "تحديد الكل كمقروء"],
+    "New events, reminders, stars and replies will appear here.": [
+        "Les nouvelles activités, rappels, étoiles et réponses apparaîtront ici.",
+        "ستظهر هنا الأنشطة الجديدة والتذكيرات والنجوم والردود.",
+    ],
+    Unread: ["Non lue", "غير مقروءة"],
+    "Notifications ({count} unread)": [
+        "Notifications ({count} non lues)",
+        "الإشعارات ({count} غير مقروءة)",
+    ],
     "Founding year": ["l’année de création", "سنة التأسيس"],
     "Number of members": ["le nombre de membres", "عدد الأعضاء"],
     "Past highlights": ["les activités marquantes", "الأنشطة البارزة"],
@@ -118,14 +266,6 @@ export const messages = {
     open: ["Ouverte", "مفتوحة"],
     resolved: ["Traitée", "تمت المعالجة"],
     "Save reply": ["Enregistrer la réponse", "حفظ الرد"],
-    "Reward the actions that make your club better.": [
-        "Récompensez les actions qui font progresser votre club.",
-        "كافئ المساهمات التي تطور النادي.",
-    ],
-    "Your voice helps the club grow.": [
-        "Votre avis aide le club à progresser.",
-        "رأيك يساعد النادي على التطور.",
-    ],
     "My stars and remarks": ["Mes étoiles et remarques", "نجومي وملاحظاتي"],
     "Your attendance is blocked after three remarks. You can send feedback and ask an administrator to reactivate your account.":
         [
@@ -208,11 +348,6 @@ export const messages = {
         "حدث خطأ. يرجى المحاولة مجدداً.",
     ],
     "Close dialog": ["Fermer", "إغلاق"],
-    "YOUR FIRST STEP STARTS HERE": [
-        "VOTRE AVENTURE COMMENCE ICI",
-        "خطوتك الأولى تبدأ هنا",
-    ],
-    "YOUR MEMBERSHIP PASS": ["VOTRE CARTE DE MEMBRE", "بطاقة عضويتك"],
     "Awaiting activation": ["En attente d’activation", "في انتظار التفعيل"],
     "Active member": ["Membre actif", "عضو نشط"],
     "Save this ticket and show it to your club manager. They will activate your account and give you your password.":
@@ -226,36 +361,11 @@ export const messages = {
             "قدّم هذا الرمز لمسؤول النادي عند وصولك لتسجيل حضورك في ثوانٍ.",
         ],
     "Save QR ticket": ["Enregistrer mon QR", "حفظ رمز العضوية"],
-    "A LITTLE MORE CONNECTED": ["UN PEU PLUS PROCHES", "أقرب إلى بعضنا"],
-    "Good people.": ["De belles rencontres.", "أشخاص رائعون."],
-    "Great moments.": ["Des moments précieux.", "لحظات جميلة."],
-    "One community.": ["Un même club.", "مجتمع واحد."],
-    "Your next experience starts here. A space to show up, connect, and be part of something good.":
-        [
-            "Votre prochaine expérience commence ici. Un lieu pour se retrouver, échanger et partager de beaux moments.",
-            "تجربتك القادمة تبدأ هنا. مساحة للقاء والتواصل ومشاركة اللحظات الجميلة.",
-        ],
-    "Better, together.": ["Ensemble, c’est mieux.", "معاً، أجمل."],
-    "YOU BELONG HERE": ["VOUS ÊTES CHEZ VOUS", "هنا مكانك"],
-    "YOUR CLUB, CONNECTED": ["VOTRE CLUB, TOUT SIMPLEMENT", "ناديك، أقرب إليك"],
-    "EST. 2026": ["DEPUIS 2026", "منذ 2026"],
     "Already activated? Sign in": [
         "Compte activé ? Connectez-vous",
         "تم تفعيل حسابك؟ سجّل الدخول",
     ],
     "Register another member": ["Inscrire un autre membre", "تسجيل عضو آخر"],
-    "MAKE IT OFFICIAL": ["FAISONS CONNAISSANCE", "لنتعرّف عليك"],
-    "WELCOME TO YOUR CLUB": ["BIENVENUE AU CLUB", "أهلاً بك في ناديك"],
-    "Find your people.": ["Votre place est ici.", "هنا تجد مجتمعك."],
-    "Welcome back.": ["Heureux de vous revoir.", "سعداء بعودتك."],
-    "A few details, and you’re one step closer to joining.": [
-        "Quelques détails pour commencer une belle aventure.",
-        "بعض المعلومات وتبدأ معنا رحلة جميلة.",
-    ],
-    "Your community is waiting. Let’s get you inside.": [
-        "Votre communauté vous attend. Entrez, vous êtes chez vous.",
-        "مجتمعك في انتظارك. أهلاً بك بيننا.",
-    ],
     "Full name": ["Nom complet", "الاسم الكامل"],
     "e.g. Khalid": ["Ex. Khalid", "مثلاً: خالد"],
     "Email address": ["Adresse e-mail", "البريد الإلكتروني"],
@@ -297,10 +407,6 @@ export const messages = {
     "Already a member?": ["Déjà membre ?", "عضو بالفعل؟"],
     "New around here?": ["C’est votre première visite ?", "هل أنت جديد هنا؟"],
     "Join the club": ["Rejoindre le club", "انضم إلى النادي"],
-    "A space for real connections": [
-        "Des liens qui comptent",
-        "مساحة لعلاقات حقيقية",
-    ],
     "Camera unavailable. Allow camera access on an HTTPS connection, or scan an image below.":
         [
             "Caméra indisponible. Autorisez l’accès via HTTPS ou importez une image ci-dessous.",
@@ -343,10 +449,6 @@ export const messages = {
         "تم تفعيل الحساب. سلّم العضو بيانات الدخول وكلمة المرور.",
     ],
     "Member updated.": ["Membre mis à jour.", "تم تحديث بيانات العضو."],
-    "Welcome a new member": [
-        "Accueillir un nouveau membre",
-        "الترحيب بعضو جديد",
-    ],
     "Member details": ["Fiche du membre", "بيانات العضو"],
     "Review their details and set their first password.": [
         "Vérifiez ses informations et définissez son premier mot de passe.",
@@ -380,21 +482,7 @@ export const messages = {
     "Activate account": ["Activer le compte", "تفعيل الحساب"],
     "Save changes": ["Enregistrer", "حفظ التغييرات"],
     "Event updated.": ["Événement mis à jour.", "تم تحديث الفعالية."],
-    "Your event is live.": ["Votre événement est publié.", "تم نشر فعاليتك."],
-    "Edit the experience": ["Modifier l’événement", "تعديل الفعالية"],
-    "Create an experience": [
-        "Créer un moment à partager",
-        "اصنع لحظة للمشاركة",
-    ],
-    "Give your community something to look forward to.": [
-        "Offrez à votre communauté un prochain rendez-vous.",
-        "امنح مجتمعك موعداً ينتظره بشغف.",
-    ],
     "Event title": ["Titre de l’événement", "عنوان الفعالية"],
-    "What are we getting together for?": [
-        "Quelle est la prochaine occasion ?",
-        "ما مناسبتنا القادمة؟",
-    ],
     Description: ["Description", "الوصف"],
     "Tell members what to expect…": [
         "Présentez le programme aux membres…",
@@ -437,22 +525,8 @@ export const messages = {
     "Checked in today": ["Présents aujourd’hui", "الحاضرون اليوم"],
     "Every visit counts": ["Chaque visite compte", "كل زيارة تصنع فرقاً"],
     "Active members": ["Membres actifs", "الأعضاء النشطون"],
-    "Part of your community": ["Votre communauté grandit", "جزء من مجتمعك"],
     "Visits this month": ["Visites ce mois-ci", "زيارات هذا الشهر"],
     "Pending requests": ["Demandes en attente", "الطلبات المعلّقة"],
-    "Ready for a warm welcome": ["Prêts à nous rejoindre", "بانتظار ترحيبك"],
-    "A quick scan.": ["Un simple scan.", "مسح سريع."],
-    "A warm welcome.": ["Un vrai sourire.", "وترحيب دافئ."],
-    "Check members in with their personal QR code.": [
-        "Enregistrez les présences avec le QR de chaque membre.",
-        "سجّل حضور الأعضاء برمزهم الشخصي.",
-    ],
-    "Open scanner": ["Ouvrir le scanner", "فتح الماسح"],
-    "DAILY ATTENDANCE": ["LES PRÉSENCES DU JOUR", "الحضور اليومي"],
-    "Everyone who showed up. All in one place.": [
-        "Tous ceux qui sont là, réunis au même endroit.",
-        "كل من حضر، في مكان واحد.",
-    ],
     Export: ["Exporter", "تصدير"],
     "Search check-ins": ["Rechercher une présence", "البحث في الحضور"],
     "Search by name, email or phone…": [
@@ -465,10 +539,6 @@ export const messages = {
     STATUS: ["STATUT", "الحالة"],
     Present: ["Présent", "حاضر"],
     "No members found": ["Aucun membre trouvé", "لم نعثر على أعضاء"],
-    "A fresh page for today": [
-        "Une nouvelle journée commence",
-        "بداية يوم جديد",
-    ],
     "Try another name or email.": [
         "Essayez un autre nom ou e-mail.",
         "جرّب اسماً أو بريداً آخر.",
@@ -485,19 +555,7 @@ export const messages = {
         "Heure du club · Casablanca",
         "توقيت النادي · الدار البيضاء",
     ],
-    "A place in your community": [
-        "Une place dans votre communauté",
-        "مكان في مجتمعك",
-    ],
     "Your community": ["Votre communauté", "مجتمعك"],
-    "Review registration tickets and welcome your newest members.": [
-        "Vérifiez les demandes et accueillez vos nouveaux membres.",
-        "راجع طلبات التسجيل ورحّب بأعضائك الجدد.",
-    ],
-    "The people who make your club what it is.": [
-        "Les personnes qui font vivre votre club.",
-        "الأشخاص الذين يمنحون ناديك روحه.",
-    ],
     "Scan ticket": ["Scanner une carte", "مسح البطاقة"],
     "Search members…": ["Rechercher un membre…", "ابحث عن عضو…"],
     "Search members": ["Rechercher des membres", "البحث عن الأعضاء"],
@@ -509,10 +567,6 @@ export const messages = {
     Manage: ["Gérer", "إدارة"],
     "No matching members": ["Aucun résultat", "لا يوجد أعضاء مطابقون"],
     "You’re all caught up": ["Tout est à jour", "كل شيء محدّث"],
-    "Your community starts here": [
-        "Votre communauté commence ici",
-        "مجتمعك يبدأ هنا",
-    ],
     "New registration tickets will appear here.": [
         "Les nouvelles demandes apparaîtront ici.",
         "ستظهر طلبات التسجيل الجديدة هنا.",
@@ -529,43 +583,18 @@ export const messages = {
     Upcoming: ["À venir", "القادمة"],
     "My reservations": ["Mes réservations", "حجوزاتي"],
     "All events": ["Tous les événements", "جميع الفعاليات"],
-    "{count} experiences": ["{count} événements", "{count} فعاليات"],
-    "MADE FOR": ["DES MOMENTS", "لحظات أجمل"],
-    "GOOD COMPANY.": ["À PARTAGER.", "بصحبة جميلة."],
     "Invitation only": ["Sur invitation", "للمدعوّين فقط"],
-    "Club experience": ["Un moment au club", "تجربة في النادي"],
+    "Open to all members": ["Ouvert à tous les membres", "مفتوح لجميع الأعضاء"],
     "{count} / {capacity} going": [
         "{count} / {capacity} inscrits",
         "{count} / {capacity} مشارك",
     ],
     "{count} places left": ["{count} places restantes", "{count} أماكن متبقية"],
-    "Room for everyone · {count} going": [
-        "Ouvert à tous · {count} inscrits",
-        "متاح للجميع · {count} مشارك",
-    ],
     "Edit event": ["Modifier", "تعديل الفعالية"],
     "Delete {title}": ["Supprimer {title}", "حذف {title}"],
     "Cancel reservation": ["Annuler ma réservation", "إلغاء الحجز"],
     "Fully booked": ["Complet", "اكتمل العدد"],
     "Count me in": ["Je participe", "سأشارك"],
-    "Good things are on the way": [
-        "De beaux moments se préparent",
-        "لحظات جميلة في الطريق",
-    ],
-    "Create an event and bring your community together.": [
-        "Créez un événement et rassemblez votre communauté.",
-        "أنشئ فعالية واجمع مجتمعك.",
-    ],
-    "Your next club experiences will appear here. Check back soon.": [
-        "Vos prochains rendez-vous apparaîtront ici. À très vite !",
-        "ستظهر تجاربك القادمة هنا. عد قريباً!",
-    ],
-    "THIS IS YOUR SPACE": ["VOUS ÊTES CHEZ VOUS", "هذه مساحتك"],
-    "Good to see you,": ["Heureux de vous voir,", "سعداء بلقائك،"],
-    "A community is better when you’re part of it.": [
-        "Le club est encore mieux avec vous.",
-        "مجتمعنا أجمل بوجودك.",
-    ],
     "Show my membership pass": [
         "Afficher ma carte de membre",
         "عرض بطاقة عضويتي",
@@ -578,48 +607,20 @@ export const messages = {
     ],
     "My recent visits": ["Mes dernières visites", "زياراتي الأخيرة"],
     "Checked in at": ["Arrivée à", "تم الحضور في"],
-    "Your first visit awaits": [
-        "Votre première visite vous attend",
-        "زيارتك الأولى بانتظارك",
-    ],
     "Show your membership pass when you arrive. Your visits will be collected here.":
         [
             "Présentez votre carte à l’arrivée. Retrouvez ensuite vos visites ici.",
             "قدّم بطاقة عضويتك عند وصولك. ستجد زياراتك هنا.",
         ],
-    "Getting your space ready…": ["Votre espace se prépare…", "نجهّز مساحتك…"],
     Attendance: ["Présences", "الحضور"],
     "Account requests": ["Demandes d’adhésion", "طلبات العضوية"],
     Events: ["Événements", "الفعاليات"],
     Members: ["Membres", "الأعضاء"],
     "My space": ["Mon espace", "مساحتي"],
-    "A little presence makes a big difference.": [
-        "Votre présence fait toute la différence.",
-        "حضورك يصنع فرقاً كبيراً.",
-    ],
-    "Every new connection starts with a hello.": [
-        "Chaque rencontre commence par un bonjour.",
-        "كل لقاء جديد يبدأ بترحيب.",
-    ],
-    "Club experiences": ["Les rendez-vous du club", "تجارب النادي"],
-    "Make time for something memorable.": [
-        "Prenez le temps de créer de beaux souvenirs.",
-        "خصّص وقتاً للحظات لا تُنسى.",
-    ],
-    "Good people. One growing community.": [
-        "De belles personnes. Une communauté qui grandit.",
-        "أشخاص رائعون. مجتمع يكبر معاً.",
-    ],
-    "Your people, your moments, your club.": [
-        "Vos rencontres, vos moments, votre club.",
-        "أصدقاؤك، لحظاتك، ناديك.",
-    ],
     "The Club": ["Le Club", "النادي"],
     Administration: ["Administration", "الإدارة"],
     "Member space": ["Espace membre", "مساحة العضو"],
     WORKSPACE: ["VOTRE ESPACE", "مساحة العمل"],
-    "A little space.": ["Un petit espace.", "مساحة صغيرة."],
-    "A lot of belonging.": ["De grands liens.", "وانتماء كبير."],
     "Install the app": ["Installer l’application", "تثبيت التطبيق"],
     Administrator: ["Administrateur", "المسؤول"],
     Member: ["Membre", "عضو"],
@@ -627,42 +628,16 @@ export const messages = {
     "My QR code": ["Mon code QR", "رمز QR الخاص بي"],
     Notifications: ["Notifications", "الإشعارات"],
     "Sign out": ["Se déconnecter", "تسجيل الخروج"],
-    "THE CLUB / ADMINISTRATION": [
-        "LE CLUB / ADMINISTRATION",
-        "النادي / الإدارة",
-    ],
-    "THE CLUB / COMMUNITY": ["LE CLUB / COMMUNAUTÉ", "النادي / المجتمع"],
     "Scan member": ["Scanner un membre", "مسح رمز العضو"],
     "Create event": ["Créer un événement", "إنشاء فعالية"],
     "Try again": ["Réessayer", "حاول مجدداً"],
     "Refreshing data": ["Actualisation des données", "تحديث البيانات"],
-    "You’re on the list. See you there!": [
-        "Vous êtes sur la liste. À bientôt !",
-        "أنت على القائمة. نراك قريباً!",
-    ],
     "Reservation cancelled.": ["Réservation annulée.", "تم إلغاء الحجز."],
-    "Made for the moments that bring us together.": [
-        "Pour les moments qui nous rapprochent.",
-        "من أجل اللحظات التي تجمعنا.",
-    ],
     Requests: ["Demandes", "الطلبات"],
     Scan: ["Scanner", "مسح"],
     "My pass": ["Ma carte", "بطاقتي"],
     "Dismiss message": ["Fermer le message", "إغلاق الرسالة"],
     "Your club pass": ["Votre carte du club", "بطاقة النادي"],
-    "A little quiet for now": [
-        "Tout est calme pour le moment",
-        "الهدوء يسود الآن",
-    ],
-    "Club notifications are coming in a future update. You can find current invitations in Events.":
-        [
-            "Les notifications arrivent bientôt. Retrouvez vos invitations dans les événements.",
-            "الإشعارات قادمة في تحديث لاحق. تجد دعواتك الحالية في الفعاليات.",
-        ],
-    "Your club, one tap away": [
-        "Votre club, à portée de main",
-        "ناديك، بلمسة واحدة",
-    ],
     "On iPhone, open this site in Safari, tap": [
         "Sur iPhone, ouvrez ce site dans Safari, touchez",
         "على آيفون، افتح الموقع في سفاري واضغط",

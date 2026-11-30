@@ -10,7 +10,7 @@ test("admin workspace, event creation, member login and mobile layout", async ({
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto("/space");
     await expect(
-        page.getByRole("heading", { name: "Welcome back." }),
+        page.getByRole("heading", { name: "Sign in", exact: true }),
     ).toBeVisible();
     await page.screenshot({
         path: "test-results/login-desktop.png",
@@ -20,7 +20,7 @@ test("admin workspace, event creation, member login and mobile layout", async ({
     await page.getByLabel("Password", { exact: true }).fill("GatherAdmin!2026");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(
-        page.getByRole("heading", { name: "Attendance.", exact: true }),
+        page.getByRole("heading", { name: "Attendance", exact: true }),
     ).toBeVisible();
     await page
         .getByRole("button", { name: /: [1-9][0-9]* check-ins/ })
@@ -45,7 +45,7 @@ test("admin workspace, event creation, member login and mobile layout", async ({
     ).toBeVisible();
     await page.getByRole("button", { name: "Review" }).first().click();
     await expect(page.getByRole("dialog")).toContainText(
-        "Welcome a new member",
+        "Approve a membership request",
     );
     await page.getByRole("button", { name: "Close dialog" }).click();
     await page
@@ -97,7 +97,7 @@ test("admin workspace, event creation, member login and mobile layout", async ({
     });
     await page.getByRole("button", { name: "Sign out", exact: true }).click();
     await expect(
-        page.getByRole("heading", { name: "Welcome back." }),
+        page.getByRole("heading", { name: "Sign in", exact: true }),
     ).toBeVisible();
     await page.getByLabel("Email or phone number").fill("amine@example.com");
     await page
@@ -105,7 +105,7 @@ test("admin workspace, event creation, member login and mobile layout", async ({
         .fill("GatherMember!2026");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(
-        page.getByRole("heading", { name: "My space.", exact: true }),
+        page.getByRole("heading", { name: "My space", exact: true }),
     ).toBeVisible();
     await page.screenshot({
         path: "test-results/member-mobile.png",
@@ -150,7 +150,7 @@ test("member QR image is readable by the admin and offline navigation is safe", 
     await page.getByRole("button", { name: "Close dialog" }).click();
     await page.locator(".sidebar-user").click();
     await expect(
-        page.getByRole("heading", { name: "Welcome back." }),
+        page.getByRole("heading", { name: "Sign in", exact: true }),
     ).toBeVisible();
     await page.getByLabel("Email or phone number").fill("admin@gather.test");
     await page.getByLabel("Password", { exact: true }).fill("GatherAdmin!2026");
