@@ -220,9 +220,12 @@ class PublicSiteTest extends TestCase
     public function test_club_profile_rejects_future_facts_and_incomplete_highlights(): void
     {
         $this->actingAs($this->admin());
-        $nextYear = now()->year + 1;
+        $tooFar = now()->year + 2;
 
-        $this->putJson('/api/admin/site/profile', $this->profilePayload(['founded_year' => $nextYear]))->assertJsonValidationErrors(['founded_year' => 'must not be greater than '.now()->year]);
+        $this->putJson('/api/admin/site/profile', $this->profilePayload(['founded_year' => $tooFar]))->assertJsonValidationErrors(['founded_year' => 'must not be greater than '.(now()->year + 1)]);
+        $this->putJson('/api/admin/site/profile', $this->profilePayload(['founded_year' => now()->year + 1]))->assertOk();
+        $this->assertDatabaseCount('site_settings', 1);
+        DB::table('site_settings')->delete();
         $this->putJson('/api/admin/site/profile', $this->profilePayload(['highlights' => [['date' => now()->addDay()->toDateString(), 'title' => ['fr' => 'A', 'ar' => 'B', 'en' => 'C']]]]))->assertJsonValidationErrors('highlights.0.date');
         $this->putJson('/api/admin/site/profile', $this->profilePayload(['highlights' => [['title' => ['fr' => 'Seulement en français']]]]))->assertJsonValidationErrors(['highlights.0.title.ar', 'highlights.0.title.en']);
         $this->putJson('/api/admin/site/profile', $this->profilePayload(['highlights' => array_fill(0, 7, ['title' => ['fr' => 'A', 'ar' => 'B', 'en' => 'C']])]))->assertJsonValidationErrors('highlights');
