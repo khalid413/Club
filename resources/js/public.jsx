@@ -5,7 +5,6 @@ import {
     CalendarDays,
     Clock3,
     ArrowRight,
-    Menu,
     X,
     ChevronLeft,
     ChevronRight,
@@ -20,6 +19,7 @@ import "../css/public.css";
 import TeamCarousel from "./TeamCarousel";
 import { SocialBar, SocialList, socialLinks } from "./SocialLinks";
 import fixedContents from "./siteContent.json";
+import { useSiteMotion, useMenuMotion } from "./motion";
 
 const requestedLanguage = new URLSearchParams(location.search).get("lang");
 if (["fr", "ar", "en"].includes(requestedLanguage))
@@ -44,8 +44,6 @@ const emptyProfile = {
 };
 const prefersReducedMotion = () =>
     matchMedia("(prefers-reduced-motion: reduce)").matches;
-if (!prefersReducedMotion())
-    document.documentElement.classList.add("can-reveal");
 
 /**
  * Props that make an element slide in once it scrolls into view.
@@ -102,6 +100,34 @@ function CountUp({ value, format = (number) => String(number) }) {
             <span aria-hidden="true">{format(current)}</span>
             <span className="visually-hidden">{format(value)}</span>
         </span>
+    );
+}
+/**
+ * A prose block that collapses to a few lines when the text is long.
+ */
+function ReadMore({ paragraphs, tr, limit = 420 }) {
+    const [open, setOpen] = useState(false);
+    const long = paragraphs.join("").length > limit;
+    return (
+        <>
+            <div
+                className={"site-prose" + (long && !open ? " is-clamped" : "")}
+            >
+                {paragraphs.map((part, i) => (
+                    <p key={i}>{part}</p>
+                ))}
+            </div>
+            {long && (
+                <button
+                    type="button"
+                    className="read-more"
+                    aria-expanded={open}
+                    onClick={() => setOpen(!open)}
+                >
+                    {tr(open ? "Read less" : "Read more")}
+                </button>
+            )}
+        </>
     );
 }
 function Lightbox({ photos, index, setIndex, close, locale, tr }) {
@@ -187,6 +213,7 @@ function Lightbox({ photos, index, setIndex, close, locale, tr }) {
 }
 function Website() {
     const header = useRef(null),
+        navigation = useRef(null),
         menuButton = useRef(null);
     const [headerHidden, setHeaderHidden] = useState(false);
     const locale = useLocale(),
@@ -266,22 +293,18 @@ function Website() {
         window.addEventListener("keydown", key);
         return () => window.removeEventListener("keydown", key);
     }, []);
-    useEffect(() => {
-        if (!document.documentElement.classList.contains("can-reveal")) return;
-        const observer = new IntersectionObserver(
-            (entries) =>
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        entry.target.setAttribute("data-shown", "");
-                        observer.unobserve(entry.target);
-                    }
-                }),
-            { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
-        );
-        document
-            .querySelectorAll("[data-reveal]:not([data-shown])")
-            .forEach((element) => observer.observe(element));
-        return () => observer.disconnect();
+    useSiteMotion([data, section, locale]);
+    /**
+     * Links to another page leave the menu open: the browser is about to load
+     * that page, and closing would cut the animation short. Same-page links close it.
+     */
+    const closeIfStaying = (event) => {
+        if (new URL(event.currentTarget.href).pathname === location.pathname)
+            setMenu(false);
+    };
+    useMenuMotion(menu, {
+        nav: navigation,
+        toggle: menuButton,
     });
     const contents = data?.contents || [],
         list = (kind) => {
@@ -563,13 +586,14 @@ function Website() {
                 <section className="activity-story">
                     <div className="activity-description" {...reveal()}>
                         <h2>{tr("About this activity")}</h2>
-                        <div className="site-prose">
-                            {(text(record).body || text(record).summary || "")
-                                .split("\n\n")
-                                .map((part, i) => (
-                                    <p key={i}>{part}</p>
-                                ))}
-                        </div>
+                        <ReadMore
+                            tr={tr}
+                            paragraphs={(
+                                text(record).body ||
+                                text(record).summary ||
+                                ""
+                            ).split("\n\n")}
+                        />
                     </div>
                     <aside className="activity-invitation" {...reveal(1)}>
                         <h2>
@@ -773,11 +797,24 @@ function Website() {
                         setMenu(!menu);
                     }}
                 >
-                    {menu ? <X /> : <Menu />}
+                    <svg
+                        viewBox="0 0 24 24"
+                        width="24"
+                        height="24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        aria-hidden="true"
+                    >
+                        <line x1="4" y1="6" x2="20" y2="6" />
+                        <line x1="4" y1="12" x2="20" y2="12" />
+                        <line x1="4" y1="18" x2="20" y2="18" />
+                    </svg>
                 </button>
                 <nav
                     id="site-navigation"
-                    className={menu ? "is-open" : ""}
+                    ref={navigation}
                     aria-label={tr("Menu")}
                 >
                     {routes.slice(1, 6).map(([path, label]) => (
@@ -813,7 +850,7 @@ function Website() {
                                     (label === "Teams" ? "#team" : "")
                                 }
                                 aria-current={active ? "page" : undefined}
-                                onClick={() => setMenu(false)}
+                                onClick={closeIfStaying}
                             >
                                 {tr(label)}
                                 <ArrowRight size={18} aria-hidden="true" />
@@ -831,7 +868,7 @@ function Website() {
                             <a
                                 key={path}
                                 href={href("/" + path)}
-                                onClick={() => setMenu(false)}
+                                onClick={closeIfStaying}
                             >
                                 {tr(label)}
                             </a>
@@ -849,16 +886,15 @@ function Website() {
                     </div>
                 </nav>
                 <div className="site-header-actions">
-                    <a
-                        className={
-                            "mobile-header-account" +
-                            (data.has_space ? " is-member" : "")
-                        }
-                        href={joinLink}
-                        aria-label={joinLabel}
-                    >
-                        {data.has_space ? <UserRound size={21} /> : tr("Join")}
-                    </a>
+                    {data.has_space && (
+                        <a
+                            className="mobile-header-account is-member"
+                            href={joinLink}
+                            aria-label={joinLabel}
+                        >
+                            <UserRound size={21} />
+                        </a>
+                    )}
                     <LanguageSwitcher />
                     {!data?.has_space && (
                         <a className="site-login" href={href("/space")}>
@@ -873,13 +909,11 @@ function Website() {
                     </a>
                 </div>
             </header>
-            {menu && (
-                <div
-                    className="mobile-menu-backdrop"
-                    onClick={() => setMenu(false)}
-                    aria-hidden="true"
-                />
-            )}
+            <div
+                className="mobile-menu-backdrop"
+                onClick={() => setMenu(false)}
+                aria-hidden="true"
+            />
             <SocialBar socials={profile.socials} tr={tr} />
             <main id="main">
                 {!data &&

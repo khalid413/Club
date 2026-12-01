@@ -2,6 +2,8 @@ export const siteWords = {
     Matches: ["Rencontres", "اللقاءات"],
     Teams: ["Équipe", "الفريق"],
     Join: ["Adhérer", "انضم"],
+    "Read more": ["Lire la suite", "اقرأ المزيد"],
+    "Read less": ["Voir moins", "عرض أقل"],
     "Based in": ["Ville", "المدينة"],
     "Social networks": ["Réseaux sociaux", "شبكات التواصل"],
     "Shown on the side of every public page with a QR code, on the Contact page and in the footer. Leave a field empty to hide it.":
