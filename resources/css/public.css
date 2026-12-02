@@ -4090,31 +4090,3 @@ a.next-up:hover {
 .activity-invitation .site-button {
     margin-bottom: 14px;
 }
-
-/* Smooth cross-fade when moving between the website and the member space. */
-@view-transition {
-    navigation: auto;
-}
-::view-transition-old(root) {
-    animation: 0.22s ease-in both site-vt-out;
-}
-::view-transition-new(root) {
-    animation: 0.38s ease-out both site-vt-in;
-}
-@keyframes site-vt-out {
-    to {
-        opacity: 0;
-    }
-}
-@keyframes site-vt-in {
-    from {
-        opacity: 0;
-    }
-}
-@media (prefers-reduced-motion: reduce) {
-    ::view-transition-group(*),
-    ::view-transition-old(*),
-    ::view-transition-new(*) {
-        animation: none;
-    }
-}

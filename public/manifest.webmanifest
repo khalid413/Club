@@ -7,23 +7,23 @@
     "start_url": "/space",
     "scope": "/",
     "display": "standalone",
-    "background_color": "#f8fafc",
-    "theme_color": "#1d4ed8",
+    "background_color": "#ffffff",
+    "theme_color": "#0a2a5c",
     "icons": [
         {
-            "src": "/icons/club-192.png",
+            "src": "/app-icons/club-192.png",
             "sizes": "192x192",
             "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "/icons/club-512.png",
+            "src": "/app-icons/club-512.png",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "/icons/club-maskable-512.png",
+            "src": "/app-icons/club-maskable-512.png",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "maskable"

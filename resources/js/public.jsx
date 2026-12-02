@@ -84,3 +84,9 @@ createRoot(document.getElementById("public-root")).render(
         <Website />
     </SiteProvider>,
 );
+
+/* Register the service worker here too, so visitors who land on the website (not the member space) can install the app. */
+if ("serviceWorker" in navigator && import.meta.env.PROD)
+    window.addEventListener("load", () =>
+        navigator.serviceWorker.register("/sw.js").catch(() => {}),
+    );

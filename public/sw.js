@@ -1,17 +1,18 @@
-const CACHE = "club-static-v6";
+const CACHE = "club-static-v8";
 self.addEventListener("install", (event) => {
     event.waitUntil(
-        caches
-            .open(CACHE)
-            .then((cache) =>
-                cache.addAll([
+        caches.open(CACHE).then((cache) =>
+            /* One missing file must never stop the service worker from installing. */
+            Promise.all(
+                [
                     "/offline.html",
-                    "/icons/apple-touch-icon.png",
-                    "/icons/club-maskable-512.png",
-                    "/icons/club-192.png",
-                    "/icons/club-512.png",
-                ]),
+                    "/app-icons/apple-touch-icon.png",
+                    "/app-icons/club-maskable-512.png",
+                    "/app-icons/club-192.png",
+                    "/app-icons/club-512.png",
+                ].map((url) => cache.add(url).catch(() => {})),
             ),
+        ),
     );
     self.skipWaiting();
 });
@@ -45,10 +46,10 @@ self.addEventListener("fetch", (event) => {
     if (
         [
             "/offline.html",
-            "/icons/apple-touch-icon.png",
-            "/icons/club-maskable-512.png",
-            "/icons/club-192.png",
-            "/icons/club-512.png",
+            "/app-icons/apple-touch-icon.png",
+            "/app-icons/club-maskable-512.png",
+            "/app-icons/club-192.png",
+            "/app-icons/club-512.png",
         ].includes(new URL(event.request.url).pathname) ||
         new URL(event.request.url).pathname.startsWith("/build/assets/")
     )
@@ -84,8 +85,8 @@ self.addEventListener("push", (event) => {
         Promise.all([
             self.registration.showNotification(title, {
                 body: message.body,
-                icon: message.icon || "/icons/club-192.png",
-                badge: message.badge || "/icons/club-192.png",
+                icon: message.icon || "/app-icons/club-192.png",
+                badge: message.badge || "/app-icons/club-192.png",
                 lang: message.lang,
                 dir: message.dir,
                 tag: message.tag,

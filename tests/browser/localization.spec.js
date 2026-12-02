@@ -14,7 +14,7 @@ test("French and Arabic preserve registration input and show the chosen circular
     await page.getByLabel("Nom complet").fill("Khalid");
     await page
         .getByLabel("Photo de profil")
-        .setInputFiles("public/icons/icon-192.png");
+        .setInputFiles("public/app-icons/icon-192.png");
     const image = page.getByAltText("Aperçu de votre photo");
     await expect(image).toBeVisible();
     expect(
@@ -53,7 +53,7 @@ test("French and Arabic preserve registration input and show the chosen circular
     await expect(page.getByAltText("معاينة صورتك")).toHaveCount(0);
     await page
         .getByLabel("الصورة الشخصية")
-        .setInputFiles("public/icons/icon-192.png");
+        .setInputFiles("public/app-icons/icon-192.png");
     await page
         .getByLabel("البريد الإلكتروني", { exact: true })
         .fill("khalid@example.com");
