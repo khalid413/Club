@@ -1731,3 +1731,62 @@ body {
         display: none;
     }
 }
+
+/* On short desktop windows the registration page compacts itself so it never needs a scroll bar. */
+@media (min-width: 761px) and (max-height: 740px) {
+    .auth-register .auth-form-side {
+        padding-block: 44px 14px;
+    }
+    .auth-register .auth-form-wrap > h1 {
+        font-size: 26px;
+    }
+    .auth-register .auth-description {
+        margin-block: 4px 10px;
+    }
+    .auth-register .photo-upload {
+        padding: 9px 14px 8px;
+        margin-bottom: 10px;
+    }
+    .auth-register .photo-picker,
+    .auth-register .photo-circle {
+        width: 56px;
+        height: 56px;
+    }
+    .auth-register .photo-picker {
+        margin-bottom: 5px !important;
+    }
+    .auth-register .photo-initials {
+        font-size: 22px;
+    }
+    .auth-register .photo-hint {
+        margin-top: 1px;
+    }
+    .auth-register .auth-form-wrap label:not(.photo-picker) {
+        margin-bottom: 8px;
+    }
+    .auth-register .auth-form-wrap input:not([type="file"]) {
+        padding-block: 8px;
+        margin-top: 3px;
+    }
+    .auth-register .auth-form-wrap .primary {
+        padding-block: 11px;
+    }
+}
+@media (min-width: 761px) and (max-height: 620px) {
+    .auth-register .auth-description,
+    .auth-register .photo-upload > small,
+    .auth-register .auth-form-wrap label small {
+        display: none;
+    }
+    .auth-register .auth-form-side {
+        padding-top: 38px;
+    }
+}
+@media (min-width: 761px) and (max-height: 570px) {
+    .auth-register .photo-hint {
+        display: none;
+    }
+    .auth-register .auth-form-side {
+        padding-top: 30px;
+    }
+}
