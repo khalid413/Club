@@ -1675,3 +1675,59 @@ body {
         animation: none;
     }
 }
+
+/* The sidebar never scrolls: spacing scales with the window height so every item fits at any size. */
+.sidebar {
+    padding-block: clamp(12px, 3vh, 29px) clamp(8px, 2vh, 18px);
+}
+.sidebar > .brand {
+    margin-bottom: clamp(0px, 1vh, 14px);
+}
+.club-switch {
+    margin-block: clamp(10px, 3vh, 35px) clamp(8px, 2.6vh, 30px);
+    padding-block: clamp(7px, 1.3vh, 12px);
+}
+.nav-label {
+    margin-bottom: clamp(5px, 1.2vh, 14px);
+}
+.sidebar nav {
+    gap: clamp(1px, 0.6vh, 7px);
+}
+.sidebar nav button {
+    min-height: clamp(34px, 5vh, 45px);
+    padding-block: clamp(5px, 1.3vh, 13px);
+}
+.sidebar-bottom {
+    padding-top: clamp(6px, 2vh, 30px);
+}
+.sidebar-bottom > .site-back-link,
+.install-button {
+    padding-block: clamp(5px, 1vh, 10px);
+}
+.sidebar-user {
+    margin-top: clamp(4px, 1vh, 14px);
+    padding-top: clamp(8px, 1.8vh, 17px);
+}
+@media (max-height: 760px) {
+    .community-note {
+        display: none;
+    }
+}
+@media (max-height: 640px) {
+    /* The website link also lives in the top bar, so very short windows drop the duplicate. */
+    .sidebar-bottom > .site-back-link {
+        display: none;
+    }
+    .sidebar nav button {
+        min-height: 31px;
+        padding-block: 4px;
+    }
+    .nav-label {
+        display: none;
+    }
+}
+@media (max-height: 540px) {
+    .install-button {
+        display: none;
+    }
+}
