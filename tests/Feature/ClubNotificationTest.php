@@ -89,7 +89,7 @@ class ClubNotificationTest extends TestCase
         $event = ['title' => 'Leadership retreat', 'description' => 'Selected members only', 'starts_at' => now()->addDays(3)->toIso8601String(), 'recipients' => [$first->id, $second->id, $banned->id]];
 
         $id = $this->postJson('/api/admin/events', $event)->assertCreated()->json('id');
-        Notification::assertSentTo([$first, $second], EventPublished::class, fn (EventPublished $notification): bool => $notification->invitation && $notification->toArray($first)['texts']['fr']['title'] === 'Tu es invité(e) à une activité');
+        Notification::assertSentTo([$first, $second], EventPublished::class, fn (EventPublished $notification): bool => $notification->invitation && $notification->toArray($first)['texts']['fr']['title'] === 'Tu es invité(e) à un événement');
         Notification::assertNotSentTo([$outsider, $later, $banned], EventPublished::class);
 
         $this->postJson('/api/admin/events/'.$id, [...$event, 'recipients' => [$first->id, $later->id]])->assertOk();

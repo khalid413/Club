@@ -6,9 +6,10 @@ import { useGSAP } from "@gsap/react";
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const ease = "power3.out";
-const hiddenImage = { clipPath: "inset(0 0 100% 0)", scale: 1.12 };
+/** Image reveals only use opacity and scale: clip-path animations are expensive to paint on large photos. */
+const hiddenImage = { autoAlpha: 0, scale: 1.12 };
 const shownImage = {
-    clipPath: "inset(0 0 0% 0)",
+    autoAlpha: 1,
     scale: 1,
     duration: 1.2,
     ease: "power3.inOut",
@@ -44,23 +45,60 @@ export function useSiteMotion(dependencies) {
                 const laterText = later.filter((element) => !isImage(element));
                 const laterImages = later.filter(isImage);
 
-                gsap.set(heroText, { autoAlpha: 0, y: 32 });
-                gsap.set(laterText, { autoAlpha: 0, y: 28 });
-                gsap.set(laterImages.map(imageOf), hiddenImage);
+                const splits = gsap.utils.toArray("[data-split]");
+                const innerWords = (element) =>
+                    gsap.utils.toArray(".split-inner", element);
+                const wordsFrom = { yPercent: 110, y: 0 };
+                splits.forEach((element) => {
+                    if (inHero(element)) return;
+                    const words = gsap.fromTo(innerWords(element), wordsFrom, {
+                        yPercent: 0,
+                        y: 0,
+                        duration: 0.9,
+                        stagger: 0.06,
+                        ease,
+                        paused: true,
+                    });
+                    const trigger = ScrollTrigger.create({
+                        trigger: element,
+                        start: "top 92%",
+                        once: true,
+                        onEnter: () => words.play(),
+                    });
+                    if (trigger.progress > 0) words.play();
+                });
+
+                /* GSAP warns about empty target lists, and pages without a .site-hero have no hero text. */
+                const heroWords = splits.filter(inHero).flatMap(innerWords);
+                if (laterText.length)
+                    gsap.set(laterText, { autoAlpha: 0, y: 28 });
+                if (laterImages.length)
+                    gsap.set(laterImages.map(imageOf), hiddenImage);
 
                 const intro = gsap.timeline({ defaults: { ease } });
-                intro.to(
-                    heroText,
-                    { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.12 },
-                    0.1,
-                );
+                if (heroText.length) {
+                    gsap.set(heroText, { autoAlpha: 0, y: 32 });
+                    intro.to(
+                        heroText,
+                        { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.12 },
+                        0.1,
+                    );
+                }
+                if (heroWords.length) {
+                    intro.fromTo(
+                        heroWords,
+                        wordsFrom,
+                        { yPercent: 0, y: 0, duration: 1, stagger: 0.07 },
+                        0.15,
+                    );
+                }
                 if (heroFigure) {
                     const image = imageOf(heroFigure);
                     intro.fromTo(
                         image,
-                        { clipPath: hiddenImage.clipPath, scale: 1.25 },
+                        { autoAlpha: 0, scale: 1.25 },
                         {
-                            clipPath: shownImage.clipPath,
+                            autoAlpha: 1,
                             scale: 1.15,
                             duration: 1.3,
                             ease: shownImage.ease,
@@ -82,6 +120,26 @@ export function useSiteMotion(dependencies) {
                         },
                     );
                 }
+
+                gsap.utils.toArray("[data-parallax]").forEach((layer) => {
+                    gsap.fromTo(
+                        layer,
+                        { yPercent: -7 },
+                        {
+                            yPercent: 7,
+                            ease: "none",
+                            scrollTrigger: {
+                                trigger: layer.parentElement,
+                                start:
+                                    layer.dataset.parallax === "top"
+                                        ? "top top"
+                                        : "top bottom",
+                                end: "bottom top",
+                                scrub: true,
+                            },
+                        },
+                    );
+                });
 
                 const batchOptions = { start: "top 92%", once: true };
                 if (laterText.length) {

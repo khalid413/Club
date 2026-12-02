@@ -742,3 +742,226 @@ fieldset.site-admin-card {
         grid-template-columns: 1fr;
     }
 }
+
+.club-map-link {
+    display: grid;
+    gap: 6px;
+    margin-top: 16px;
+}
+.club-map-link small {
+    color: var(--muted, #5b6b84);
+}
+
+/* Website manager: tabs */
+.site-admin-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.site-admin-tabs button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 200px;
+    padding: 14px 18px;
+    background: #fff;
+    border: 1px solid var(--admin-line);
+    border-radius: 10px;
+    color: var(--admin-ink);
+    text-align: start;
+    cursor: pointer;
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
+}
+.site-admin-tabs button:hover {
+    border-color: var(--admin-blue);
+}
+.site-admin-tabs button[aria-selected="true"] {
+    border-color: var(--admin-blue);
+    box-shadow: 0 0 0 1px var(--admin-blue);
+}
+.site-admin-tabs button > svg {
+    flex-shrink: 0;
+    color: var(--admin-blue);
+}
+.site-admin-tabs strong,
+.site-admin-tabs small {
+    display: block;
+}
+.site-admin-tabs strong {
+    font-size: 14px;
+}
+.site-admin-tabs small {
+    color: var(--admin-soft);
+    font-size: 12px;
+}
+.site-admin-tabs-note {
+    margin: 12px 0 0;
+    color: var(--admin-soft);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* Programmes, albums and news editor */
+.content-form {
+    display: grid;
+    gap: 18px;
+}
+.content-photos {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 14px;
+    border: 1px solid var(--admin-line);
+    border-radius: 10px;
+}
+.content-photos legend {
+    padding-inline: 6px;
+    font-weight: 600;
+}
+.content-picture {
+    overflow: hidden;
+    max-width: 360px;
+    border-radius: 8px;
+    background: #eef3fa;
+}
+.content-picture img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+.content-photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.content-photo-grid li {
+    position: relative;
+    display: grid;
+    gap: 6px;
+    padding: 6px;
+    border: 1px solid var(--admin-line);
+    border-radius: 8px;
+    background: #fff;
+}
+.content-photo-grid li.is-new {
+    border-style: dashed;
+}
+.content-photo-grid img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 6px;
+}
+.content-photo-grid input {
+    width: 100%;
+    min-width: 0;
+    font-size: 13px;
+}
+.content-photo-grid li > span {
+    font-size: 12px;
+    color: var(--admin-soft);
+}
+.content-photo-grid li.is-new > button {
+    position: absolute;
+    top: 10px;
+    inset-inline-end: 10px;
+}
+.content-photo-tools {
+    display: flex;
+    gap: 6px;
+}
+.content-photo-grid button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px 8px;
+    border: 1px solid var(--admin-line);
+    border-radius: 6px;
+    background: #fff;
+    font-size: 12px;
+    cursor: pointer;
+}
+.content-photo-grid button.is-cover {
+    border-color: var(--admin-blue);
+    color: var(--admin-blue);
+    font-weight: 600;
+}
+.content-photo-grid button.is-danger {
+    color: #b42318;
+}
+.content-photo-grid .content-photo-tools button:first-child {
+    flex: 1;
+}
+.content-file {
+    display: grid;
+    gap: 6px;
+    font-weight: 500;
+}
+.content-file small {
+    color: var(--admin-soft);
+    font-weight: 400;
+}
+.content-comments {
+    display: grid;
+    gap: 14px;
+    margin-top: 18px;
+}
+.content-comments h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+.content-comments ul {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.content-comment {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--admin-line);
+    border-radius: 10px;
+}
+.content-comment.is-hidden {
+    background: #f6f7f9;
+    opacity: 0.85;
+}
+.content-comment-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+.content-comment-head small {
+    color: var(--admin-soft);
+}
+.content-comment p {
+    margin: 0;
+    white-space: pre-line;
+    line-height: 1.6;
+}
+.content-comment label {
+    display: grid;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+}
+.content-comment textarea {
+    width: 100%;
+}
+.content-comment-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}

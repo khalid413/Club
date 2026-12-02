@@ -1,0 +1,214 @@
+[
+    {
+        "kind": "program",
+        "slug": "leadership",
+        "published": true,
+        "position": 4,
+        "cover": "/images/club/1ersience4.jpg",
+        "translations": {
+            "fr": {
+                "title": "Compétences & leadership",
+                "summary": "Prendre confiance, faire entendre ses idées et apprendre à avancer en équipe.",
+                "body": "Communication, écoute, prise de parole et organisation : un parcours pour transformer une idée en actions concrètes. Les prochains ateliers seront annoncés dans les événements du club."
+            },
+            "ar": {
+                "title": "المهارات والقيادة",
+                "summary": "نبني الثقة ونعبّر عن أفكارنا ونتعلم العمل الجماعي.",
+                "body": "التواصل والاستماع والتعبير والتنظيم: مسار لتحويل الأفكار إلى خطوات عملية. ستُعلن الورش القادمة ضمن فعاليات النادي."
+            },
+            "en": {
+                "title": "Skills & leadership",
+                "summary": "Build confidence, share your ideas and learn to move forward as a team.",
+                "body": "Communication, listening, speaking and planning: a path from ideas to practical action. Upcoming workshops will be announced in club events."
+            }
+        },
+        "id": "static-program-leadership",
+        "photos": []
+    },
+    {
+        "kind": "program",
+        "slug": "creativity",
+        "published": true,
+        "position": 5,
+        "cover": "/images/club/1ersience5.jpg",
+        "translations": {
+            "fr": {
+                "title": "Culture & créativité",
+                "summary": "Explorer de nouvelles façons de s’exprimer, partager et imaginer.",
+                "body": "Des expériences artistiques et culturelles pour découvrir sa sensibilité et construire ensemble. La curiosité est le meilleur point de départ."
+            },
+            "ar": {
+                "title": "الثقافة والإبداع",
+                "summary": "نكتشف طرقاً جديدة للتعبير والمشاركة والتخيل.",
+                "body": "تجارب فنية وثقافية لاكتشاف الذات والإبداع معاً. الفضول هو أفضل بداية."
+            },
+            "en": {
+                "title": "Culture & creativity",
+                "summary": "Explore new ways to express yourself, share and imagine.",
+                "body": "Artistic and cultural experiences to discover your voice and create together. Curiosity is the best place to start."
+            }
+        },
+        "id": "static-program-creativity",
+        "photos": []
+    },
+    {
+        "kind": "program",
+        "slug": "community",
+        "published": true,
+        "position": 6,
+        "cover": "/images/club/1ersience6.jpg",
+        "translations": {
+            "fr": {
+                "title": "Initiatives citoyennes",
+                "summary": "Faire de notre attention aux autres une énergie collective.",
+                "body": "Observer les besoins de son environnement, partager des idées et participer à des initiatives utiles. Ensemble, chaque contribution compte."
+            },
+            "ar": {
+                "title": "المبادرات المجتمعية",
+                "summary": "نحوّل اهتمامنا بالآخرين إلى طاقة جماعية.",
+                "body": "نفهم احتياجات محيطنا ونتشارك الأفكار ونساهم في مبادرات مفيدة. كل مساهمة لها قيمتها."
+            },
+            "en": {
+                "title": "Community initiatives",
+                "summary": "Turn care for others into collective energy.",
+                "body": "Understand the needs around you, share ideas and contribute to useful initiatives. Every contribution matters."
+            }
+        },
+        "id": "static-program-community",
+        "photos": []
+    },
+    {
+        "kind": "program",
+        "slug": "innovation",
+        "published": true,
+        "position": 7,
+        "cover": "/images/club/1ersience8.jpg",
+        "translations": {
+            "fr": {
+                "title": "Numérique & innovation",
+                "summary": "Découvrir les outils d’aujourd’hui et imaginer les solutions de demain.",
+                "body": "Outils numériques, réflexion créative et résolution de problèmes : un espace pour apprendre en expérimentant, sans avoir besoin d’être expert."
+            },
+            "ar": {
+                "title": "الرقمي والابتكار",
+                "summary": "نكتشف أدوات اليوم ونتخيل حلول الغد.",
+                "body": "أدوات رقمية وتفكير إبداعي وحل للمشكلات: مساحة للتعلم بالتجربة دون الحاجة إلى خبرة مسبقة."
+            },
+            "en": {
+                "title": "Digital & innovation",
+                "summary": "Discover today’s tools and imagine tomorrow’s solutions.",
+                "body": "Digital tools, creative thinking and problem solving: a space to learn through experimentation, with no expertise required."
+            }
+        },
+        "id": "static-program-innovation",
+        "photos": []
+    },
+    {
+        "kind": "album",
+        "slug": "rencontres-du-club",
+        "published": true,
+        "position": 8,
+        "cover": "/images/club/1ersience1.jpg",
+        "translations": {
+            "fr": {
+                "title": "Des rencontres qui nous rapprochent",
+                "summary": "Échanges, écoute et énergie collective : quelques images de la vie du club.",
+                "body": "Un aperçu des rencontres du Club Élite des Jeunes."
+            },
+            "ar": {
+                "title": "لقاءات تقرّبنا",
+                "summary": "حوار وإنصات وطاقة جماعية: صور من حياة النادي.",
+                "body": "لمحة من لقاءات نادي نخبة الشباب."
+            },
+            "en": {
+                "title": "Moments that bring us together",
+                "summary": "Conversation, listening and shared energy: moments from club life.",
+                "body": "A glimpse into gatherings at Club Élite des Jeunes."
+            }
+        },
+        "id": "static-album-rencontres-du-club",
+        "photos": [
+            {
+                "id": "album-0",
+                "url": "/images/club/1ersience1.jpg",
+                "captions": {
+                    "fr": "Rencontre du Club Élite des Jeunes",
+                    "ar": "لقاء نادي نخبة الشباب",
+                    "en": "Club Élite des Jeunes gathering"
+                }
+            },
+            {
+                "id": "album-1",
+                "url": "/images/club/1ersience2.jpg",
+                "captions": {
+                    "fr": "Rencontre du Club Élite des Jeunes",
+                    "ar": "لقاء نادي نخبة الشباب",
+                    "en": "Club Élite des Jeunes gathering"
+                }
+            },
+            {
+                "id": "album-2",
+                "url": "/images/club/1ersience3%20(2).jpg",
+                "captions": {
+                    "fr": "Rencontre du Club Élite des Jeunes",
+                    "ar": "لقاء نادي نخبة الشباب",
+                    "en": "Club Élite des Jeunes gathering"
+                }
+            },
+            {
+                "id": "album-3",
+                "url": "/images/club/1ersience3.jpg",
+                "captions": {
+                    "fr": "Rencontre du Club Élite des Jeunes",
+                    "ar": "لقاء نادي نخبة الشباب",
+                    "en": "Club Élite des Jeunes gathering"
+                }
+            },
+            {
+                "id": "album-4",
+                "url": "/images/club/1ersience4.jpg",
+                "captions": {
+                    "fr": "Rencontre du Club Élite des Jeunes",
+                    "ar": "لقاء نادي نخبة الشباب",
+                    "en": "Club Élite des Jeunes gathering"
+                }
+            },
+            {
+                "id": "album-5",
+                "url": "/images/club/1ersience5.jpg",
+                "captions": {
+                    "fr": "Rencontre du Club Élite des Jeunes",
+                    "ar": "لقاء نادي نخبة الشباب",
+                    "en": "Club Élite des Jeunes gathering"
+                }
+            },
+            {
+                "id": "album-6",
+                "url": "/images/club/1ersience6.jpg",
+                "captions": {
+                    "fr": "Rencontre du Club Élite des Jeunes",
+                    "ar": "لقاء نادي نخبة الشباب",
+                    "en": "Club Élite des Jeunes gathering"
+                }
+            },
+            {
+                "id": "album-7",
+                "url": "/images/club/1ersience8.jpg",
+                "captions": {
+                    "fr": "Rencontre du Club Élite des Jeunes",
+                    "ar": "لقاء نادي نخبة الشباب",
+                    "en": "Club Élite des Jeunes gathering"
+                }
+            },
+            {
+                "id": "album-8",
+                "url": "/images/club/1ersience9.jpg",
+                "captions": {
+                    "fr": "Rencontre du Club Élite des Jeunes",
+                    "ar": "لقاء نادي نخبة الشباب",
+                    "en": "Club Élite des Jeunes gathering"
+                }
+            }
+        ]
+    }
+]

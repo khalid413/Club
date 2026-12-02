@@ -24,7 +24,7 @@ const icons = {
     ),
 };
 
-function Icon({ name }) {
+export function Icon({ name }) {
     return (
         <svg
             viewBox="0 0 24 24"
@@ -87,11 +87,14 @@ export function socialLinks(socials = {}) {
  * Fixed bar on the side of the page. Hovering an icon shows a QR code to scan with a phone;
  * clicking opens the network in a new tab.
  */
-export function SocialBar({ socials, tr }) {
+export function SocialBar({ socials, tr, className = "" }) {
     const links = socialLinks(socials);
     if (!links.length) return null;
     return (
-        <nav className="social-bar" aria-label={tr("Follow the club")}>
+        <nav
+            className={"social-bar " + className}
+            aria-label={tr("Follow the club")}
+        >
             {links.map((link) => (
                 <a
                     key={link.key}

@@ -79,7 +79,7 @@ self.addEventListener("push", (event) => {
     } catch {
         message = { title: event.data ? event.data.text() : "" };
     }
-    const title = message.title || "Club Élite des Jeunes";
+    const title = message.title || "C.Elite";
     event.waitUntil(
         Promise.all([
             self.registration.showNotification(title, {

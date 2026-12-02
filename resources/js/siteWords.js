@@ -1,5 +1,5 @@
 export const siteWords = {
-    Matches: ["Rencontres", "اللقاءات"],
+    Events: ["Événements", "الفعاليات"],
     Teams: ["Équipe", "الفريق"],
     Join: ["Adhérer", "انضم"],
     "Read more": ["Lire la suite", "اقرأ المزيد"],
@@ -15,6 +15,223 @@ export const siteWords = {
     "Follow the club": ["Suivre le club", "تابع النادي"],
     Soon: ["Bientôt", "قريباً"],
     "Date coming soon": ["Date à venir", "الموعد قريباً"],
+    "Pause slideshow": ["Mettre le diaporama en pause", "إيقاف العرض مؤقتاً"],
+    "Play slideshow": ["Lancer le diaporama", "تشغيل العرض"],
+    "Discover the programme": ["Découvrir le programme", "اكتشف البرنامج"],
+    "Other programmes": ["Autres programmes", "برامج أخرى"],
+    "Take part": ["Participer", "شارك"],
+    "Next up": ["Prochain événement", "الفعالية القادمة"],
+    Days: ["Jours", "أيام"],
+    Hours: ["Heures", "ساعات"],
+    Minutes: ["Minutes", "دقائق"],
+    Seconds: ["Secondes", "ثوان"],
+    View: ["Affichage", "العرض"],
+    List: ["Liste", "قائمة"],
+    Calendar: ["Calendrier", "التقويم"],
+    "Previous month": ["Mois précédent", "الشهر السابق"],
+    "Next month": ["Mois suivant", "الشهر التالي"],
+    "Choose a highlighted day to see its events.": [
+        "Choisissez un jour en surbrillance pour voir ses événements.",
+        "اختر يوماً مميزاً لعرض فعالياته.",
+    ],
+    Share: ["Partager", "شارك"],
+    "Share on WhatsApp": ["Partager sur WhatsApp", "المشاركة عبر واتساب"],
+    "Copy the link": ["Copier le lien", "انسخ الرابط"],
+    "Link copied": ["Lien copié", "تم نسخ الرابط"],
+    "Other upcoming events": [
+        "Autres événements à venir",
+        "فعاليات قادمة أخرى",
+    ],
+    "Zoom in": ["Agrandir", "تكبير"],
+    "Zoom out": ["Réduire", "تصغير"],
+    Latest: ["À la une", "الأحدث"],
+    "min read": ["min de lecture", "دقائق للقراءة"],
+    Search: ["Rechercher", "بحث"],
+    "No result": ["Aucun résultat", "لا توجد نتائج"],
+    "Previous article": ["Article précédent", "المقال السابق"],
+    "Next article": ["Article suivant", "المقال التالي"],
+    Location: ["Localisation", "الموقع"],
+    "Shown on the Contact page in the “Come see us” card. Leave a field empty to hide it.":
+        [
+            "Affiché sur la page Contact, dans la carte « Venez nous voir ». Laissez un champ vide pour le masquer.",
+            "يظهر في صفحة الاتصال داخل بطاقة «زورونا». اترك الحقل فارغاً لإخفائه.",
+        ],
+    "Address or directions": [
+        "Adresse ou indications",
+        "العنوان أو وصف الطريق",
+    ],
+    "Map link": ["Lien de la carte", "رابط الخريطة"],
+    "Paste a Google Maps link to add a “View on the map” button.": [
+        "Collez un lien Google Maps pour ajouter un bouton « Voir sur la carte ».",
+        "الصق رابط خرائط Google لإضافة زر «عرض على الخريطة».",
+    ],
+    "Come see us in": ["Venez nous voir à", "زورونا في"],
+    "Come see us": ["Venez nous voir", "زورونا"],
+    "View on the map": ["Voir sur la carte", "عرض على الخريطة"],
+    "Club and team": ["Club et équipe", "النادي والفريق"],
+    "awaiting a reply": ["en attente de réponse", "بانتظار الرد"],
+    Comments: ["Commentaires", "التعليقات"],
+    "Each programme has one picture, a title, a headline and a paragraph. The picture, title and headline appear on the Programmes page; the paragraph appears on the programme page.":
+        [
+            "Chaque programme a une image, un titre, une accroche et un paragraphe. L’image, le titre et l’accroche apparaissent sur la page Programmes ; le paragraphe apparaît sur la page du programme.",
+            "لكل برنامج صورة وعنوان وجملة تعريفية وفقرة. تظهر الصورة والعنوان والجملة التعريفية في صفحة البرامج، وتظهر الفقرة في صفحة البرنامج.",
+        ],
+    "Add a programme": ["Ajouter un programme", "إضافة برنامج"],
+    "Save programme": ["Enregistrer le programme", "حفظ البرنامج"],
+    "Delete this programme?": ["Supprimer ce programme ?", "حذف هذا البرنامج؟"],
+    "No programmes yet": [
+        "Aucun programme pour le moment",
+        "لا توجد برامج بعد",
+    ],
+    "Add the first programme of the club.": [
+        "Ajoutez le premier programme du club.",
+        "أضف أول برنامج للنادي.",
+    ],
+    "Add or select a programme": [
+        "Ajouter ou choisir un programme",
+        "أضف برنامجاً أو اختر واحداً",
+    ],
+    "Show this programme on the website": [
+        "Afficher ce programme sur le site",
+        "إظهار هذا البرنامج في الموقع",
+    ],
+    "Programme saved.": ["Programme enregistré.", "تم حفظ البرنامج."],
+    "Programme saved as a draft.": [
+        "Programme enregistré comme brouillon.",
+        "تم حفظ البرنامج كمسودة.",
+    ],
+    "Enter a title, a headline and a paragraph in each language before publishing.":
+        [
+            "Saisissez un titre, une accroche et un paragraphe dans chaque langue avant de publier.",
+            "أدخل عنواناً وجملة تعريفية وفقرة بكل لغة قبل النشر.",
+        ],
+    Headline: ["Accroche", "الجملة التعريفية"],
+    Paragraph: ["Paragraphe", "الفقرة"],
+    "A photo album has a title, a short description and as many photos as you like. Albums appear on the Albums page.":
+        [
+            "Un album photo a un titre, une courte description et autant de photos que vous voulez. Les albums apparaissent sur la page Albums.",
+            "للألبوم عنوان ووصف قصير وعدد غير محدود من الصور. تظهر الألبومات في صفحة الألبومات.",
+        ],
+    "Add an album": ["Ajouter un album", "إضافة ألبوم"],
+    "Save album": ["Enregistrer l’album", "حفظ الألبوم"],
+    "Delete this album?": ["Supprimer cet album ?", "حذف هذا الألبوم؟"],
+    "No albums yet": ["Aucun album pour le moment", "لا توجد ألبومات بعد"],
+    "Create an album and add its photos.": [
+        "Créez un album et ajoutez ses photos.",
+        "أنشئ ألبوماً وأضف صوره.",
+    ],
+    "Add or select an album": [
+        "Ajouter ou choisir un album",
+        "أضف ألبوماً أو اختر واحداً",
+    ],
+    "Show this album on the website": [
+        "Afficher cet album sur le site",
+        "إظهار هذا الألبوم في الموقع",
+    ],
+    "Album saved.": ["Album enregistré.", "تم حفظ الألبوم."],
+    "Album saved as a draft.": [
+        "Album enregistré comme brouillon.",
+        "تم حفظ الألبوم كمسودة.",
+    ],
+    "Enter a title and a short description in each language before publishing.":
+        [
+            "Saisissez un titre et une courte description dans chaque langue avant de publier.",
+            "أدخل عنواناً ووصفاً قصيراً بكل لغة قبل النشر.",
+        ],
+    Introduction: ["Introduction", "مقدمة"],
+    "Write articles with pictures. Visitors can comment on each article and you can answer them here. Newest articles appear first.":
+        [
+            "Rédigez des articles avec des images. Les visiteurs peuvent commenter chaque article et vous pouvez leur répondre ici. Les articles les plus récents apparaissent en premier.",
+            "اكتب مقالات مع صور. يستطيع الزوار التعليق على كل مقال ويمكنك الرد عليهم هنا. تظهر أحدث المقالات أولاً.",
+        ],
+    "Add an article": ["Ajouter un article", "إضافة مقال"],
+    "Save article": ["Enregistrer l’article", "حفظ المقال"],
+    "Delete this article?": ["Supprimer cet article ?", "حذف هذا المقال؟"],
+    "No articles yet": ["Aucun article pour le moment", "لا توجد مقالات بعد"],
+    "Write the first article of the club.": [
+        "Rédigez le premier article du club.",
+        "اكتب أول مقال للنادي.",
+    ],
+    "Add or select an article": [
+        "Ajouter ou choisir un article",
+        "أضف مقالاً أو اختر واحداً",
+    ],
+    "Show this article on the website": [
+        "Afficher cet article sur le site",
+        "إظهار هذا المقال في الموقع",
+    ],
+    "Article saved.": ["Article enregistré.", "تم حفظ المقال."],
+    "Article saved as a draft.": [
+        "Article enregistré comme brouillon.",
+        "تم حفظ المقال كمسودة.",
+    ],
+    "Enter a title, a summary and the article in each language before publishing.":
+        [
+            "Saisissez un titre, un résumé et l’article dans chaque langue avant de publier.",
+            "أدخل عنواناً وملخصاً ونص المقال بكل لغة قبل النشر.",
+        ],
+    Summary: ["Résumé", "الملخص"],
+    Article: ["Article", "المقال"],
+    Picture: ["Image", "الصورة"],
+    Caption: ["Légende", "التعليق"],
+    Cover: ["Couverture", "الغلاف"],
+    "Make cover": ["Choisir comme couverture", "جعلها الغلاف"],
+    "Remove this photo": ["Retirer cette photo", "حذف هذه الصورة"],
+    "Not saved yet": ["Pas encore enregistrée", "لم تُحفظ بعد"],
+    "Replace the picture": ["Remplacer l’image", "استبدال الصورة"],
+    "Choose the picture": ["Choisir l’image", "اختر الصورة"],
+    "Add photos": ["Ajouter des photos", "إضافة صور"],
+    "JPG, PNG or WebP, up to 8 MB each. Photos are uploaded when you save.": [
+        "JPG, PNG ou WebP, jusqu’à 8 Mo chacune. Les photos sont envoyées à l’enregistrement.",
+        "JPG أو PNG أو WebP حتى 8 ميغابايت لكل صورة. تُرفع الصور عند الحفظ.",
+    ],
+    "No comments yet": [
+        "Aucun commentaire pour le moment",
+        "لا توجد تعليقات بعد",
+    ],
+    Hidden: ["Masqué", "مخفي"],
+    "Your public reply": ["Votre réponse publique", "ردّك العلني"],
+    "Save reply": ["Enregistrer la réponse", "حفظ الرد"],
+    Hide: ["Masquer", "إخفاء"],
+    Show: ["Afficher", "إظهار"],
+    "Leave a comment": ["Laisser un commentaire", "اترك تعليقاً"],
+    "Your name": ["Votre nom", "اسمك"],
+    "Your comment": ["Votre commentaire", "تعليقك"],
+    "Post comment": ["Publier le commentaire", "نشر التعليق"],
+    "Your comment is published. Thank you!": [
+        "Votre commentaire est publié. Merci !",
+        "تم نشر تعليقك. شكراً لك!",
+    ],
+    "Be the first to comment.": [
+        "Soyez le premier à commenter.",
+        "كن أول من يعلّق.",
+    ],
+    "Reply from the club": ["Réponse du club", "رد النادي"],
+    "Please enter your name and a comment.": [
+        "Veuillez saisir votre nom et un commentaire.",
+        "يرجى إدخال اسمك وتعليقك.",
+    ],
+    "You are sending comments too quickly. Please wait a minute.": [
+        "Vous envoyez des commentaires trop vite. Patientez une minute.",
+        "ترسل التعليقات بسرعة كبيرة. يرجى الانتظار دقيقة.",
+    ],
+    "Your comment could not be sent. Please try again.": [
+        "Votre commentaire n’a pas pu être envoyé. Veuillez réessayer.",
+        "تعذر إرسال تعليقك. يرجى المحاولة مرة أخرى.",
+    ],
+    "Please write your comment.": [
+        "Veuillez écrire votre commentaire.",
+        "يرجى كتابة تعليقك.",
+    ],
+    "Your comment is published under your member name.": [
+        "Votre commentaire est publié sous votre nom de membre.",
+        "يُنشر تعليقك باسمك كعضو.",
+    ],
+    "Only members can comment. Sign in or join the club.": [
+        "Seuls les membres peuvent commenter. Connectez-vous ou rejoignez le club.",
+        "التعليق متاح للأعضاء فقط. سجّل الدخول أو انضم إلى النادي.",
+    ],
+    "Add to calendar": ["Ajouter au calendrier", "أضف إلى التقويم"],
     photos: ["photos", "صورة"],
     "Founded in": ["Créé en", "تأسس سنة"],
     Programmes: ["Programmes", "البرامج"],
@@ -22,10 +239,10 @@ export const siteWords = {
         "Ouverte à tous les membres, sans limite de places.",
         "مفتوح لجميع الأعضاء، بدون حد للمقاعد.",
     ],
-    "About this activity": ["À propos de cette activité", "عن هذا النشاط"],
-    "This activity has taken place": [
-        "Cette activité a déjà eu lieu",
-        "انتهى هذا النشاط",
+    "About this event": ["À propos de cet événement", "عن هذه الفعالية"],
+    "This event has taken place": [
+        "Cet événement a déjà eu lieu",
+        "انتهت هذه الفعالية",
     ],
     "How to take part": ["Comment participer", "كيف تشارك"],
     "See what is coming next on the club agenda.": [
@@ -49,7 +266,7 @@ export const siteWords = {
             "Dès que l’équipe valide ta demande, ton pass apparaît dans ton espace membre.",
             "بعد أن يصادق الفريق على طلبك، تظهر بطاقتك في فضاء العضو.",
         ],
-    "Come to an activity": ["Viens à une activité", "احضر نشاطاً"],
+    "Come to an event": ["Viens à un événement", "احضر فعالية"],
     "Reserve your place and show your pass at the entrance.": [
         "Réserve ta place et présente ton pass à l’entrée.",
         "احجز مكانك وقدّم بطاقتك عند الدخول.",
@@ -61,24 +278,20 @@ export const siteWords = {
             "أربعة مجالات عمل. يمكنك المشاركة في واحد أو أكثر دون خبرة سابقة.",
         ],
     "Club agenda": ["Agenda du club", "أجندة النادي"],
-    "Upcoming activities open to members, and the ones that have already taken place.":
+    "Upcoming events open to members, and the ones that have already taken place.":
         [
-            "Les prochaines activités ouvertes aux membres, et celles qui ont déjà eu lieu.",
-            "الأنشطة القادمة المفتوحة للأعضاء، والأنشطة التي أُقيمت سابقاً.",
+            "Les prochains événements ouverts aux membres, et ceux qui ont déjà eu lieu.",
+            "الفعاليات القادمة المفتوحة للأعضاء، والفعاليات التي أُقيمت سابقاً.",
         ],
     "Photo albums": ["Albums photo", "ألبومات الصور"],
-    "Photos taken during the club’s meetings and activities.": [
-        "Des photos prises pendant les rencontres et les activités du club.",
-        "صور التُقطت خلال لقاءات النادي وأنشطته.",
+    "Photos taken during the club’s meetings and events.": [
+        "Des photos prises pendant les rencontres et les événements du club.",
+        "صور التُقطت خلال لقاءات النادي وفعالياته.",
     ],
     "Club news": ["Actualités du club", "أخبار النادي"],
     "Announcements and updates from the club.": [
         "Annonces et nouvelles du club.",
         "إعلانات ومستجدات النادي.",
-    ],
-    "What the club has achieved": [
-        "Les réalisations du club",
-        "إنجازات النادي",
     ],
     "Projects, partnerships and milestones, added as they happen.": [
         "Projets, partenariats et étapes importantes, ajoutés au fil du temps.",
@@ -95,19 +308,18 @@ export const siteWords = {
         "الرسالة والقيم والفريق",
     ],
     "All programmes": ["Tous les programmes", "كل البرامج"],
-    "Upcoming activities": ["Prochaines activités", "الأنشطة القادمة"],
+    "Upcoming events": ["Prochains événements", "الفعاليات القادمة"],
     "Full agenda": ["Tout l’agenda", "الأجندة كاملة"],
-    "No activity has been announced yet. New dates are published here and in the member space.":
+    "No event has been announced yet. New dates are published here and in the member space.":
         [
-            "Aucune activité n’est annoncée pour le moment. Les nouvelles dates sont publiées ici et dans l’espace membre.",
-            "لم يُعلن عن أي نشاط بعد. تُنشر المواعيد الجديدة هنا وفي فضاء الأعضاء.",
+            "Aucun événement n’est annoncé pour le moment. Les nouvelles dates sont publiées ici et dans l’espace membre.",
+            "لم يُعلن عن أي فعالية بعد. تُنشر المواعيد الجديدة هنا وفي فضاء الأعضاء.",
         ],
     "What the club has done": ["Ce que le club a déjà fait", "ما أنجزه النادي"],
     "Life at the club": ["La vie du club", "الحياة في النادي"],
     "See the albums": ["Voir les albums", "مشاهدة الألبومات"],
     "All news": ["Toutes les actualités", "كل الأخبار"],
-    "All achievements": ["Toutes les réalisations", "كل الإنجازات"],
-    "Filter activities": ["Filtrer les activités", "تصفية الأنشطة"],
+    "Filter events": ["Filtrer les événements", "تصفية الفعاليات"],
     "Programmes will be listed here soon.": [
         "Les programmes seront bientôt présentés ici.",
         "ستُعرض البرامج هنا قريباً.",
@@ -122,10 +334,10 @@ export const siteWords = {
     highlight: ["moment marquant", "نشاط بارز"],
     highlights: ["moments marquants", "أنشطة بارزة"],
     published: ["publiés", "منشور"],
-    "Pages and photos have a fixed design. Public activities come from Events.":
+    "Pages and photos have a fixed design. Public events come from the Events page.":
         [
-            "Les pages et les photos ont un design fixe. Les activités publiques viennent des Événements.",
-            "للصفحات والصور تصميم ثابت. الأنشطة العامة تأتي من صفحة الفعاليات.",
+            "Les pages et les photos ont un design fixe. Les événements publics viennent de la page Événements.",
+            "للصفحات والصور تصميم ثابت. الفعاليات العامة تأتي من صفحة الفعاليات.",
         ],
     "These facts appear on the home page and the About page. Leave a field empty to hide it.":
         [
@@ -248,10 +460,8 @@ export const siteWords = {
     Home: ["Accueil", "الرئيسية"],
     About: ["À propos", "عن النادي"],
     Programs: ["Programmes", "برامجنا"],
-    Activities: ["Activités", "أنشطتنا"],
     Albums: ["Albums", "الألبومات"],
     News: ["Actualités", "الأخبار"],
-    Achievements: ["Réalisations", "إنجازاتنا"],
     Contact: ["Contact", "تواصل معنا"],
     Privacy: ["Confidentialité", "الخصوصية"],
     "Join the club": ["Rejoindre le club", "انضم إلى النادي"],
@@ -278,10 +488,6 @@ export const siteWords = {
     "News will be shared here soon.": [
         "Les prochaines nouvelles seront partagées ici.",
         "ستُنشر الأخبار القادمة هنا.",
-    ],
-    "Our achievements will be documented here.": [
-        "Nos réalisations seront présentées ici au fil du temps.",
-        "سنشارك إنجازاتنا هنا مع تقدم المسيرة.",
     ],
     "Official contact details": [
         "Coordonnées officielles",
@@ -321,7 +527,6 @@ export const sectionFor = {
     activity: "activities",
     album: "albums",
     news: "news",
-    achievement: "achievements",
 };
 export const contentUrl = (record) =>
     ["team", "about-section"].includes(record.kind)

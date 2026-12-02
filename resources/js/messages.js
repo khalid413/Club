@@ -133,8 +133,8 @@ export const messages = {
         "طلبات العضوية الجديدة في انتظار المصادقة.",
     ],
     "Upcoming and past club events.": [
-        "Les activités du club, à venir et passées.",
-        "أنشطة النادي القادمة والسابقة.",
+        "Les événements du club, à venir et passés.",
+        "فعاليات النادي القادمة والسابقة.",
     ],
     "Members ranked by the points they have earned.": [
         "Les membres classés selon les points obtenus.",
@@ -166,14 +166,14 @@ export const messages = {
         "راجع كل طلب، ثم فعّل الحساب وحدد كلمة مرور أولى.",
     ],
     "No members yet": ["Aucun membre pour le moment", "لا يوجد أعضاء بعد"],
-    "No events yet": ["Aucune activité pour le moment", "لا توجد أنشطة بعد"],
+    "No events yet": ["Aucun événement pour le moment", "لا توجد فعاليات بعد"],
     "Create the first event; members will be notified.": [
-        "Crée la première activité ; les membres seront notifiés.",
-        "أنشئ أول نشاط، وسيتم إشعار الأعضاء.",
+        "Crée le premier événement ; les membres seront notifiés.",
+        "أنشئ أول فعالية، وسيتم إشعار الأعضاء.",
     ],
     "New events will appear here, and you will get a notification.": [
-        "Les nouvelles activités apparaîtront ici et tu recevras une notification.",
-        "ستظهر الأنشطة الجديدة هنا وسيصلك إشعار بها.",
+        "Les nouveaux événements apparaîtront ici et tu recevras une notification.",
+        "ستظهر الفعاليات الجديدة هنا وسيصلك إشعار بها.",
     ],
     "No visits recorded yet": [
         "Aucune visite enregistrée",
@@ -185,17 +185,17 @@ export const messages = {
         "Valider une demande d’adhésion",
         "المصادقة على طلب عضوية",
     ],
-    "Create an event": ["Créer une activité", "إنشاء نشاط"],
-    "Edit the event": ["Modifier l’activité", "تعديل النشاط"],
+    "Create an event": ["Créer un événement", "إنشاء فعالية"],
+    "Edit the event": ["Modifier l’événement", "تعديل الفعالية"],
     "Members are notified when a new event is created.": [
-        "Les membres sont notifiés à la création d’une activité.",
-        "يتلقى الأعضاء إشعاراً عند إنشاء نشاط جديد.",
+        "Les membres sont notifiés à la création d’un événement.",
+        "يتلقى الأعضاء إشعاراً عند إنشاء فعالية جديدة.",
     ],
     "e.g. Public speaking workshop": [
         "ex. Atelier de prise de parole",
         "مثال: ورشة فن الخطابة",
     ],
-    "Event created.": ["Activité créée.", "تم إنشاء النشاط."],
+    "Event created.": ["Événement créé.", "تم إنشاء الفعالية."],
     "Place reserved. You will get a reminder the day before.": [
         "Place réservée. Tu recevras un rappel la veille.",
         "تم حجز مكانك. سيصلك تذكير قبل يوم.",
@@ -221,12 +221,12 @@ export const messages = {
     ],
     "Sign in to show your pass, book events and follow your stars. New members send a request that an administrator approves.":
         [
-            "Connecte-toi pour présenter ton pass, réserver les activités et suivre tes étoiles. Les nouveaux membres envoient une demande validée par un administrateur.",
-            "سجّل الدخول لعرض بطاقتك وحجز الأنشطة ومتابعة نجومك. يرسل الأعضاء الجدد طلباً يصادق عليه أحد المسؤولين.",
+            "Connecte-toi pour présenter ton pass, réserver les événements et suivre tes étoiles. Les nouveaux membres envoient une demande validée par un administrateur.",
+            "سجّل الدخول لعرض بطاقتك وحجز الفعاليات ومتابعة نجومك. يرسل الأعضاء الجدد طلباً يصادق عليه أحد المسؤولين.",
         ],
     "Membership request": ["Demande d’adhésion", "طلب العضوية"],
     "Membership pass": ["Carte de membre", "بطاقة العضوية"],
-    "{count} events": ["{count} activités", "{count} أنشطة"],
+    "{count} events": ["{count} événements", "{count} فعاليات"],
     "Website translations": ["les traductions du site", "ترجمات الموقع"],
     "Photo captions": ["les légendes des photos", "أوصاف الصور"],
     "Content address": ["l’adresse du contenu", "عنوان المحتوى"],
@@ -245,8 +245,8 @@ export const messages = {
     ],
     "Get events, reminders and replies on this device, even when the app is closed.":
         [
-            "Reçois les activités, les rappels et les réponses sur cet appareil, même quand l’app est fermée.",
-            "توصّل بالأنشطة والتذكيرات والردود على هذا الجهاز حتى عندما يكون التطبيق مغلقاً.",
+            "Reçois les événements, les rappels et les réponses sur cet appareil, même quand l’app est fermée.",
+            "توصّل بالفعاليات والتذكيرات والردود على هذا الجهاز حتى عندما يكون التطبيق مغلقاً.",
         ],
     "Turn on": ["Activer", "تفعيل"],
     "Turn off": ["Désactiver", "إيقاف"],
@@ -268,8 +268,8 @@ export const messages = {
     "All caught up": ["Tout est lu", "لا جديد"],
     "Mark all as read": ["Tout marquer comme lu", "تحديد الكل كمقروء"],
     "New events, reminders, stars and replies will appear here.": [
-        "Les nouvelles activités, rappels, étoiles et réponses apparaîtront ici.",
-        "ستظهر هنا الأنشطة الجديدة والتذكيرات والنجوم والردود.",
+        "Les nouveaux événements, rappels, étoiles et réponses apparaîtront ici.",
+        "ستظهر هنا الفعاليات الجديدة والتذكيرات والنجوم والردود.",
     ],
     Unread: ["Non lue", "غير مقروءة"],
     "Notifications ({count} unread)": [

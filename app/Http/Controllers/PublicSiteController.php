@@ -9,6 +9,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -18,9 +19,14 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class PublicSiteController extends Controller
 {
+    /**
+     * The kinds of content that administrators manage: team members, programmes, photo albums and news.
+     */
+    private const MANAGED_KINDS = ['team', 'program', 'album', 'news'];
+
     private function published(): Builder
     {
-        return DB::table('site_contents')->where('kind', 'team')->where('published', true);
+        return DB::table('site_contents')->whereIn('kind', self::MANAGED_KINDS)->where('published', true);
     }
 
     private function content(Builder $query): Collection
@@ -28,7 +34,7 @@ class PublicSiteController extends Controller
         $records = $query->orderBy('position')->orderByDesc('id')->get();
         $photos = DB::table('site_photos')->whereIn('content_id', $records->pluck('id'))->orderBy('position')->orderBy('id')->get()->map(function (object $photo): object {
             $photo->captions = json_decode($photo->captions, true);
-            $photo->url = route('site.media', ['photo' => $photo->id], false);
+            $photo->url = str_starts_with($photo->path, 'reference/') ? '/images/club/'.basename($photo->path) : route('site.media', ['photo' => $photo->id], false);
             unset($photo->path);
 
             return $photo;
@@ -46,7 +52,12 @@ class PublicSiteController extends Controller
 
     private function publicContents(): Collection
     {
-        $contents = $this->content($this->published());
+        $comments = DB::table('site_comments')->where('visible', true)->selectRaw('content_id, count(*) as total')->groupBy('content_id')->pluck('total', 'content_id');
+        $contents = $this->content($this->published())->map(function (object $record) use ($comments): object {
+            $record->comments_count = $record->kind === 'news' ? (int) ($comments[$record->id] ?? 0) : 0;
+
+            return $record;
+        });
         $events = ClubEvent::whereNull('capacity')->doesntHave('recipients')->orderByRaw('starts_at IS NULL')->orderBy('starts_at')->get(['id', 'title', 'description', 'location', 'starts_at', 'cover']);
         foreach ($events as $event) {
             $text = ['title' => $event->title, 'summary' => Str::limit($event->description ?? '', 240), 'body' => $event->description ?? ''];
@@ -59,7 +70,7 @@ class PublicSiteController extends Controller
     /**
      * The club facts shown on the public website and edited by administrators.
      *
-     * @return array{city: array{fr: ?string, ar: ?string, en: ?string}, founded_year: ?int, members_count: ?int, highlights: list<array{date: ?string, title: array{fr: string, ar: string, en: string}, summary: array{fr: ?string, ar: ?string, en: ?string}}>}
+     * @return array{city: array{fr: ?string, ar: ?string, en: ?string}, address: array{fr: ?string, ar: ?string, en: ?string}, map_url: ?string, founded_year: ?int, members_count: ?int, highlights: list<array{date: ?string, title: array{fr: string, ar: string, en: string}, summary: array{fr: ?string, ar: ?string, en: ?string}}>}
      */
     private function profile(): array
     {
@@ -68,6 +79,8 @@ class PublicSiteController extends Controller
 
         return [
             'city' => ['fr' => null, 'ar' => null, 'en' => null, ...($profile['city'] ?? [])],
+            'address' => ['fr' => null, 'ar' => null, 'en' => null, ...($profile['address'] ?? [])],
+            'map_url' => $profile['map_url'] ?? null,
             'founded_year' => $profile['founded_year'] ?? null,
             'members_count' => $profile['members_count'] ?? null,
             'highlights' => $profile['highlights'] ?? [],
@@ -140,6 +153,8 @@ class PublicSiteController extends Controller
     {
         $rules = [
             'city' => 'present|array:fr,ar,en',
+            'address' => 'sometimes|array:fr,ar,en',
+            'map_url' => ['sometimes', 'nullable', 'url:https', 'max:500', $this->linkOn(['google.com', 'goo.gl', 'openstreetmap.org', 'apple.com'])],
             'founded_year' => 'nullable|integer|min:1900|max:'.now()->year,
             'members_count' => 'nullable|integer|min:0|max:1000000',
             'highlights' => 'present|array|max:6',
@@ -154,12 +169,17 @@ class PublicSiteController extends Controller
         ];
         foreach (['fr', 'ar', 'en'] as $locale) {
             $rules["city.$locale"] = 'nullable|string|max:120';
+            $rules["address.$locale"] = 'nullable|string|max:200';
             $rules["highlights.*.title.$locale"] = 'required|string|max:160';
             $rules["highlights.*.summary.$locale"] = 'nullable|string|max:400';
         }
         $data = $request->validate($rules);
         $profile = [
             'city' => array_map(fn (?string $city): ?string => filled($city) ? trim($city) : null, ['fr' => null, 'ar' => null, 'en' => null, ...$data['city']]),
+            'address' => array_key_exists('address', $data)
+                ? array_map(fn (?string $address): ?string => filled($address) ? trim($address) : null, ['fr' => null, 'ar' => null, 'en' => null, ...$data['address']])
+                : $this->profile()['address'],
+            'map_url' => array_key_exists('map_url', $data) ? (filled($data['map_url']) ? trim($data['map_url']) : null) : $this->profile()['map_url'],
             'founded_year' => $data['founded_year'] ?? null,
             'members_count' => $data['members_count'] ?? null,
             'highlights' => array_map(fn (array $highlight): array => [
@@ -180,36 +200,185 @@ class PublicSiteController extends Controller
         return $this->profile();
     }
 
+    private const SECTION_KINDS = ['programs' => 'program', 'activities' => 'activity', 'albums' => 'album', 'news' => 'news'];
+
+    private const LISTING_TITLES = [
+        'programs' => ['fr' => 'Nos programmes', 'ar' => 'برامجنا', 'en' => 'Our programmes'],
+        'activities' => ['fr' => 'Agenda du club', 'ar' => 'أجندة النادي', 'en' => 'Club agenda'],
+        'albums' => ['fr' => 'Albums photo', 'ar' => 'ألبومات الصور', 'en' => 'Photo albums'],
+        'news' => ['fr' => 'Actualités du club', 'ar' => 'أخبار النادي', 'en' => 'Club news'],
+    ];
+
+    private const LISTING_DESCRIPTIONS = [
+        'programs' => ['fr' => 'Quatre domaines de travail : vous pouvez rejoindre un ou plusieurs programmes, sans expérience préalable.', 'ar' => 'أربعة مجالات عمل. يمكنك المشاركة في واحد أو أكثر دون خبرة سابقة.', 'en' => 'Four areas of work. You can join one or several, with no previous experience.'],
+        'activities' => ['fr' => 'Les prochains événements ouverts aux membres, et ceux qui ont déjà eu lieu.', 'ar' => 'الفعاليات القادمة المفتوحة للأعضاء، والفعاليات التي أُقيمت سابقاً.', 'en' => 'Upcoming events open to members, and the ones that have already taken place.'],
+        'albums' => ['fr' => 'Des photos prises pendant les rencontres et les événements du club.', 'ar' => 'صور التُقطت خلال لقاءات النادي وفعالياته.', 'en' => 'Photos taken during the club’s meetings and events.'],
+        'news' => ['fr' => 'Annonces et nouvelles du club.', 'ar' => 'إعلانات وأخبار من النادي.', 'en' => 'Announcements and updates from the club.'],
+    ];
+
+    /**
+     * The records that have their own public address: the fixed content shipped with the site,
+     * plus the activities created by the club staff.
+     */
+    private function addressableContents(): Collection
+    {
+        $fixed = collect(json_decode(file_get_contents(resource_path('js/siteContent.json')), true, 512, JSON_THROW_ON_ERROR));
+
+        return $fixed->merge($this->publicContents()->map(fn (object $record): array => json_decode(json_encode($record), true)));
+    }
+
+    /**
+     * Title, description, image and structured data of a public page, so that search engines
+     * and link previews see real content before the React app starts.
+     *
+     * @return array{title: string, description: string, image: string, url: string, type: string, alternates: array<string, string>, schema: array<string, mixed>}
+     */
+    private function meta(string $locale, ?string $section, ?string $slug): array
+    {
+        $club = 'Club Élite des Jeunes';
+        $contents = $this->addressableContents();
+        $path = $section ? '/'.$section.($slug ? '/'.$slug : '') : '/';
+        $record = null;
+        if ($slug !== null) {
+            $record = $contents->first(fn (array $item): bool => $item['kind'] === self::SECTION_KINDS[$section] && $item['slug'] === $slug);
+        } elseif ($section === null || in_array($section, ['about', 'contact', 'privacy'], true)) {
+            $record = $contents->first(fn (array $item): bool => $item['kind'] === 'page' && $item['slug'] === ($section ?? 'home'));
+        }
+        $text = $record['translations'][$locale] ?? [];
+        $title = $text['title'] ?? (self::LISTING_TITLES[$section][$locale] ?? $club);
+        $description = Str::limit(strip_tags($text['summary'] ?? $text['body'] ?? self::LISTING_DESCRIPTIONS[$section][$locale] ?? 'Club Élite des Jeunes — ateliers, rencontres et initiatives pour les jeunes.'), 200);
+        $cover = $record['cover'] ?? $record['photos'][0]['url'] ?? null;
+        $schema = ['@context' => 'https://schema.org', '@type' => 'Organization', 'name' => $club, 'url' => url('/'), 'logo' => url('/images/club/club-logo.png')];
+        if ($record && $record['kind'] === 'activity' && ! empty($record['starts_at'])) {
+            $schema = array_filter([
+                '@context' => 'https://schema.org',
+                '@type' => 'Event',
+                'name' => $title,
+                'description' => $description,
+                'startDate' => $record['starts_at'],
+                'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
+                'eventStatus' => 'https://schema.org/EventScheduled',
+                'location' => ($record['location'] ?? null) ? ['@type' => 'Place', 'name' => $record['location'], 'address' => $record['location']] : null,
+                'image' => $cover ? [url($cover)] : null,
+                'organizer' => ['@type' => 'Organization', 'name' => $club, 'url' => url('/')],
+            ]);
+        }
+
+        if ($record && $record['kind'] === 'news') {
+            $schema = array_filter([
+                '@context' => 'https://schema.org',
+                '@type' => 'NewsArticle',
+                'headline' => $title,
+                'description' => $description,
+                'image' => $cover ? [url($cover)] : null,
+                'inLanguage' => $locale,
+                'publisher' => ['@type' => 'Organization', 'name' => $club, 'url' => url('/')],
+            ]);
+        }
+        $address = $path === '/' ? rtrim(url('/'), '/').'/' : url($path);
+
+        return [
+            'title' => $path === '/' ? $club : $title.' · '.$club,
+            'description' => $description,
+            'image' => url($cover ?: '/images/club/club-logo.png'),
+            'url' => $address.'?lang='.$locale,
+            'type' => $record && $record['kind'] === 'news' ? 'article' : 'website',
+            'alternates' => collect(['fr', 'ar', 'en'])->mapWithKeys(fn (string $code): array => [$code => $address.'?lang='.$code])->all(),
+            'schema' => $schema,
+        ];
+    }
+
     public function page(Request $request, ?string $section = null, ?string $slug = null): View
     {
         if ($slug !== null) {
-            $kind = ['programs' => 'program', 'activities' => 'activity', 'albums' => 'album', 'news' => 'news', 'achievements' => 'achievement'][$section] ?? null;
-            $records = $section === 'activities' ? $this->publicContents() : collect(json_decode(file_get_contents(resource_path('js/siteContent.json')), false, 512, JSON_THROW_ON_ERROR));
-            abort_unless($kind && $records->contains(fn (object $record): bool => $record->kind === $kind && $record->slug === $slug), 404);
+            $kind = self::SECTION_KINDS[$section] ?? null;
+            abort_unless($kind && $this->addressableContents()->contains(fn (array $record): bool => $record['kind'] === $kind && $record['slug'] === $slug), 404);
         }
         $locale = in_array($request->query('lang'), ['fr', 'ar', 'en'], true) ? $request->query('lang') : 'fr';
 
-        return view('public', ['locale' => $locale]);
+        return view('public', ['locale' => $locale, 'meta' => $this->meta($locale, $section, $slug), 'siteData' => $this->index($request)]);
+    }
+
+    public function sitemap(): Response
+    {
+        $paths = collect(['/', '/about', '/programs', '/activities', '/albums', '/news', '/contact', '/privacy'])
+            ->merge($this->addressableContents()->filter(fn (array $record): bool => isset(array_flip(self::SECTION_KINDS)[$record['kind']]))->map(fn (array $record): string => '/'.array_flip(self::SECTION_KINDS)[$record['kind']].'/'.$record['slug']));
+
+        return response()->view('sitemap', ['paths' => $paths->unique()->values()])->header('Content-Type', 'application/xml');
+    }
+
+    public function robots(): Response
+    {
+        return response("User-agent: *\nDisallow: /space\nDisallow: /api/\n\nSitemap: ".url('/sitemap.xml')."\n")->header('Content-Type', 'text/plain');
     }
 
     public function manage(): array
     {
-        return ['contents' => $this->content(DB::table('site_contents')->where('kind', 'team')), 'profile' => $this->profile(), 'active_members' => User::where('status', 'active')->whereNull('banned_at')->count()];
+        $comments = DB::table('site_comments')
+            ->selectRaw('content_id, count(*) as total, sum(case when reply is null then 1 else 0 end) as unanswered')
+            ->groupBy('content_id')
+            ->get()
+            ->keyBy('content_id');
+        $contents = $this->content(DB::table('site_contents')->whereIn('kind', self::MANAGED_KINDS))->map(function (object $record) use ($comments): object {
+            $record->comments_total = (int) ($comments[$record->id]->total ?? 0);
+            $record->comments_unanswered = (int) ($comments[$record->id]->unanswered ?? 0);
+
+            return $record;
+        });
+
+        return ['contents' => $contents, 'profile' => $this->profile(), 'active_members' => User::where('status', 'active')->whereNull('banned_at')->count()];
+    }
+
+    /**
+     * Which texts must be filled in, in all three languages, before an item can be published.
+     *
+     * @return list<string>
+     */
+    private function requiredTexts(string $kind): array
+    {
+        return match ($kind) {
+            'program', 'news' => ['title', 'summary', 'body'],
+            default => ['title', 'summary'],
+        };
+    }
+
+    /**
+     * A readable, unused address built from the French title: "Skills and leadership" becomes skills-and-leadership.
+     */
+    private function newSlug(string $kind, ?string $title): string
+    {
+        $base = Str::limit(Str::slug((string) $title), 100, '') ?: $kind;
+        $slug = $base;
+        for ($number = 2; DB::table('site_contents')->where('kind', $kind)->where('slug', $slug)->exists(); $number++) {
+            $slug = $base.'-'.$number;
+        }
+
+        return $slug;
     }
 
     public function save(Request $request, ?int $content = null): JsonResponse
     {
         $existing = $content ? DB::table('site_contents')->find($content) : null;
-        abort_if($content && (! $existing || $existing->kind !== 'team'), 404);
-        $rules = ['kind' => ['required', Rule::in(['team'])], 'slug' => ['required', 'string', 'max:150', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique('site_contents')->where('kind', $request->input('kind'))->ignore($content)], 'published' => 'required|boolean', 'position' => 'required|integer|min:0|max:10000', 'translations' => 'required|array:fr,ar,en'];
+        abort_if($content && (! $existing || ! in_array($existing->kind, self::MANAGED_KINDS, true)), 404);
+        $kind = $existing->kind ?? $request->input('kind');
+        $required = $request->boolean('published') ? 'required' : 'nullable';
+        $rules = [
+            'kind' => ['required', Rule::in($existing ? [$existing->kind] : self::MANAGED_KINDS)],
+            'slug' => [$kind === 'team' ? 'required' : 'nullable', 'string', 'max:150', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique('site_contents')->where('kind', $kind)->ignore($content)],
+            'published' => 'required|boolean',
+            'position' => 'required|integer|min:0|max:10000',
+            'translations' => 'required|array:fr,ar,en',
+        ];
+        $needed = in_array($kind, self::MANAGED_KINDS, true) ? $this->requiredTexts($kind) : ['title', 'summary'];
         foreach (['fr', 'ar', 'en'] as $locale) {
             $rules["translations.$locale"] = 'required|array:title,summary,body';
-            $rules["translations.$locale.title"] = ($request->boolean('published') ? 'required' : 'nullable').'|string|max:180';
-            $rules["translations.$locale.summary"] = ($request->boolean('published') ? 'required' : 'nullable').'|string|max:700';
-            $rules["translations.$locale.body"] = 'nullable|string|max:30000';
+            $rules["translations.$locale.title"] = (in_array('title', $needed, true) ? $required : 'nullable').'|string|max:180';
+            $rules["translations.$locale.summary"] = (in_array('summary', $needed, true) ? $required : 'nullable').'|string|max:'.($kind === 'program' ? 220 : 700);
+            $rules["translations.$locale.body"] = (in_array('body', $needed, true) ? $required : 'nullable').'|string|max:30000';
         }
         $data = $request->validate($rules);
-        abort_if($existing && $existing->slug !== $data['slug'], 422, 'The content address cannot be changed.');
+        abort_if($existing && filled($data['slug'] ?? null) && $existing->slug !== $data['slug'], 422, 'The content address cannot be changed.');
+        $data['slug'] = $existing->slug ?? ($data['slug'] ?? null) ?: $this->newSlug($kind, $data['translations']['fr']['title'] ?? null);
         $data['starts_at'] = null;
         $data['event_id'] = null;
         $data['translations'] = json_encode($data['translations'], JSON_UNESCAPED_UNICODE);
@@ -220,13 +389,13 @@ class PublicSiteController extends Controller
             $content = DB::table('site_contents')->insertGetId([...$data, 'created_at' => now()]);
         }
 
-        return response()->json(['id' => $content], $existing ? 200 : 201);
+        return response()->json(['id' => $content, 'slug' => $data['slug']], $existing ? 200 : 201);
     }
 
     public function destroy(int $content): array
     {
         $record = DB::table('site_contents')->find($content);
-        abort_unless($record && $record->kind === 'team', 404);
+        abort_unless($record && in_array($record->kind, self::MANAGED_KINDS, true), 404);
         $paths = DB::table('site_photos')->where('content_id', $content)->pluck('path');
         DB::table('site_contents')->where('id', $content)->delete();
         foreach ($paths as $path) {
@@ -240,14 +409,23 @@ class PublicSiteController extends Controller
 
     public function upload(Request $request, int $content): JsonResponse
     {
-        abort_unless(DB::table('site_contents')->where('kind', 'team')->where('id', $content)->exists(), 404);
-        $data = $request->validate(['photo' => 'required|image|mimes:jpg,jpeg,png,webp|max:8192|dimensions:max_width=8000,max_height=8000', 'captions' => 'required|array:fr,ar,en', 'captions.fr' => 'required|string|max:250', 'captions.ar' => 'required|string|max:250', 'captions.en' => 'required|string|max:250', 'cover' => 'required|boolean']);
+        $record = DB::table('site_contents')->whereIn('kind', self::MANAGED_KINDS)->where('id', $content)->first();
+        abort_unless($record, 404);
+        $captionRule = $record->kind === 'team' ? 'required|string|max:250' : 'nullable|string|max:250';
+        $data = $request->validate(['photo' => 'required|image|mimes:jpg,jpeg,png,webp|max:8192|dimensions:max_width=8000,max_height=8000', 'captions' => ($record->kind === 'team' ? 'required' : 'nullable').'|array:fr,ar,en', 'captions.fr' => $captionRule, 'captions.ar' => $captionRule, 'captions.en' => $captionRule, 'cover' => 'required|boolean']);
+        $captions = ['fr' => '', 'ar' => '', 'en' => '', ...array_map(fn (?string $caption): string => (string) $caption, $data['captions'] ?? [])];
         $path = $request->file('photo')->store('site', 'local');
+        $replaced = collect();
         try {
-            $id = DB::transaction(function () use ($content, $data, $path): int {
+            $id = DB::transaction(function () use ($content, $data, $path, $captions, $record, &$replaced): int {
                 abort_unless(DB::table('site_contents')->where('id', $content)->lockForUpdate()->first(), 404);
-                $id = DB::table('site_photos')->insertGetId(['content_id' => $content, 'path' => $path, 'captions' => json_encode($data['captions'], JSON_UNESCAPED_UNICODE), 'created_at' => now(), 'updated_at' => now()]);
-                if ($data['cover']) {
+                if ($record->kind === 'program') {
+                    $replaced = DB::table('site_photos')->where('content_id', $content)->pluck('path');
+                    DB::table('site_photos')->where('content_id', $content)->delete();
+                }
+                $id = DB::table('site_photos')->insertGetId(['content_id' => $content, 'path' => $path, 'captions' => json_encode($captions, JSON_UNESCAPED_UNICODE), 'position' => (int) DB::table('site_photos')->where('content_id', $content)->max('position') + 1, 'created_at' => now(), 'updated_at' => now()]);
+                $first = ! DB::table('site_contents')->where('id', $content)->whereNotNull('cover')->exists();
+                if ($data['cover'] || $first || $record->kind === 'program') {
                     DB::table('site_contents')->where('id', $content)->update(['cover' => route('site.media', ['photo' => $id], false)]);
                 }
 
@@ -257,13 +435,38 @@ class PublicSiteController extends Controller
             Storage::disk('local')->delete($path);
             throw $exception;
         }
+        foreach ($replaced as $old) {
+            if (str_starts_with($old, 'site/')) {
+                Storage::disk('local')->delete($old);
+            }
+        }
 
         return response()->json(['id' => $id], 201);
     }
 
+    /**
+     * Edits the captions of a photo and, when asked, makes it the cover of its content.
+     */
+    public function updatePhoto(Request $request, int $content, int $photo): array
+    {
+        abort_unless(DB::table('site_contents')->whereIn('kind', self::MANAGED_KINDS)->where('id', $content)->exists(), 404);
+        abort_unless(DB::table('site_photos')->where('content_id', $content)->where('id', $photo)->exists(), 404);
+        $data = $request->validate(['captions' => 'sometimes|array:fr,ar,en', 'captions.*' => 'nullable|string|max:250', 'cover' => 'sometimes|boolean']);
+        if (isset($data['captions'])) {
+            $current = json_decode((string) DB::table('site_photos')->where('id', $photo)->value('captions'), true) ?: [];
+            $merged = ['fr' => '', 'ar' => '', 'en' => '', ...$current, ...array_map(fn (?string $caption): string => (string) $caption, $data['captions'])];
+            DB::table('site_photos')->where('id', $photo)->update(['captions' => json_encode($merged, JSON_UNESCAPED_UNICODE), 'updated_at' => now()]);
+        }
+        if ($request->boolean('cover')) {
+            DB::table('site_contents')->where('id', $content)->update(['cover' => route('site.media', ['photo' => $photo], false), 'updated_at' => now()]);
+        }
+
+        return ['ok' => true];
+    }
+
     public function removePhoto(int $content, int $photo): array
     {
-        abort_unless(DB::table('site_contents')->where('kind', 'team')->where('id', $content)->exists(), 404);
+        abort_unless(DB::table('site_contents')->whereIn('kind', self::MANAGED_KINDS)->where('id', $content)->exists(), 404);
         $record = DB::table('site_photos')->where('content_id', $content)->find($photo);
         abort_unless($record, 404);
         DB::transaction(function () use ($content, $photo): void {
@@ -281,7 +484,7 @@ class PublicSiteController extends Controller
     {
         $record = DB::table('site_photos')->find($photo);
         abort_unless($record, 404);
-        abort_unless(DB::table('site_contents')->where('kind', 'team')->where('id', $record->content_id)->exists(), 404);
+        abort_unless(DB::table('site_contents')->whereIn('kind', self::MANAGED_KINDS)->where('id', $record->content_id)->exists(), 404);
         $admin = $request->user()?->role === 'admin' && $request->user()->status === 'active' && ! $request->user()->banned_at;
         abort_unless($admin || $this->published()->where('id', $record->content_id)->exists(), 404);
         $path = str_starts_with($record->path, 'reference/') ? public_path('images/club/'.basename($record->path)) : Storage::disk('local')->path($record->path);

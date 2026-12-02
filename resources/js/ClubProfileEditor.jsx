@@ -18,6 +18,8 @@ const maxHighlights = 6;
 const blankTexts = () => ({ fr: "", ar: "", en: "" });
 const blankProfile = () => ({
     city: blankTexts(),
+    address: blankTexts(),
+    map_url: "",
     founded_year: "",
     members_count: "",
     highlights: [],
@@ -38,6 +40,8 @@ function toForm(profile) {
     if (!profile) return base;
     return {
         city: { ...base.city, ...clean(profile.city) },
+        address: { ...base.address, ...clean(profile.address) },
+        map_url: profile.map_url || "",
         founded_year: profile.founded_year ?? "",
         members_count: profile.members_count ?? "",
         highlights: (profile.highlights || []).map((item) => ({
@@ -119,6 +123,8 @@ export default function ClubProfileEditor({
                 method: "PUT",
                 body: {
                     city: form.city,
+                    address: form.address,
+                    map_url: form.map_url || null,
                     founded_year: number(form.founded_year),
                     members_count: number(form.members_count),
                     socials: {
@@ -258,6 +264,64 @@ export default function ClubProfileEditor({
                                 </label>
                             ))}
                         </div>
+                    </fieldset>
+                    <fieldset className="site-admin-card">
+                        <legend>{tr("Location")}</legend>
+                        <p className="site-admin-help">
+                            {tr(
+                                "Shown on the Contact page in the “Come see us” card. Leave a field empty to hide it.",
+                            )}
+                        </p>
+                        <div className="club-city-grid">
+                            {langs.map((l) => (
+                                <label key={l}>
+                                    <span>
+                                        {tr("Address or directions")}{" "}
+                                        <small>{languageNames[l]}</small>
+                                    </span>
+                                    <input
+                                        maxLength={200}
+                                        dir={l === "ar" ? "rtl" : "ltr"}
+                                        placeholder={
+                                            {
+                                                fr: "Maison des jeunes, Dakhla",
+                                                ar: "دار الشباب، الداخلة",
+                                                en: "Youth house, Dakhla",
+                                            }[l]
+                                        }
+                                        value={form.address[l]}
+                                        onChange={(e) =>
+                                            change({
+                                                ...form,
+                                                address: {
+                                                    ...form.address,
+                                                    [l]: e.target.value,
+                                                },
+                                            })
+                                        }
+                                    />
+                                </label>
+                            ))}
+                        </div>
+                        <label className="club-map-link">
+                            {tr("Map link")}
+                            <input
+                                type="url"
+                                dir="ltr"
+                                inputMode="url"
+                                maxLength={500}
+                                placeholder="https://maps.app.goo.gl/…"
+                                value={form.map_url}
+                                onChange={(e) =>
+                                    change({ ...form, map_url: e.target.value })
+                                }
+                            />
+                            <small>
+                                {tr(
+                                    "Paste a Google Maps link to add a “View on the map” button.",
+                                )}
+                            </small>
+                        </label>
                     </fieldset>
                     <fieldset className="site-admin-card">
                         <legend>{tr("Social networks")}</legend>

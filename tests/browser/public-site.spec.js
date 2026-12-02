@@ -40,7 +40,6 @@ test("public pages, three languages, albums and registration entry", async ({
         "activities",
         "albums",
         "news",
-        "achievements",
         "contact",
         "privacy",
     ]) {
@@ -413,16 +412,19 @@ test("mobile header keeps Join visible, groups navigation and follows scroll dir
     await page.getByRole("button", { name: "Menu", exact: true }).click();
     await expect(page.locator(".mobile-menu-primary a")).toHaveText([
         "Home",
-        "Matches",
-        "Teams",
+        "Programs",
+        "Events",
+        "Albums",
+        "About",
+        "Contact",
         "News",
     ]);
     await page.screenshot({ path: "test-results/public-mobile-menu-en.png" });
     await page
         .locator(".mobile-menu-primary")
-        .getByRole("link", { name: "Teams", exact: true })
+        .getByRole("link", { name: "Programs", exact: true })
         .click();
-    await expect(page).toHaveURL(/about\?lang=en#team/);
+    await expect(page).toHaveURL(/programs\?lang=en/);
     await expect(page.locator("#site-navigation")).toBeHidden();
     await page.goto("/?lang=ar");
     await page.getByRole("button", { name: "القائمة", exact: true }).click();

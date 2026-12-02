@@ -5,6 +5,7 @@ use App\Http\Controllers\ClubController as C;
 use App\Http\Controllers\CommunityController as Community;
 use App\Http\Controllers\NotificationController as Notifications;
 use App\Http\Controllers\PublicSiteController as Site;
+use App\Http\Controllers\SiteCommentController as Comments;
 use App\Http\Middleware\ActiveMember;
 use App\Http\Middleware\Administrator;
 use App\Http\Middleware\ClubStaff;
@@ -12,10 +13,12 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('api')->group(function () {
     Route::get('public/site', [Site::class, 'index']);
+    Route::get('public/news/{slug}/comments', [Comments::class, 'index'])->where('slug', '[a-z0-9-]+');
     Route::post('register', [C::class, 'register'])->middleware('throttle:5,1');
     Route::post('login', [C::class, 'login'])->middleware('throttle:10,1');
     Route::middleware(['auth', ActiveMember::class])->group(function () {
         Route::get('me', [C::class, 'me']);
+        Route::post('public/news/{slug}/comments', [Comments::class, 'store'])->where('slug', '[a-z0-9-]+')->middleware('throttle:6,1');
         Route::post('logout', [C::class, 'logout']);
         Route::get('events', [C::class, 'events']);
         Route::post('events/{event}/book', [C::class, 'book']);
@@ -48,7 +51,11 @@ Route::prefix('api')->group(function () {
             Route::patch('site/content/{content}', [Site::class, 'save']);
             Route::delete('site/content/{content}', [Site::class, 'destroy']);
             Route::post('site/content/{content}/photos', [Site::class, 'upload']);
+            Route::patch('site/content/{content}/photos/{photo}', [Site::class, 'updatePhoto']);
             Route::delete('site/content/{content}/photos/{photo}', [Site::class, 'removePhoto']);
+            Route::get('site/content/{content}/comments', [Comments::class, 'adminIndex']);
+            Route::patch('site/comments/{comment}', [Comments::class, 'update']);
+            Route::delete('site/comments/{comment}', [Comments::class, 'destroy']);
             Route::patch('users/{user}/role', [Community::class, 'role']);
             Route::post('users/{user}/reactivate', [Community::class, 'reactivate']);
             Route::post('norms', [Community::class, 'saveNorm']);
@@ -63,5 +70,7 @@ Route::prefix('api')->group(function () {
 });
 Route::get('/space/{path?}', fn () => view('app'))->where('path', '.*')->name('login');
 Route::get('/site-media/{photo}', [Site::class, 'media'])->whereNumber('photo')->name('site.media');
+Route::get('/sitemap.xml', [Site::class, 'sitemap'])->name('site.sitemap');
+Route::get('/robots.txt', [Site::class, 'robots'])->name('site.robots');
 Route::get('/', [Site::class, 'page'])->name('site.home');
-Route::get('/{section}/{slug?}', [Site::class, 'page'])->where('section', 'about|programs|activities|albums|news|achievements|contact|privacy')->where('slug', '[a-z0-9-]+')->name('site.page');
+Route::get('/{section}/{slug?}', [Site::class, 'page'])->where('section', 'about|programs|activities|albums|news|contact|privacy')->where('slug', '[a-z0-9-]+')->name('site.page');

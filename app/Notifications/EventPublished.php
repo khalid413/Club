@@ -27,8 +27,8 @@ class EventPublished extends ClubNotification
             ? $this->clubDate($this->event->starts_at, $locale, 'dddd D MMMM, HH:mm')
             : ['fr' => 'Date à venir', 'ar' => 'الموعد قريباً', 'en' => 'Date coming soon'][$locale];
         $title = $this->invitation
-            ? ['fr' => 'Tu es invité(e) à une activité', 'ar' => 'أنت مدعو إلى نشاط', 'en' => 'You are invited to an event'][$locale]
-            : ['fr' => 'Nouvelle activité', 'ar' => 'نشاط جديد', 'en' => 'New activity'][$locale];
+            ? ['fr' => 'Tu es invité(e) à un événement', 'ar' => 'أنت مدعو إلى فعالية', 'en' => 'You are invited to an event'][$locale]
+            : ['fr' => 'Nouvel événement', 'ar' => 'فعالية جديدة', 'en' => 'New event'][$locale];
 
         return [
             'title' => $title,

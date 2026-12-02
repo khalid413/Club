@@ -1,7 +1,7 @@
 {
     "id": "/",
-    "name": "Club Élite des Jeunes",
-    "short_name": "Club Élite",
+    "name": "C.Elite",
+    "short_name": "C.Elite",
     "description": "Votre espace membre, vos événements et vos présences.",
     "lang": "fr",
     "start_url": "/space",

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\ClubEvent;
 use App\Models\User;
+use Database\Seeders\SiteContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +27,7 @@ class PublicSiteTest extends TestCase
 
     public function test_public_pages_and_space_have_separate_entries_and_unknown_pages_are_404(): void
     {
-        foreach (['/', '/about', '/programs', '/activities', '/albums', '/news', '/achievements', '/contact', '/privacy'] as $path) {
+        foreach (['/', '/about', '/programs', '/activities', '/albums', '/news', '/contact', '/privacy'] as $path) {
             $this->get($path)->assertOk()->assertSee('public-root');
         }
         $this->get('/space')->assertOk()->assertSee('id="root"', false);
@@ -118,20 +119,19 @@ class PublicSiteTest extends TestCase
     {
         $this->assertDatabaseCount('site_contents', 0);
         $this->get('/programs/missing')->assertNotFound();
-        $records = json_decode(file_get_contents(resource_path('js/siteContent.json')), true);
-        foreach ($records as $record) {
-            if (in_array($record['kind'], ['program', 'album'], true)) {
-                $section = $record['kind'] === 'program' ? 'programs' : 'albums';
-                $this->get('/'.$section.'/'.$record['slug'])->assertOk();
-            }
-        }
+        $this->seed(SiteContentSeeder::class);
+        $this->seed(SiteContentSeeder::class);
+        $this->assertDatabaseCount('site_contents', 5);
+        $this->get('/programs/leadership')->assertOk();
+        $this->get('/albums/rencontres-du-club')->assertOk();
+        DB::table('site_contents')->whereIn('kind', ['program', 'album'])->delete();
         $legacy = DB::table('site_contents')->insertGetId(['kind' => 'page', 'slug' => 'about', 'published' => true, 'position' => 0, 'translations' => json_encode($this->payload()['translations'])]);
         $this->getJson('/api/public/site')->assertJsonCount(0, 'contents')->assertJsonMissingPath('contact');
         $this->actingAs($this->admin())->getJson('/api/admin/site')->assertJsonCount(0, 'contents');
         $this->patchJson('/api/admin/site/content/'.$legacy, $this->payload())->assertNotFound();
         $this->deleteJson('/api/admin/site/content/'.$legacy)->assertNotFound();
         $this->post('/api/admin/site/content/'.$legacy.'/photos', [], ['Accept' => 'application/json'])->assertNotFound();
-        $this->postJson('/api/admin/site/content', $this->payload(['kind' => 'news']))->assertUnprocessable()->assertJsonValidationErrors('kind');
+        $this->postJson('/api/admin/site/content', $this->payload(['kind' => 'page']))->assertUnprocessable()->assertJsonValidationErrors('kind');
         $this->patchJson('/api/admin/site/contact', [])->assertNotFound();
         $this->assertDatabaseHas('site_contents', ['id' => $legacy, 'kind' => 'page']);
     }
@@ -174,7 +174,7 @@ class PublicSiteTest extends TestCase
 
     public function test_public_feed_has_an_empty_club_profile_until_an_admin_fills_it(): void
     {
-        $this->getJson('/api/public/site')->assertOk()->assertJsonPath('profile', ['city' => ['fr' => null, 'ar' => null, 'en' => null], 'founded_year' => null, 'members_count' => null, 'highlights' => [], 'socials' => ['whatsapp' => '212788726159', 'instagram' => 'https://www.instagram.com/club_elite_des_jeunes', 'facebook' => 'https://www.facebook.com/share/1FtNRtS2kW/']]);
+        $this->getJson('/api/public/site')->assertOk()->assertJsonPath('profile', ['city' => ['fr' => null, 'ar' => null, 'en' => null], 'address' => ['fr' => null, 'ar' => null, 'en' => null], 'map_url' => null, 'founded_year' => null, 'members_count' => null, 'highlights' => [], 'socials' => ['whatsapp' => '212788726159', 'instagram' => 'https://www.instagram.com/club_elite_des_jeunes', 'facebook' => 'https://www.facebook.com/share/1FtNRtS2kW/']]);
     }
 
     public function test_admin_saves_the_club_profile_and_the_public_feed_shows_it(): void
@@ -195,6 +195,26 @@ class PublicSiteTest extends TestCase
         $this->putJson('/api/admin/site/profile', $this->profilePayload(['founded_year' => null, 'highlights' => []]))->assertOk();
         $this->getJson('/api/public/site')->assertJsonPath('profile.founded_year', null)->assertJsonCount(0, 'profile.highlights');
         $this->assertDatabaseCount('site_settings', 1);
+    }
+
+    public function test_admin_sets_the_club_address_and_map_link_shown_on_the_contact_page(): void
+    {
+        $this->actingAs($this->admin());
+        $map = 'https://www.google.com/maps/place/Dakhla/@23.68,-15.95,12z?entry=ttu';
+
+        $this->putJson('/api/admin/site/profile', $this->profilePayload(['address' => ['fr' => ' Maison des jeunes, Dakhla ', 'ar' => '', 'en' => 'Youth house, Dakhla'], 'map_url' => $map]))->assertOk();
+        $this->getJson('/api/public/site')
+            ->assertJsonPath('profile.address', ['fr' => 'Maison des jeunes, Dakhla', 'ar' => null, 'en' => 'Youth house, Dakhla'])
+            ->assertJsonPath('profile.map_url', $map);
+
+        $this->putJson('/api/admin/site/profile', $this->profilePayload(['map_url' => 'https://evil.example/maps']))->assertJsonValidationErrors('map_url');
+        $this->putJson('/api/admin/site/profile', $this->profilePayload(['map_url' => 'http://www.google.com/maps']))->assertJsonValidationErrors('map_url');
+
+        $this->putJson('/api/admin/site/profile', $this->profilePayload())->assertOk();
+        $this->getJson('/api/public/site')->assertJsonPath('profile.address.fr', 'Maison des jeunes, Dakhla')->assertJsonPath('profile.map_url', $map);
+
+        $this->putJson('/api/admin/site/profile', $this->profilePayload(['address' => ['fr' => '', 'ar' => '', 'en' => ''], 'map_url' => null]))->assertOk();
+        $this->getJson('/api/public/site')->assertJsonPath('profile.address', ['fr' => null, 'ar' => null, 'en' => null])->assertJsonPath('profile.map_url', null);
     }
 
     public function test_admin_edits_the_club_social_links_which_are_normalised_and_can_be_removed(): void
@@ -228,6 +248,43 @@ class PublicSiteTest extends TestCase
         $this->putJson('/api/admin/site/profile', $this->profilePayload(['highlights' => array_fill(0, 7, ['title' => ['fr' => 'A', 'ar' => 'B', 'en' => 'C']])]))->assertJsonValidationErrors('highlights');
         $this->putJson('/api/admin/site/profile', $this->profilePayload(['members_count' => -1]))->assertJsonValidationErrors('members_count');
         $this->assertDatabaseCount('site_settings', 0);
+    }
+
+    public function test_public_pages_carry_search_and_sharing_metadata_before_the_app_starts(): void
+    {
+        $this->get('/about?lang=en')
+            ->assertSee('<link rel="canonical" href="'.url('/about').'?lang=en">', false)
+            ->assertSee('hreflang="ar"', false)
+            ->assertSee('property="og:title"', false)
+            ->assertSee('"@type":"Organization"', false);
+        $this->get('/programs?lang=fr')->assertSee('<title>Nos programmes · Club Élite des Jeunes</title>', false);
+        $this->get('/albums?lang=en')->assertSee('content="Photos taken during the club’s meetings and events."', false);
+        $this->get('/?lang=en')->assertSee('<link rel="canonical" href="'.rtrim(url('/'), '/').'/?lang=en">', false);
+    }
+
+    public function test_a_dated_activity_describes_itself_as_a_schema_event(): void
+    {
+        $event = ClubEvent::create(['title' => 'Workshop', 'description' => 'Learn together', 'location' => 'Club room', 'starts_at' => now()->addDays(2)]);
+
+        $this->get('/activities/event-'.$event->id)
+            ->assertOk()
+            ->assertSee('<title>Workshop · Club Élite des Jeunes</title>', false)
+            ->assertSee('"@type":"Event"', false)
+            ->assertSee('"name":"Club room"', false);
+    }
+
+    public function test_sitemap_lists_every_public_address_and_robots_points_to_it(): void
+    {
+        $event = ClubEvent::create(['title' => 'Workshop', 'description' => 'Learn together', 'starts_at' => now()->addDay()]);
+        ClubEvent::create(['title' => 'Invited only', 'description' => 'Private', 'capacity' => 10]);
+
+        $this->get('/sitemap.xml')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/xml')
+            ->assertSee(url('/about'), false)
+            ->assertSee(url('/activities/event-'.$event->id), false)
+            ->assertDontSee('/activities/event-'.($event->id + 1), false);
+        $this->get('/robots.txt')->assertOk()->assertSee('Sitemap: '.url('/sitemap.xml'), false)->assertSee('Disallow: /space', false);
     }
 
     public function test_only_admins_can_change_the_club_profile(): void
