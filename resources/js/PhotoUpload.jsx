@@ -27,6 +27,7 @@ export default function PhotoUpload({ name }) {
         setError(false);
         setPreview(URL.createObjectURL(file));
     }
+    const typed = name.trim();
     return (
         <div className="photo-upload">
             <div className="photo-decoration" aria-hidden="true">
@@ -51,7 +52,7 @@ export default function PhotoUpload({ name }) {
                     ) : (
                         <>
                             <span className="photo-initials">
-                                {(name.trim() || "Khalid")
+                                {(typed || "Khalid")
                                     .split(/\s+/)
                                     .slice(0, 2)
                                     .map((part) => part[0])
@@ -65,8 +66,18 @@ export default function PhotoUpload({ name }) {
                     {preview ? <Check size={15} /> : <Plus size={17} />}
                 </span>
             </label>
-            <strong className="photo-live-name" dir="auto">
-                {name.trim() || "Khalid"}
+            <strong
+                className={"photo-live-name" + (typed ? " is-filled" : "")}
+                dir="auto"
+                aria-live="polite"
+            >
+                {typed
+                    ? Array.from(typed).map((character, index) => (
+                          <span className="name-char" key={index}>
+                              {character === " " ? " " : character}
+                          </span>
+                      ))
+                    : "Khalid"}
             </strong>
             <span className="photo-hint">
                 {t(preview ? "Change photo" : "Add your photo")} <span>·</span>{" "}

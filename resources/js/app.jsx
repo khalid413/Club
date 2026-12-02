@@ -43,6 +43,7 @@ import {
     validationMessage,
 } from "./i18n";
 import PhotoUpload from "./PhotoUpload";
+import { useAuthMotion } from "./authMotion";
 import Avatar from "./Avatar";
 import PasswordInput from "./PasswordInput";
 import SiteManager from "./SiteManager";
@@ -300,6 +301,7 @@ function Auth({ onLogin }) {
         }),
         [busy, setBusy] = useState(false),
         [error, setError] = useState("");
+    const { scope, leave } = useAuthMotion(`${register}-${Boolean(ticket)}`);
     async function submit(e) {
         e.preventDefault();
         setBusy(true);
@@ -337,7 +339,20 @@ function Auth({ onLogin }) {
             <div className="auth-language">
                 <LanguageSwitcher />
                 <div className="auth-site-link">
-                    <a href={"/?lang=" + authLocale}>
+                    <a
+                        href={"/?lang=" + authLocale}
+                        onClick={(event) => {
+                            if (
+                                event.metaKey ||
+                                event.ctrlKey ||
+                                event.shiftKey
+                            )
+                                return;
+                            event.preventDefault();
+                            const target = event.currentTarget.href;
+                            leave(() => location.assign(target));
+                        }}
+                    >
                         {siteText(authLocale, "View website")}
                     </a>
                 </div>
@@ -353,7 +368,7 @@ function Auth({ onLogin }) {
                     </p>
                 </div>
             </div>
-            <main className="auth-form-side">
+            <main className="auth-form-side" ref={scope}>
                 <div className="mobile-brand">
                     <Brand />
                 </div>
@@ -363,10 +378,12 @@ function Auth({ onLogin }) {
                             <TicketCard ticket={ticket} pending />
                             <button
                                 className="text-button full"
-                                onClick={() => {
-                                    setTicket(null);
-                                    setRegister(false);
-                                }}
+                                onClick={() =>
+                                    leave(() => {
+                                        setTicket(null);
+                                        setRegister(false);
+                                    })
+                                }
                             >
                                 {t("Already activated? Sign in")}{" "}
                                 <ArrowRight size={16} />
@@ -499,10 +516,12 @@ function Auth({ onLogin }) {
                                     ? t("Already a member?")
                                     : t("New around here?")}{" "}
                                 <button
-                                    onClick={() => {
-                                        setRegister(!register);
-                                        setError("");
-                                    }}
+                                    onClick={() =>
+                                        leave(() => {
+                                            setRegister(!register);
+                                            setError("");
+                                        })
+                                    }
                                 >
                                     {register
                                         ? t("Sign in")
