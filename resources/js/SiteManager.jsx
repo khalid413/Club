@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import {
     Building2,
+    CalendarDays,
     Images,
     LayoutGrid,
     Newspaper,
@@ -9,6 +10,7 @@ import {
 import TeamManager from "./TeamManager";
 import ClubProfileEditor from "./ClubProfileEditor";
 import ContentManager from "./ContentManager";
+import PublicEvents from "./PublicEvents";
 import { useLocale } from "./i18n";
 import { siteText } from "./siteWords";
 import "../css/site-admin.css";
@@ -19,6 +21,7 @@ const tabs = [
     ["program", "Programmes", LayoutGrid],
     ["album", "Albums", Images],
     ["news", "News", Newspaper],
+    ["events", "Events", CalendarDays],
 ];
 
 export default function SiteManager({ api, Modal }) {
@@ -37,7 +40,18 @@ export default function SiteManager({ api, Modal }) {
     useEffect(() => {
         load().catch((e) => setError(e.message));
     }, []);
-    const count = (kind) => data.contents.filter((c) => c.kind === kind).length;
+    const [events, setEvents] = useState(null);
+    useEffect(() => {
+        api("events")
+            .then((list) =>
+                setEvents(list.filter((e) => !e.recipients?.length)),
+            )
+            .catch(() => setEvents([]));
+    }, []);
+    const count = (kind) =>
+        kind === "events"
+            ? (events?.length ?? 0)
+            : data.contents.filter((c) => c.kind === kind).length;
     const team = data.contents.filter((c) => c.kind === "team");
     const published = team.filter((member) => member.published).length;
     const unanswered = data.contents.reduce(
@@ -104,7 +118,8 @@ export default function SiteManager({ api, Modal }) {
                         <TeamManager {...{ api, data, load, Modal }} />
                     </>
                 )}
-                {tab !== "general" && loaded && (
+                {tab === "events" && <PublicEvents events={events} />}
+                {tab !== "general" && tab !== "events" && loaded && (
                     <ContentManager
                         key={tab}
                         kind={tab}

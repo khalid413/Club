@@ -32,7 +32,7 @@ class EventPublished extends ClubNotification
 
         return [
             'title' => $title,
-            'body' => $this->event->title.' · '.$when,
+            'body' => $this->event->localized($locale)['title'].' · '.$when,
         ];
     }
 }

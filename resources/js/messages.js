@@ -234,6 +234,38 @@ export const messages = {
     "Linked event": ["l’événement lié", "الفعالية المرتبطة"],
     City: ["la ville", "المدينة"],
     "Date coming soon": ["Date à venir", "الموعد قريباً"],
+    Language: ["Langue", "اللغة"],
+    Draft: ["Brouillon", "مسودة"],
+    "The French title and description are required.": [
+        "Le titre et la description en français sont obligatoires.",
+        "العنوان والوصف بالفرنسية إلزاميان.",
+    ],
+    "French is required. Arabic and English fall back to French when left empty.":
+        [
+            "Le français est obligatoire. L’arabe et l’anglais reprennent le français s’ils restent vides.",
+            "الفرنسية إلزامية. تُعرض الفرنسية بدل العربية أو الإنجليزية إذا تُركتا فارغتين.",
+        ],
+    "Photo gallery": ["Galerie photos", "معرض الصور"],
+    "Remove this photo": ["Retirer cette photo", "إزالة هذه الصورة"],
+    "Add photos": ["Ajouter des photos", "إضافة صور"],
+    "JPG, PNG or WebP · max 5 MB each, up to 20 photos": [
+        "JPG, PNG ou WebP · 5 Mo max chacune, 20 photos au plus",
+        "JPG أو PNG أو WebP · 5 ميغابايت كحد أقصى للصورة، حتى 20 صورة",
+    ],
+    "Photo album": ["Album photo", "ألبوم الصور"],
+    "No album": ["Aucun album", "بدون ألبوم"],
+    "Link a past event to its album: the event page shows “See the photos”.": [
+        "Reliez un événement passé à son album : la page de l’événement affiche « Voir les photos ».",
+        "اربط فعالية سابقة بألبومها: تعرض صفحة الفعالية «شاهد الصور».",
+    ],
+    "Private: only the selected members see this event, in their space.": [
+        "Privé : seuls les membres choisis voient cet événement, dans leur espace.",
+        "خاص: لا يراه إلا الأعضاء المختارون في فضائهم.",
+    ],
+    "Open: this event also appears on the public website.": [
+        "Ouvert : cet événement apparaît aussi sur le site public.",
+        "مفتوح: تظهر هذه الفعالية أيضاً على الموقع العام.",
+    ],
     Soon: ["Bientôt", "قريباً"],
     "Members of the club during a meeting": [
         "Des membres du club pendant une rencontre",

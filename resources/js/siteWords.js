@@ -15,6 +15,19 @@ export const siteWords = {
     "Follow the club": ["Suivre le club", "تابع النادي"],
     Soon: ["Bientôt", "قريباً"],
     "Date coming soon": ["Date à venir", "الموعد قريباً"],
+    "Loading…": ["Chargement…", "جارٍ التحميل…"],
+    "No open events yet.": [
+        "Aucun événement ouvert pour le moment.",
+        "لا توجد فعاليات مفتوحة حالياً.",
+    ],
+    "These open events appear on the public website. Create or edit them from the Events page; events with invited members stay private.":
+        [
+            "Ces événements ouverts apparaissent sur le site public. Créez-les ou modifiez-les depuis la page Événements ; ceux qui ont des membres invités restent privés.",
+            "تظهر هذه الفعاليات المفتوحة على الموقع العام. أنشئها أو عدّلها من صفحة الفعاليات؛ أما الفعاليات ذات الأعضاء المدعوين فتبقى خاصة.",
+        ],
+    "Fully booked": ["Complet", "اكتمل العدد"],
+    "places left": ["places restantes", "مقاعد متبقية"],
+    "See the photos": ["Voir les photos", "شاهد الصور"],
     "Pause slideshow": ["Mettre le diaporama en pause", "إيقاف العرض مؤقتاً"],
     "Play slideshow": ["Lancer le diaporama", "تشغيل العرض"],
     "Discover the programme": ["Découvrir le programme", "اكتشف البرنامج"],

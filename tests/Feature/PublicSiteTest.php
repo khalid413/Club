@@ -153,17 +153,28 @@ class PublicSiteTest extends TestCase
         $this->get('/activities/event-'.$soon->id)->assertOk();
     }
 
-    public function test_only_unlimited_events_without_invitees_are_public(): void
+    public function test_open_events_are_public_with_or_without_a_limit_and_invitation_only_events_are_not(): void
     {
         $open = ClubEvent::create(['title' => 'Ideas worth sharing', 'description' => 'Everyone is welcome.', 'starts_at' => now()->addDay()]);
-        $limited = ClubEvent::create(['title' => 'Limited', 'description' => 'Private', 'starts_at' => now()->addDay(), 'capacity' => 10]);
+        $limited = ClubEvent::create(['title' => 'Limited', 'description' => 'Open but with a limit', 'starts_at' => now()->addDay()->addHour(), 'capacity' => 10]);
         $private = ClubEvent::create(['title' => 'Invited only', 'description' => 'Private', 'starts_at' => now()->addDay()]);
         $private->recipients()->attach(User::factory()->create());
-        $this->getJson('/api/public/site')->assertJsonCount(1, 'contents')->assertJsonPath('contents.0.event_id', $open->id)->assertJsonMissingPath('contents.0.recipients');
-        $this->get('/activities/event-'.$limited->id)->assertNotFound();
+        $this->getJson('/api/public/site')
+            ->assertJsonCount(2, 'contents')
+            ->assertJsonPath('contents.0.event_id', $open->id)
+            ->assertJsonPath('contents.0.places_left', null)
+            ->assertJsonPath('contents.1.event_id', $limited->id)
+            ->assertJsonPath('contents.1.capacity', 10)
+            ->assertJsonPath('contents.1.places_left', 10)
+            ->assertJsonMissingPath('contents.0.recipients');
+        $this->get('/activities/event-'.$limited->id)->assertOk();
         $this->get('/activities/event-'.$private->id)->assertNotFound();
-        $open->update(['capacity' => 5]);
-        $this->getJson('/api/public/site')->assertJsonCount(0, 'contents');
+
+        $limited->bookings()->attach(User::factory()->count(3)->create()->pluck('id'));
+        $this->getJson('/api/public/site')->assertJsonPath('contents.1.places_left', 7);
+
+        $open->recipients()->attach(User::factory()->create());
+        $this->getJson('/api/public/site')->assertJsonCount(1, 'contents');
         $this->get('/activities/event-'.$open->id)->assertNotFound();
     }
 
@@ -276,7 +287,8 @@ class PublicSiteTest extends TestCase
     public function test_sitemap_lists_every_public_address_and_robots_points_to_it(): void
     {
         $event = ClubEvent::create(['title' => 'Workshop', 'description' => 'Learn together', 'starts_at' => now()->addDay()]);
-        ClubEvent::create(['title' => 'Invited only', 'description' => 'Private', 'capacity' => 10]);
+        $private = ClubEvent::create(['title' => 'Invited only', 'description' => 'Private', 'capacity' => 10]);
+        $private->recipients()->attach(User::factory()->create());
 
         $this->get('/sitemap.xml')
             ->assertOk()

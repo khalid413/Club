@@ -25,7 +25,7 @@ class EventDateAnnounced extends ClubNotification
     {
         return [
             'title' => ['fr' => 'Date annoncée', 'ar' => 'تم تحديد الموعد', 'en' => 'Date announced'][$locale],
-            'body' => $this->event->title.' · '.$this->clubDate($this->event->starts_at, $locale, 'dddd D MMMM, HH:mm'),
+            'body' => $this->event->localized($locale)['title'].' · '.$this->clubDate($this->event->starts_at, $locale, 'dddd D MMMM, HH:mm'),
         ];
     }
 }

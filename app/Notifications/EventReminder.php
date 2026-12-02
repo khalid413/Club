@@ -25,7 +25,7 @@ class EventReminder extends ClubNotification
 
         return [
             'title' => ['fr' => 'Rappel : c’est demain', 'ar' => 'تذكير: النشاط غداً', 'en' => 'Reminder: it’s tomorrow'][$locale],
-            'body' => $this->event->title.' · '.$time.$place,
+            'body' => $this->event->localized($locale)['title'].' · '.$time.$place,
         ];
     }
 }

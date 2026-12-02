@@ -60,6 +60,14 @@ import {
 } from "./Absences";
 import { siteText } from "./siteWords";
 import { setLanguage } from "./i18n";
+const requestedEvent = new URLSearchParams(location.search).get("event");
+if (/^[0-9]+$/.test(requestedEvent ?? "")) {
+    try {
+        localStorage.setItem("club-next-event", requestedEvent);
+    } catch {
+        /* The shortcut is optional. */
+    }
+}
 const requestedLanguage = new URLSearchParams(location.search).get("lang");
 if (["fr", "ar", "en"].includes(requestedLanguage))
     setLanguage(requestedLanguage);
@@ -765,6 +773,19 @@ function MemberForm({ member, close, saved }) {
         </Modal>
     );
 }
+const eventLanguages = [
+    ["fr", "Français"],
+    ["ar", "العربية"],
+    ["en", "English"],
+];
+
+/** The title and description of an event in a language; French is the fallback. */
+const eventText = (event, language) => ({
+    title: event.translations?.[language]?.title || event.title,
+    description:
+        event.translations?.[language]?.description || event.description,
+});
+
 function EventForm({ event, members, close, saved }) {
     const [selected, setSelected] = useState(
             event?.recipients?.map((x) => x.id) || [],
@@ -773,7 +794,33 @@ function EventForm({ event, members, close, saved }) {
         [busy, setBusy] = useState(false),
         [dateComingSoon, setDateComingSoon] = useState(
             Boolean(event && !event.starts_at),
-        );
+        ),
+        [tab, setTab] = useState("fr"),
+        [texts, setTexts] = useState({
+            fr: {
+                title: event?.title || "",
+                description: event?.description || "",
+            },
+            ar: {
+                title: event?.translations?.ar?.title || "",
+                description: event?.translations?.ar?.description || "",
+            },
+            en: {
+                title: event?.translations?.en?.title || "",
+                description: event?.translations?.en?.description || "",
+            },
+        }),
+        [removedPhotos, setRemovedPhotos] = useState([]),
+        [albums, setAlbums] = useState([]);
+    useEffect(() => {
+        api("admin/site")
+            .then((site) =>
+                setAlbums(site.contents.filter((c) => c.kind === "album")),
+            )
+            .catch(() => setAlbums([]));
+    }, []);
+    const setText = (field, value) =>
+        setTexts({ ...texts, [tab]: { ...texts[tab], [field]: value } });
     const localDate = event?.starts_at
         ? new Date(
               new Date(event.starts_at).getTime() -
@@ -784,9 +831,25 @@ function EventForm({ event, members, close, saved }) {
         : "";
     async function submit(e) {
         e.preventDefault();
+        if (!texts.fr.title.trim() || !texts.fr.description.trim()) {
+            setTab("fr");
+            setError(t("The French title and description are required."));
+            return;
+        }
         setBusy(true);
+        setError("");
         const data = new FormData(e.currentTarget);
+        data.set("title", texts.fr.title);
+        data.set("description", texts.fr.description);
+        for (const code of ["ar", "en"]) {
+            data.set(`translations[${code}][title]`, texts[code].title);
+            data.set(
+                `translations[${code}][description]`,
+                texts[code].description,
+            );
+        }
         selected.forEach((id) => data.append("recipients[]", id));
+        removedPhotos.forEach((id) => data.append("remove_photos[]", id));
         data.set("date_coming_soon", dateComingSoon ? "1" : "0");
         if (dateComingSoon) data.delete("starts_at");
         else
@@ -806,6 +869,9 @@ function EventForm({ event, members, close, saved }) {
             setBusy(false);
         }
     }
+    const keptPhotos = (event?.photos || []).filter(
+        (photo) => !removedPhotos.includes(photo.id),
+    );
     return (
         <Modal
             title={event ? t("Edit the event") : t("Create an event")}
@@ -814,23 +880,54 @@ function EventForm({ event, members, close, saved }) {
             wide
         >
             <form onSubmit={submit}>
+                <div
+                    className="event-languages"
+                    role="group"
+                    aria-label={t("Language")}
+                >
+                    {eventLanguages.map(([code, name]) => (
+                        <button
+                            type="button"
+                            key={code}
+                            aria-pressed={tab === code}
+                            onClick={() => setTab(code)}
+                        >
+                            {name}
+                            <span
+                                className={
+                                    "language-state " +
+                                    (texts[code].title.trim() &&
+                                    texts[code].description.trim()
+                                        ? "is-complete"
+                                        : "is-missing")
+                                }
+                                aria-hidden="true"
+                            />
+                        </button>
+                    ))}
+                </div>
+                <p className="form-help">
+                    {t(
+                        "French is required. Arabic and English fall back to French when left empty.",
+                    )}
+                </p>
                 <label>
                     {t("Event title")}
                     <input
-                        name="title"
-                        defaultValue={event?.title}
+                        value={texts[tab].title}
+                        onChange={(e) => setText("title", e.target.value)}
+                        dir={tab === "ar" ? "rtl" : "ltr"}
                         placeholder={t("e.g. Public speaking workshop")}
-                        required
                         maxLength={150}
                     />
                 </label>
                 <label>
                     {t("Description")}
                     <textarea
-                        name="description"
-                        defaultValue={event?.description}
+                        value={texts[tab].description}
+                        onChange={(e) => setText("description", e.target.value)}
+                        dir={tab === "ar" ? "rtl" : "ltr"}
                         placeholder={t("Tell members what to expect…")}
-                        required
                         maxLength={5000}
                         rows={3}
                     />
@@ -890,6 +987,70 @@ function EventForm({ event, members, close, saved }) {
                         <small>{t("JPG, PNG or WebP · max 5 MB")}</small>
                     </label>
                 </div>
+                <fieldset className="event-gallery">
+                    <legend>{t("Photo gallery")}</legend>
+                    {keptPhotos.length > 0 && (
+                        <ul>
+                            {keptPhotos.map((photo) => (
+                                <li key={photo.id}>
+                                    <img
+                                        src={"/storage/" + photo.path}
+                                        alt=""
+                                    />
+                                    <button
+                                        type="button"
+                                        className="icon-button danger"
+                                        aria-label={t("Remove this photo")}
+                                        onClick={() =>
+                                            setRemovedPhotos([
+                                                ...removedPhotos,
+                                                photo.id,
+                                            ])
+                                        }
+                                    >
+                                        <Trash2 size={15} />
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                    <label>
+                        {t("Add photos")}
+                        <input
+                            name="photos[]"
+                            type="file"
+                            multiple
+                            accept="image/png,image/jpeg,image/webp"
+                        />
+                        <small>
+                            {t(
+                                "JPG, PNG or WebP · max 5 MB each, up to 20 photos",
+                            )}
+                        </small>
+                    </label>
+                </fieldset>
+                <label>
+                    {t("Photo album")}
+                    <span className="muted">{t("(optional)")}</span>
+                    <select
+                        name="album_id"
+                        defaultValue={event?.album_id || ""}
+                    >
+                        <option value="">{t("No album")}</option>
+                        {albums.map((album) => (
+                            <option key={album.id} value={album.id}>
+                                {album.translations.fr?.title ||
+                                    album.translations.en?.title}
+                                {album.published ? "" : " · " + t("Draft")}
+                            </option>
+                        ))}
+                    </select>
+                    <small>
+                        {t(
+                            "Link a past event to its album: the event page shows “See the photos”.",
+                        )}
+                    </small>
+                </label>
                 <label>
                     {t("Who’s invited?")}
                     <small>
@@ -937,6 +1098,16 @@ function EventForm({ event, members, close, saved }) {
                               count: selected.length,
                           })
                         : t("Everyone in the club is invited")}
+                </p>
+                <p className="form-help event-visibility">
+                    <Globe2 size={15} />
+                    {selected.length
+                        ? t(
+                              "Private: only the selected members see this event, in their space.",
+                          )
+                        : t(
+                              "Open: this event also appears on the public website.",
+                          )}
                 </p>
                 {error && <p className="error">{error}</p>}
                 <button className="button primary full" disabled={busy}>
@@ -1596,7 +1767,26 @@ function Countdown({ date }) {
     );
 }
 function Events({ events, admin, edit, remove, book }) {
+    const locale = useLocale();
     const [filter, setFilter] = useState("upcoming");
+    /** Coming from a public event page: scroll to that event once and highlight it. */
+    useEffect(() => {
+        let id = null;
+        try {
+            id = localStorage.getItem("club-next-event");
+            localStorage.removeItem("club-next-event");
+        } catch {
+            /* The shortcut is optional. */
+        }
+        if (!id) return;
+        setFilter("all");
+        const timer = setTimeout(() => {
+            const card = document.getElementById("event-" + id);
+            card?.scrollIntoView({ block: "center", behavior: "smooth" });
+            card?.classList.add("is-highlighted");
+        }, 400);
+        return () => clearTimeout(timer);
+    }, []);
     const visible = events.filter(
         (e) =>
             filter === "all" ||
@@ -1634,12 +1824,16 @@ function Events({ events, admin, edit, remove, book }) {
             {visible.length ? (
                 <div className="events-grid">
                     {visible.map((e, i) => (
-                        <article className="event-card" key={e.id}>
+                        <article
+                            className="event-card"
+                            key={e.id}
+                            id={"event-" + e.id}
+                        >
                             <div className="event-cover">
                                 {e.cover ? (
                                     <img
                                         src={"/storage/" + e.cover}
-                                        alt={e.title}
+                                        alt={eventText(e, locale).title}
                                     />
                                 ) : (
                                     <img
@@ -1674,7 +1868,7 @@ function Events({ events, admin, edit, remove, book }) {
                             </div>
                             <div className="event-body">
                                 <Countdown date={e.starts_at} />
-                                <h2>{e.title}</h2>
+                                <h2>{eventText(e, locale).title}</h2>
                                 <div className="event-meta">
                                     <span>
                                         <Clock3 size={14} />
@@ -1690,7 +1884,7 @@ function Events({ events, admin, edit, remove, book }) {
                                     )}
                                 </div>
                                 <p className="event-description">
-                                    {e.description}
+                                    {eventText(e, locale).description}
                                 </p>
                                 {e.capacity ? (
                                     <div className="capacity">
@@ -1752,7 +1946,12 @@ function Events({ events, admin, edit, remove, book }) {
                                                 onClick={() => remove(e)}
                                                 aria-label={t(
                                                     "Delete {title}",
-                                                    { title: e.title },
+                                                    {
+                                                        title: eventText(
+                                                            e,
+                                                            locale,
+                                                        ).title,
+                                                    },
                                                 )}
                                             >
                                                 <Trash2 size={17} />
@@ -1983,7 +2182,12 @@ function App() {
         ];
     }
     function startPage(user) {
-        const requested = new URLSearchParams(location.search).get("page");
+        let requested = new URLSearchParams(location.search).get("page");
+        try {
+            if (localStorage.getItem("club-next-event")) requested = "events";
+        } catch {
+            /* The shortcut is optional. */
+        }
         const pages = pagesFor(user);
         return pages.includes(requested) ? requested : pages[0];
     }

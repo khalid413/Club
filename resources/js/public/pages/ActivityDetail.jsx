@@ -14,6 +14,7 @@ import { useSite } from "../context";
 import { clubName, reveal } from "../lib";
 import { buildIcs, downloadIcs } from "../ics";
 import SplitHeading from "../components/SplitHeading";
+import Lightbox from "../components/Lightbox";
 import Countdown from "../components/Countdown";
 import ReadMore from "../components/ReadMore";
 import SectionHead from "../components/SectionHead";
@@ -38,9 +39,13 @@ export default function ActivityDetail({ record }) {
     const [copied, setCopied] = useState(false);
     const past = record.starts_at && new Date(record.starts_at) < new Date();
     const time = record.starts_at && displayTime(record.starts_at);
+    const [photo, setPhoto] = useState(null);
+    const eventQuery = record.event_id ? "&event=" + record.event_id : "";
     const takePartLink = data.has_space
-        ? href("/space") + "&page=events"
-        : href("/space") + "&register=1";
+        ? href("/space") + "&page=events" + eventQuery
+        : href("/space") + "&register=1" + eventQuery;
+    const fullyBooked = record.capacity && record.places_left === 0;
+    const photos = record.photos || [];
     const related = list("activity")
         .filter((activity) => activity.id !== record.id && isUpcoming(activity))
         .slice(0, 3);
@@ -90,9 +95,15 @@ export default function ActivityDetail({ record }) {
                         {record.event_id && !past && (
                             <p className="activity-open" {...reveal(1)}>
                                 <Users size={16} aria-hidden="true" />
-                                {tr(
-                                    "Open to every member, no limit on places.",
-                                )}
+                                {record.capacity
+                                    ? fullyBooked
+                                        ? tr("Fully booked")
+                                        : record.places_left +
+                                          " " +
+                                          tr("places left")
+                                    : tr(
+                                          "Open to every member, no limit on places.",
+                                      )}
                             </p>
                         )}
                         <dl className="activity-facts" {...reveal(1)}>
@@ -133,17 +144,22 @@ export default function ActivityDetail({ record }) {
                         )}
                         {!past && (
                             <div className="site-hero-actions" {...reveal(3)}>
-                                <a
-                                    className="site-button white"
-                                    href={takePartLink}
-                                >
-                                    {tr(
-                                        data.has_space
-                                            ? "Reserve in my space"
-                                            : "Join the club",
-                                    )}
-                                    <ArrowRight size={18} aria-hidden="true" />
-                                </a>
+                                {!fullyBooked && (
+                                    <a
+                                        className="site-button white"
+                                        href={takePartLink}
+                                    >
+                                        {tr(
+                                            data.has_space
+                                                ? "Reserve in my space"
+                                                : "Join the club",
+                                        )}
+                                        <ArrowRight
+                                            size={18}
+                                            aria-hidden="true"
+                                        />
+                                    </a>
+                                )}
                                 {record.starts_at && (
                                     <button
                                         type="button"
@@ -231,6 +247,15 @@ export default function ActivityDetail({ record }) {
                                 : "Join the club, then reserve your place from your member space.",
                         )}
                     </p>
+                    {past && record.album_slug && (
+                        <a
+                            className="site-button"
+                            href={href("/albums/" + record.album_slug)}
+                        >
+                            {tr("See the photos")}
+                            <ArrowRight size={16} aria-hidden="true" />
+                        </a>
+                    )}
                     <a
                         className="site-text-link"
                         href={past ? href("/activities") : takePartLink}
@@ -270,6 +295,33 @@ export default function ActivityDetail({ record }) {
                     </div>
                 </aside>
             </section>
+            {photos.length > 0 && (
+                <section className="site-container album-photos">
+                    <h2 className="event-photos-title" {...reveal()}>
+                        {tr("Photos")}
+                    </h2>
+                    <div className="site-gallery">
+                        {photos.map((p, i) => (
+                            <button
+                                key={p.id}
+                                onClick={() => setPhoto(i)}
+                                aria-label={title}
+                                {...reveal(i % 3, "image")}
+                            >
+                                <img src={p.url} alt={title} loading="lazy" />
+                            </button>
+                        ))}
+                    </div>
+                    {photo !== null && (
+                        <Lightbox
+                            photos={photos}
+                            index={photo}
+                            setIndex={setPhoto}
+                            close={() => setPhoto(null)}
+                        />
+                    )}
+                </section>
+            )}
             {related.length > 0 && (
                 <section className="site-band">
                     <div className="site-container site-section">

@@ -58,10 +58,29 @@ class PublicSiteController extends Controller
 
             return $record;
         });
-        $events = ClubEvent::whereNull('capacity')->doesntHave('recipients')->orderByRaw('starts_at IS NULL')->orderBy('starts_at')->get(['id', 'title', 'description', 'location', 'starts_at', 'cover']);
+        $albums = DB::table('site_contents')->where('kind', 'album')->where('published', true)->pluck('slug', 'id');
+        $events = ClubEvent::doesntHave('recipients')->withCount('bookings')->with('photos')->orderByRaw('starts_at IS NULL')->orderBy('starts_at')->get();
         foreach ($events as $event) {
-            $text = ['title' => $event->title, 'summary' => Str::limit($event->description ?? '', 240), 'body' => $event->description ?? ''];
-            $contents->push((object) ['id' => 'event-'.$event->id, 'kind' => 'activity', 'slug' => 'event-'.$event->id, 'event_id' => $event->id, 'starts_at' => $event->starts_at?->toIso8601String(), 'location' => $event->location, 'cover' => $event->cover ? Storage::disk('public')->url($event->cover) : null, 'translations' => ['fr' => $text, 'ar' => $text, 'en' => $text], 'photos' => [], 'published' => true]);
+            $translations = [];
+            foreach (['fr', 'ar', 'en'] as $locale) {
+                $texts = $event->localized($locale);
+                $translations[$locale] = ['title' => $texts['title'], 'summary' => Str::limit($texts['description'], 240), 'body' => $texts['description']];
+            }
+            $contents->push((object) [
+                'id' => 'event-'.$event->id,
+                'kind' => 'activity',
+                'slug' => 'event-'.$event->id,
+                'event_id' => $event->id,
+                'starts_at' => $event->starts_at?->toIso8601String(),
+                'location' => $event->location,
+                'cover' => $event->cover ? Storage::disk('public')->url($event->cover) : null,
+                'capacity' => $event->capacity,
+                'places_left' => $event->capacity ? max(0, $event->capacity - $event->bookings_count) : null,
+                'album_slug' => $albums[$event->album_id] ?? null,
+                'translations' => $translations,
+                'photos' => $event->photos->map(fn ($photo): array => ['id' => 'event-photo-'.$photo->id, 'url' => Storage::disk('public')->url($photo->path), 'captions' => ['fr' => '', 'ar' => '', 'en' => '']])->all(),
+                'published' => true,
+            ]);
         }
 
         return $contents;

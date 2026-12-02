@@ -1533,3 +1533,73 @@ body {
 .countdown.is-soon {
     color: var(--brand);
 }
+.event-languages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.event-languages button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--line, #d6e0ee);
+    border-radius: 999px;
+    background: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+.event-languages button[aria-pressed="true"] {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+}
+.language-state {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+.language-state.is-complete {
+    background: #2fb36d;
+}
+.language-state.is-missing {
+    background: #c3cfe0;
+}
+.event-gallery {
+    border: 1px dashed #c3cfe0;
+    border-radius: 14px;
+    padding: 12px;
+    margin: 0 0 14px;
+}
+.event-gallery ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 8px;
+    list-style: none;
+    padding: 0;
+    margin: 8px 0 12px;
+}
+.event-gallery li {
+    position: relative;
+}
+.event-gallery img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 10px;
+    display: block;
+}
+.event-gallery .icon-button {
+    position: absolute;
+    top: 4px;
+    inset-inline-end: 4px;
+}
+.event-visibility {
+    font-weight: 600;
+}
+.event-card.is-highlighted {
+    outline: 3px solid var(--brand);
+    outline-offset: 4px;
+}

@@ -4084,3 +4084,9 @@ a.next-up:hover {
     align-items: center;
     gap: 12px 24px;
 }
+.event-photos-title {
+    margin: 0 0 20px;
+}
+.activity-invitation .site-button {
+    margin-bottom: 14px;
+}

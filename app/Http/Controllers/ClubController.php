@@ -14,6 +14,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -115,7 +116,7 @@ class ClubController extends Controller
 
     public function events(Request $r)
     {
-        $q = ClubEvent::withCount('bookings')->with('recipients:id,name')->withExists(['bookings as booked' => fn ($q) => $q->where('users.id', $r->user()->id)]);
+        $q = ClubEvent::withCount('bookings')->with('recipients:id,name', 'photos')->withExists(['bookings as booked' => fn ($q) => $q->where('users.id', $r->user()->id)]);
         if ($r->user()->role !== 'admin') {
             $q->visibleTo($r->user());
         }
@@ -132,12 +133,17 @@ class ClubController extends Controller
     public function saveEvent(Request $r, ?ClubEvent $event = null)
     {
         $dateComingSoon = $r->boolean('date_coming_soon');
-        $data = $r->validate(['title' => 'required|string|max:150', 'description' => 'required|string|max:5000', 'location' => 'nullable|string|max:200', 'date_coming_soon' => 'nullable|boolean', 'starts_at' => $dateComingSoon ? 'nullable' : 'required|date', 'capacity' => 'nullable|integer|min:1|max:100000', 'cover' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120', 'recipients' => 'nullable|array', 'recipients.*' => ['integer', Rule::exists('users', 'id')->where('role', 'member')->where('status', 'active')]]);
+        $data = $r->validate(['title' => 'required|string|max:150', 'description' => 'required|string|max:5000', 'location' => 'nullable|string|max:200', 'date_coming_soon' => 'nullable|boolean', 'starts_at' => $dateComingSoon ? 'nullable' : 'required|date', 'capacity' => 'nullable|integer|min:1|max:100000', 'cover' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120', 'translations' => 'nullable|array:ar,en', 'translations.*' => 'nullable|array:title,description', 'translations.*.title' => 'nullable|string|max:150', 'translations.*.description' => 'nullable|string|max:5000', 'album_id' => ['nullable', Rule::exists('site_contents', 'id')->where('kind', 'album')], 'photos' => 'nullable|array|max:20', 'photos.*' => 'image|mimes:jpg,jpeg,png,webp|max:5120', 'remove_photos' => 'nullable|array', 'remove_photos.*' => 'integer', 'recipients' => 'nullable|array', 'recipients.*' => ['integer', Rule::exists('users', 'id')->where('role', 'member')->where('status', 'active')]]);
         unset($data['date_coming_soon']);
         $data['starts_at'] = $dateComingSoon ? null : Carbon::parse($data['starts_at'])->setTimezone(config('app.timezone'));
         $previousDate = $event?->starts_at;
         $recipients = $data['recipients'] ?? [];
         unset($data['recipients']);
+        $translations = collect($data['translations'] ?? [])->map(fn (array $texts): array => array_filter(array_map(fn (?string $text): string => trim((string) $text), $texts)))->filter()->all();
+        $data['translations'] = $translations ?: null;
+        $newPhotos = $r->file('photos', []);
+        $removedPhotos = $data['remove_photos'] ?? [];
+        unset($data['photos'], $data['remove_photos']);
         if ($r->hasFile('cover')) {
             $data['cover'] = $r->file('cover')->store('events', 'public');
         } else {
@@ -146,7 +152,8 @@ class ClubController extends Controller
 
         $created = $event === null;
         $previousRecipients = $event ? $event->recipients()->pluck('users.id') : collect();
-        $saved = DB::transaction(function () use ($event, $data, $recipients) {
+        $removedFiles = [];
+        $saved = DB::transaction(function () use ($event, $data, $recipients, $newPhotos, $removedPhotos, &$removedFiles) {
             if ($event) {
                 $event = ClubEvent::lockForUpdate()->findOrFail($event->id);
                 abort_if(! empty($data['capacity']) && $data['capacity'] < $event->bookings()->count(), 422, 'Capacity cannot be lower than existing bookings.');
@@ -155,6 +162,12 @@ class ClubController extends Controller
                 $event = ClubEvent::create($data);
             }
             $event->recipients()->sync($recipients);
+            $removedFiles = $event->photos()->whereIn('id', $removedPhotos)->pluck('path')->all();
+            $event->photos()->whereIn('id', $removedPhotos)->delete();
+            $position = (int) $event->photos()->max('position');
+            foreach ($newPhotos as $photo) {
+                $event->photos()->create(['path' => $photo->store('events', 'public'), 'position' => ++$position]);
+            }
             if ($recipients) {
                 $remove = $event->bookings()->whereNotIn('users.id', $recipients)->pluck('users.id');
                 $event->bookings()->detach($remove);
@@ -162,6 +175,7 @@ class ClubController extends Controller
 
             return $event;
         });
+        Storage::disk('public')->delete($removedFiles);
         $upcoming = $saved->starts_at === null || $saved->starts_at->isFuture();
         $dateAnnounced = ! $created && $previousDate === null && $saved->starts_at?->isFuture();
         $invitation = $recipients !== [];
@@ -181,7 +195,9 @@ class ClubController extends Controller
 
     public function deleteEvent(ClubEvent $event)
     {
+        $files = $event->photos()->pluck('path')->all();
         $event->delete();
+        Storage::disk('public')->delete($files);
 
         return ['ok' => true];
     }
