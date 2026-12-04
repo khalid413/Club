@@ -13,8 +13,10 @@ use App\Notifications\EventPublished;
 use App\Notifications\MembershipRequested;
 use App\Notifications\PasswordChanged;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -31,10 +33,11 @@ class ClubController extends Controller
     {
         $data = $r->validate(['name' => 'required|string|max:120', 'email' => 'required|email|max:255|unique:users', 'phone' => ['required', 'regex:/^\+?[0-9]{8,15}$/', 'unique:users'], 'photo' => 'required|image|mimes:jpg,jpeg,png,webp|max:4096']);
         $data['photo'] = $r->file('photo')->store('members', 'public');
-        $user = User::create([...$data, 'password' => Str::random(40), 'qr_token' => (string) Str::uuid()]);
+        $claim = Str::random(40);
+        $user = User::create([...$data, 'password' => Str::random(40), 'qr_token' => (string) Str::uuid(), 'claim_hash' => hash('sha256', $claim)]);
         ClubNotifier::send(ClubNotifier::administrators(), new MembershipRequested($user));
 
-        return response()->json(['ticket' => $user->ticket()], 201);
+        return response()->json(['ticket' => $user->ticket(), 'claim' => $claim], 201);
     }
 
     public function login(Request $r)
@@ -126,6 +129,10 @@ class ClubController extends Controller
         } else {
             $data['password_changed_at'] = null;
         }
+        if ($approving) {
+            $data['welcome_password'] = Crypt::encryptString($temporaryPassword);
+            $data['welcome_password_expires_at'] = now()->addDay();
+        }
         $user->update($data);
         if ($approving) {
             $this->sendWelcome($user, $temporaryPassword);
@@ -150,16 +157,26 @@ class ClubController extends Controller
     }
 
     /**
-     * Lets the waiting applicant's ticket page know whether the request was approved.
-     *
-     * @return array{status: string}
+     * Lets the waiting applicant's ticket page know whether the request was approved. When it was,
+     * and the caller holds the private claim code given at registration (never part of the QR),
+     * the encrypted first password is handed over once and then erased.
      */
-    public function ticketStatus(Request $r): array
+    public function ticketStatus(Request $r): JsonResponse
     {
-        $data = $r->validate(['token' => 'required|uuid']);
+        $data = $r->validate(['token' => 'required|uuid', 'claim' => 'nullable|string|max:100']);
         $user = User::where('qr_token', $data['token'])->where('role', 'member')->first();
+        $status = $user ? ($user->status === 'active' && ! $user->banned_at ? 'active' : 'pending') : 'gone';
+        $payload = ['status' => $status];
 
-        return ['status' => $user ? ($user->status === 'active' && ! $user->banned_at ? 'active' : 'pending') : 'gone'];
+        $claimed = $user && filled($data['claim'] ?? null) && $user->claim_hash && hash_equals($user->claim_hash, hash('sha256', $data['claim']));
+        if ($status === 'active' && $claimed && $user->welcome_password && $user->welcome_password_expires_at?->isFuture()) {
+            $payload += ['email' => $user->email, 'password' => Crypt::decryptString($user->welcome_password)];
+        }
+        if ($status === 'active' && $user->welcome_password) {
+            $user->forceFill(['welcome_password' => null, 'welcome_password_expires_at' => null, 'claim_hash' => null])->save();
+        }
+
+        return response()->json($payload)->header('Cache-Control', 'no-store, private');
     }
 
     /**

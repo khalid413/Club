@@ -13,11 +13,11 @@ class User extends Authenticatable
 
     protected $guarded = ['id'];
 
-    protected $hidden = ['password', 'remember_token', 'qr_token'];
+    protected $hidden = ['password', 'remember_token', 'qr_token', 'claim_hash', 'welcome_password', 'welcome_password_expires_at'];
 
     protected function casts(): array
     {
-        return ['password' => 'hashed'];
+        return ['password' => 'hashed', 'welcome_password_expires_at' => 'datetime'];
     }
 
     public function ticket(): array

@@ -4,6 +4,7 @@ import {
     ArrowRight,
     Check,
     CheckCircle2,
+    Copy,
     Globe2,
     Lock,
     Mail,
@@ -53,6 +54,8 @@ export default function Auth({ onLogin, api, Brand, TicketCard }) {
     const [capsLock, setCapsLock] = useState(false);
     const [welcome, setWelcome] = useState(null);
     const [approved, setApproved] = useState(false);
+    const [credentials, setCredentials] = useState(null);
+    const [copied, setCopied] = useState(false);
     const [fullName, setFullName] = useState("");
     const [email, setEmail] = useState("");
     const [phone, setPhone] = useState("");
@@ -74,11 +77,23 @@ export default function Auth({ onLogin, api, Brand, TicketCard }) {
         const check = () =>
             api("ticket-status", {
                 method: "POST",
-                body: { token: ticket.token },
+                body: {
+                    token: ticket.token,
+                    claim: localStorage.getItem("gather-pending-claim"),
+                },
             })
                 .then((data) => {
                     if (!live) return;
-                    if (data.status === "active") setApproved(true);
+                    if (data.status === "active") {
+                        if (data.password) {
+                            setCredentials({
+                                email: data.email,
+                                password: data.password,
+                            });
+                            localStorage.removeItem("gather-pending-claim");
+                        }
+                        setApproved(true);
+                    }
                     if (data.status === "gone") {
                         localStorage.removeItem("gather-pending-ticket");
                         setTicket(null);
@@ -180,6 +195,7 @@ export default function Auth({ onLogin, api, Brand, TicketCard }) {
                     "gather-pending-ticket",
                     JSON.stringify(data.ticket),
                 );
+                localStorage.setItem("gather-pending-claim", data.claim);
             } else {
                 const data = await api("login", {
                     method: "POST",
@@ -299,14 +315,76 @@ export default function Auth({ onLogin, api, Brand, TicketCard }) {
                                     ? t("Welcome! Your request is approved")
                                     : t("Request sent")}
                             </h1>
-                            {approved ? (
+                            {approved && (
                                 <p className="approved-note" role="status">
-                                    {t(
-                                        "Your account is active. Check your email for your password, then sign in.",
-                                    )}
+                                    {credentials
+                                        ? t(
+                                              "Your account is active. Here are your login details. They were also emailed to you.",
+                                          )
+                                        : t(
+                                              "Your account is active. Check your email for your password, then sign in.",
+                                          )}
                                 </p>
+                            )}
+                            {credentials ? (
+                                <div className="credentials-card">
+                                    <dl>
+                                        <div>
+                                            <dt>{t("Email")}</dt>
+                                            <dd dir="ltr">
+                                                {credentials.email}
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt>{t("Temporary password")}</dt>
+                                            <dd
+                                                dir="ltr"
+                                                className="credentials-password"
+                                            >
+                                                {credentials.password}
+                                            </dd>
+                                        </div>
+                                    </dl>
+                                    <button
+                                        type="button"
+                                        className="button secondary full"
+                                        onClick={async () => {
+                                            try {
+                                                await navigator.clipboard.writeText(
+                                                    credentials.email +
+                                                        "\n" +
+                                                        credentials.password,
+                                                );
+                                                setCopied(true);
+                                                setTimeout(
+                                                    () => setCopied(false),
+                                                    2500,
+                                                );
+                                            } catch {
+                                                setCopied(false);
+                                            }
+                                        }}
+                                    >
+                                        {copied ? (
+                                            <Check size={16} />
+                                        ) : (
+                                            <Copy size={16} />
+                                        )}{" "}
+                                        {copied
+                                            ? t("Copied")
+                                            : t("Copy login and password")}
+                                    </button>
+                                    <p className="credentials-hint">
+                                        {t(
+                                            "Shown once, only on this device. You can change the password after signing in.",
+                                        )}
+                                    </p>
+                                </div>
                             ) : (
-                                <TicketCard ticket={ticket} pending />
+                                <TicketCard
+                                    ticket={ticket}
+                                    pending={!approved}
+                                />
                             )}
                             <button
                                 className={
@@ -651,6 +729,9 @@ export default function Auth({ onLogin, api, Brand, TicketCard }) {
                                             <PasswordInput
                                                 label={t("Password")}
                                                 name="password"
+                                                defaultValue={
+                                                    credentials?.password
+                                                }
                                                 autoComplete="current-password"
                                                 placeholder={t(
                                                     "Enter your password",

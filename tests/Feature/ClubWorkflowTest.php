@@ -60,6 +60,36 @@ class ClubWorkflowTest extends TestCase
         $this->postJson('/api/login', ['login' => 'kenza@example.com', 'password' => $password])->assertOk();
     }
 
+    public function test_the_approved_applicant_receives_the_password_once_and_only_with_the_private_claim(): void
+    {
+        Mail::fake();
+        $this->withoutDefer();
+        Storage::fake('public');
+        $registered = $this->postJson('/api/register', ['name' => 'Salma Idrissi', 'email' => 'salma@example.com', 'phone' => '+212644444444', 'photo' => UploadedFile::fake()->image('salma.jpg')])->assertCreated();
+        $ticket = $registered->json('ticket');
+        $claim = $registered->json('claim');
+        $this->assertArrayNotHasKey('claim', $ticket);
+        $member = User::where('email', 'salma@example.com')->firstOrFail();
+        $this->postJson('/api/ticket-status', ['token' => $ticket['token'], 'claim' => $claim])->assertOk()->assertJsonMissingPath('password');
+
+        $password = $this->actingAs($this->member(['role' => 'admin']))->patchJson('/api/admin/users/'.$member->id, ['status' => 'active'])->json('temporary_password');
+        $this->assertStringNotContainsString($password, (string) $member->fresh()->welcome_password);
+        $this->app['auth']->forgetGuards();
+
+        $this->postJson('/api/ticket-status', ['token' => $ticket['token'], 'claim' => 'wrong'])->assertOk()->assertJsonPath('status', 'active')->assertJsonMissingPath('password');
+        $this->assertNull($member->fresh()->welcome_password);
+
+        $second = $this->postJson('/api/register', ['name' => 'Omar Tazi', 'email' => 'omar@example.com', 'phone' => '+212655555555', 'photo' => UploadedFile::fake()->image('omar.jpg')])->assertCreated();
+        $omar = User::where('email', 'omar@example.com')->firstOrFail();
+        $omarPassword = $this->actingAs($this->member(['role' => 'admin']))->patchJson('/api/admin/users/'.$omar->id, ['status' => 'active'])->json('temporary_password');
+        $this->app['auth']->forgetGuards();
+
+        $this->postJson('/api/ticket-status', ['token' => $second->json('ticket.token'), 'claim' => $second->json('claim')])
+            ->assertOk()->assertJsonPath('email', 'omar@example.com')->assertJsonPath('password', $omarPassword)
+            ->assertHeader('Cache-Control');
+        $this->postJson('/api/ticket-status', ['token' => $second->json('ticket.token'), 'claim' => $second->json('claim')])->assertOk()->assertJsonMissingPath('password');
+    }
+
     public function test_a_membership_request_can_be_refused_and_the_person_can_apply_again(): void
     {
         Storage::fake('public');

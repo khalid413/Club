@@ -761,6 +761,16 @@ export const messages = {
         "نسخ المعرّف وكلمة المرور",
     ],
     Copied: ["Copié", "تم النسخ"],
+    "Your account is active. Here are your login details. They were also emailed to you.":
+        [
+            "Votre compte est actif. Voici vos identifiants. Ils vous ont aussi été envoyés par e-mail.",
+            "حسابك مفعّل. هذه بيانات الدخول الخاصة بك، وقد أُرسلت إليك أيضاً بالبريد.",
+        ],
+    "Shown once, only on this device. You can change the password after signing in.":
+        [
+            "Affiché une seule fois, uniquement sur cet appareil. Vous pourrez changer le mot de passe après connexion.",
+            "تظهر مرة واحدة فقط على هذا الجهاز. يمكنك تغيير كلمة المرور بعد تسجيل الدخول.",
+        ],
     "Search events…": ["Rechercher un événement…", "ابحث عن فعالية…"],
     "Search members…": ["Rechercher un membre…", "ابحث عن عضو…"],
     "Search members": ["Rechercher des membres", "البحث عن الأعضاء"],

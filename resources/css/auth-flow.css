@@ -456,3 +456,39 @@
     line-height: 1.6;
     text-align: center;
 }
+
+/* The first login details, handed to the approved applicant once. */
+.credentials-card {
+    margin: 0 0 18px;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid #d8e4f3;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(20, 50, 100, 0.08);
+}
+.credentials-card dl {
+    display: grid;
+    gap: 12px;
+    margin: 0 0 14px;
+}
+.credentials-card dt {
+    color: #4f6280;
+    font-size: 12px;
+}
+.credentials-card dd {
+    margin: 2px 0 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.credentials-card .credentials-password {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 22px;
+    letter-spacing: 0.08em;
+    user-select: all;
+}
+.credentials-hint {
+    margin: 12px 0 0;
+    color: #4f6280;
+    font-size: 12.5px;
+    text-align: center;
+}
