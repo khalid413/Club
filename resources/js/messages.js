@@ -719,6 +719,36 @@ export const messages = {
     "Your community": ["Votre communauté", "مجتمعك"],
     "Scan ticket": ["Scanner une carte", "مسح البطاقة"],
     "No matching events": ["Aucun événement trouvé", "لا توجد فعاليات مطابقة"],
+    "Account activated. The member received an email with their login and password: {password}":
+        [
+            "Compte activé. Le membre a reçu un e-mail avec son identifiant et son mot de passe : {password}",
+            "تم تفعيل الحساب. تلقى العضو رسالة بريد بمعرّفه وكلمة مروره: {password}",
+        ],
+    "Review their details, then approve. They get an email with their login.": [
+        "Vérifiez leurs informations, puis approuvez. Ils reçoivent un e-mail avec leur identifiant.",
+        "راجع بياناتهم ثم وافق. سيتلقون رسالة بريد بمعرّف الدخول.",
+    ],
+    "First password (optional)": [
+        "Premier mot de passe (facultatif)",
+        "كلمة المرور الأولى (اختياري)",
+    ],
+    "Leave empty to generate one": [
+        "Laisser vide pour en générer un",
+        "اتركه فارغاً لإنشاء واحدة",
+    ],
+    "The member receives a welcome email with their login and password.": [
+        "Le membre reçoit un e-mail de bienvenue avec son identifiant et son mot de passe.",
+        "يتلقى العضو رسالة ترحيب بالبريد تتضمن معرّفه وكلمة مروره.",
+    ],
+    "Welcome! Your request is approved": [
+        "Bienvenue ! Votre demande est approuvée",
+        "مرحباً بك! تمت الموافقة على طلبك",
+    ],
+    "Your account is active. Check your email for your password, then sign in.":
+        [
+            "Votre compte est actif. Consultez votre e-mail pour votre mot de passe, puis connectez-vous.",
+            "حسابك مفعّل. تحقق من بريدك الإلكتروني للحصول على كلمة المرور ثم سجّل الدخول.",
+        ],
     "Search events…": ["Rechercher un événement…", "ابحث عن فعالية…"],
     "Search members…": ["Rechercher un membre…", "ابحث عن عضو…"],
     "Search members": ["Rechercher des membres", "البحث عن الأعضاء"],

@@ -15,6 +15,7 @@ Route::prefix('api')->group(function () {
     Route::get('public/site', [Site::class, 'index']);
     Route::get('public/news/{slug}/comments', [Comments::class, 'index'])->where('slug', '[a-z0-9-]+');
     Route::post('register', [C::class, 'register'])->middleware('throttle:5,1');
+    Route::post('ticket-status', [C::class, 'ticketStatus'])->middleware('throttle:30,1');
     Route::post('login', [C::class, 'login'])->middleware('throttle:10,1');
     Route::middleware(['auth', ActiveMember::class])->group(function () {
         Route::get('me', [C::class, 'me']);

@@ -52,6 +52,7 @@ export default function Auth({ onLogin, api, Brand, TicketCard }) {
     const [login, setLogin] = useState("");
     const [capsLock, setCapsLock] = useState(false);
     const [welcome, setWelcome] = useState(null);
+    const [approved, setApproved] = useState(false);
     const [fullName, setFullName] = useState("");
     const [email, setEmail] = useState("");
     const [phone, setPhone] = useState("");
@@ -65,6 +66,34 @@ export default function Auth({ onLogin, api, Brand, TicketCard }) {
         : phonePattern.test(compactPhone(login));
     const emailValid = emailPattern.test(email.trim());
     const phoneValid = phonePattern.test(compactPhone(phone));
+
+    /* While the request waits, ask the server now and then whether it was approved. */
+    useEffect(() => {
+        if (!ticket || approved) return;
+        let live = true;
+        const check = () =>
+            api("ticket-status", {
+                method: "POST",
+                body: { token: ticket.token },
+            })
+                .then((data) => {
+                    if (!live) return;
+                    if (data.status === "active") setApproved(true);
+                    if (data.status === "gone") {
+                        localStorage.removeItem("gather-pending-ticket");
+                        setTicket(null);
+                    }
+                })
+                .catch(() => {});
+        check();
+        const timer = setInterval(check, 8000);
+        document.addEventListener("visibilitychange", check);
+        return () => {
+            live = false;
+            clearInterval(timer);
+            document.removeEventListener("visibilitychange", check);
+        };
+    }, [ticket, approved]);
 
     /* Each step starts with its first field ready to type in. */
     useEffect(() => {
@@ -265,19 +294,44 @@ export default function Auth({ onLogin, api, Brand, TicketCard }) {
                             <div className="sent-mark" aria-hidden="true">
                                 <CheckCircle2 size={34} />
                             </div>
-                            <h1 className="sent-title">{t("Request sent")}</h1>
-                            <TicketCard ticket={ticket} pending />
+                            <h1 className="sent-title">
+                                {approved
+                                    ? t("Welcome! Your request is approved")
+                                    : t("Request sent")}
+                            </h1>
+                            {approved ? (
+                                <p className="approved-note" role="status">
+                                    {t(
+                                        "Your account is active. Check your email for your password, then sign in.",
+                                    )}
+                                </p>
+                            ) : (
+                                <TicketCard ticket={ticket} pending />
+                            )}
                             <button
-                                className="text-button full"
+                                className={
+                                    approved
+                                        ? "button primary full"
+                                        : "text-button full"
+                                }
                                 onClick={() =>
                                     leave(() => {
+                                        if (approved) {
+                                            localStorage.removeItem(
+                                                "gather-pending-ticket",
+                                            );
+                                            setLogin(ticket.email);
+                                            setApproved(false);
+                                        }
                                         setTicket(null);
                                         setRegister(false);
-                                        setStep(0);
+                                        setStep(approved ? 1 : 0);
                                     })
                                 }
                             >
-                                {t("Already activated? Sign in")}{" "}
+                                {approved
+                                    ? t("Sign in")
+                                    : t("Already activated? Sign in")}{" "}
                                 <ArrowRight size={16} />
                             </button>
                             <button
@@ -341,7 +395,11 @@ export default function Auth({ onLogin, api, Brand, TicketCard }) {
                                     ))}
                                 </ol>
                             )}
-                            <p className="flow-announce" role="status" aria-live="polite">
+                            <p
+                                className="flow-announce"
+                                role="status"
+                                aria-live="polite"
+                            >
                                 {register
                                     ? `${t("Step {current} of {total}", { current: step + 1, total: 3 })}: ${t(registerSteps[step])}`
                                     : ""}

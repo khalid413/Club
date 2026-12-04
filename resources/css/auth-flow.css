@@ -446,3 +446,13 @@
     clip-path: inset(50%);
     white-space: nowrap;
 }
+
+.approved-note {
+    margin: 0 0 18px;
+    padding: 14px 16px;
+    background: #e8f6ee;
+    border-radius: 10px;
+    color: #17603a;
+    line-height: 1.6;
+    text-align: center;
+}

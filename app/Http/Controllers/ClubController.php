@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\MembershipApproved;
 use App\Models\Absence;
 use App\Models\ClubEvent;
 use App\Models\Meeting;
@@ -16,9 +17,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Throwable;
+
+use function Illuminate\Support\defer;
 
 class ClubController extends Controller
 {
@@ -109,19 +114,52 @@ class ClubController extends Controller
         abort_if($user->role === 'admin', 403);
         abort_if($user->banned_at, 422, 'Reactivate this member from Jail first.');
         $data = $r->validate(['name' => 'sometimes|required|string|max:120', 'email' => ['sometimes', 'required', 'email', Rule::unique('users')->ignore($user->id)], 'phone' => ['sometimes', 'required', 'regex:/^\+?[0-9]{8,15}$/', Rule::unique('users')->ignore($user->id)], 'status' => ['sometimes', Rule::in(['active', 'suspended'])], 'password' => 'nullable|string|min:8|max:128']);
-        if ($user->status === 'pending') {
-            // A request becomes a member only when the administrator approves it with a first password.
-            $r->validate(['password' => 'required|string|min:8|max:128']);
+        $approving = $user->status === 'pending';
+        if ($approving) {
+            // A request becomes a member when the administrator approves it; without a typed password one is generated.
             $data['status'] = 'active';
+            $data['password'] = $data['password'] ?? Str::password(10, symbols: false);
         }
+        $temporaryPassword = $data['password'] ?? null;
         if (empty($data['password'])) {
             unset($data['password']);
         } else {
             $data['password_changed_at'] = null;
         }
         $user->update($data);
+        if ($approving) {
+            $this->sendWelcome($user, $temporaryPassword);
+            $user->setAttribute('temporary_password', $temporaryPassword);
+        }
 
         return $user;
+    }
+
+    /**
+     * Emails the new member their login and first password after the response, so a mail failure never blocks the approval.
+     */
+    private function sendWelcome(User $user, string $temporaryPassword): void
+    {
+        defer(function () use ($user, $temporaryPassword): void {
+            try {
+                Mail::to($user->email)->send(new MembershipApproved($user, $temporaryPassword));
+            } catch (Throwable $exception) {
+                report($exception);
+            }
+        });
+    }
+
+    /**
+     * Lets the waiting applicant's ticket page know whether the request was approved.
+     *
+     * @return array{status: string}
+     */
+    public function ticketStatus(Request $r): array
+    {
+        $data = $r->validate(['token' => 'required|uuid']);
+        $user = User::where('qr_token', $data['token'])->where('role', 'member')->first();
+
+        return ['status' => $user ? ($user->status === 'active' && ! $user->banned_at ? 'active' : 'pending') : 'gone'];
     }
 
     /**

@@ -444,14 +444,17 @@ function MemberForm({ member, close, saved, refuse }) {
         e.preventDefault();
         setBusy(true);
         try {
-            await api("admin/users/" + member.id, {
+            const fields = Object.fromEntries(new FormData(e.currentTarget));
+            if (pending && !fields.password) delete fields.password;
+            const result = await api("admin/users/" + member.id, {
                 method: "PATCH",
-                body: Object.fromEntries(new FormData(e.currentTarget)),
+                body: fields,
             });
             saved(
                 pending
                     ? t(
-                          "Account activated. Give the member their login and password.",
+                          "Account activated. The member received an email with their login and password: {password}",
+                          { password: result.temporary_password },
                       )
                     : t("Member updated."),
             );
@@ -470,7 +473,9 @@ function MemberForm({ member, close, saved, refuse }) {
             }
             subtitle={
                 pending
-                    ? t("Review their details and set their first password.")
+                    ? t(
+                          "Review their details, then approve. They get an email with their login.",
+                      )
                     : t("Manage contact details and account access.")
             }
             close={close}
@@ -512,19 +517,24 @@ function MemberForm({ member, close, saved, refuse }) {
                 <PasswordInput
                     label={
                         pending
-                            ? t("First password")
+                            ? t("First password (optional)")
                             : t("Reset password (optional)")
                     }
                     name="password"
                     minLength={8}
                     maxLength={128}
-                    required={pending}
                     autoComplete="new-password"
-                    placeholder={t("At least 8 characters")}
+                    placeholder={
+                        pending
+                            ? t("Leave empty to generate one")
+                            : t("At least 8 characters")
+                    }
                 />
                 <p className="form-help">
                     {t(
-                        "Share the email or phone and password directly with the member.",
+                        pending
+                            ? "The member receives a welcome email with their login and password."
+                            : "Share the email or phone and password directly with the member.",
                     )}
                 </p>
                 {!pending && (
@@ -2463,7 +2473,9 @@ function App() {
                             />
                         )}
                         {page === "complaints" && (
-                            <Complaints {...{ api, admin: operator, events, liveTick }} />
+                            <Complaints
+                                {...{ api, admin: operator, events, liveTick }}
+                            />
                         )}
                         {page === "events" && (
                             <Events
@@ -2580,7 +2592,9 @@ function App() {
                             }}
                         >
                             <Icon size={20} />
-                            <span>{id === "requests" ? t("Requests") : label}</span>
+                            <span>
+                                {id === "requests" ? t("Requests") : label}
+                            </span>
                         </button>
                     ))}
                 </div>

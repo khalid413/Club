@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Mail\MembershipApproved;
 use App\Models\ClubEvent;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -31,7 +33,6 @@ class ClubWorkflowTest extends TestCase
         $this->actingAs($admin);
         $this->postJson('/api/admin/scan', ['code' => json_encode($response->json('ticket')), 'mode' => 'activation'])->assertOk()->assertJsonPath('user.id', $member->id);
         $this->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertStatus(422);
-        $this->patchJson('/api/admin/users/'.$member->id, ['status' => 'active'])->assertStatus(422);
         $this->patchJson('/api/admin/users/'.$member->id, ['status' => 'active', 'password' => 'FirstPassword123'])->assertOk();
         $this->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertOk()->assertJsonPath('duplicate', false);
         $this->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertOk()->assertJsonPath('duplicate', true);
@@ -39,6 +40,24 @@ class ClubWorkflowTest extends TestCase
         $this->getJson('/api/admin/attendance?date='.now()->toDateString().'&month='.now()->format('Y-m'))->assertOk()->assertJsonCount(1, 'rows');
         $this->postJson('/api/logout')->assertOk();
         $this->postJson('/api/login', ['login' => $member->phone, 'password' => 'FirstPassword123'])->assertOk()->assertJsonPath('user.id', $member->id);
+    }
+
+    public function test_approving_without_a_password_generates_one_and_emails_the_welcome(): void
+    {
+        Mail::fake();
+        $this->withoutDefer();
+        Storage::fake('public');
+        $ticket = $this->postJson('/api/register', ['name' => 'Kenza Ouali', 'email' => 'kenza@example.com', 'phone' => '+212633333333', 'photo' => UploadedFile::fake()->image('kenza.jpg')])->assertCreated()->json('ticket');
+        $member = User::where('email', 'kenza@example.com')->firstOrFail();
+        $this->postJson('/api/ticket-status', ['token' => $ticket['token']])->assertOk()->assertJsonPath('status', 'pending');
+
+        $response = $this->actingAs($this->member(['role' => 'admin']))->patchJson('/api/admin/users/'.$member->id, ['status' => 'active'])->assertOk();
+        $password = $response->json('temporary_password');
+        $this->assertSame(10, strlen($password));
+        Mail::assertSent(MembershipApproved::class, fn (MembershipApproved $mail): bool => $mail->hasTo('kenza@example.com') && $mail->temporaryPassword === $password);
+        $this->app['auth']->forgetGuards();
+        $this->postJson('/api/ticket-status', ['token' => $ticket['token']])->assertOk()->assertJsonPath('status', 'active');
+        $this->postJson('/api/login', ['login' => 'kenza@example.com', 'password' => $password])->assertOk();
     }
 
     public function test_a_membership_request_can_be_refused_and_the_person_can_apply_again(): void
