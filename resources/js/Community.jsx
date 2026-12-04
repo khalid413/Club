@@ -691,6 +691,86 @@ export function UsersPage({ members, changeRole, edit, busy }) {
         </section>
     );
 }
+const eventLabel = (event) =>
+    (event.starts_at
+        ? new Date(event.starts_at).toLocaleDateString(localeTag(), {
+              day: "numeric",
+              month: "short",
+          }) + " · "
+        : "") + event.title;
+
+/** One field that is both the search box and the list: type to filter, tap to choose. */
+function EventPicker({ events, value, onChange }) {
+    const [query, setQuery] = useState(""),
+        [open, setOpen] = useState(false);
+    const selected = events.find((event) => String(event.id) === String(value));
+    const needle = query.trim().toLowerCase();
+    const shown = events.filter((event) =>
+        eventLabel(event).toLowerCase().includes(needle),
+    );
+    const general = t("The club in general");
+    const choose = (id) => {
+        onChange(id);
+        setQuery("");
+        setOpen(false);
+    };
+    return (
+        <div className="event-picker">
+            <label htmlFor="feedback-event">{t("About")}</label>
+            <input
+                id="feedback-event"
+                role="combobox"
+                aria-expanded={open}
+                aria-controls="feedback-event-list"
+                aria-autocomplete="list"
+                autoComplete="off"
+                value={open ? query : selected ? eventLabel(selected) : general}
+                placeholder={selected ? eventLabel(selected) : general}
+                onFocus={() => setOpen(true)}
+                onBlur={() => setOpen(false)}
+                onChange={(e) => {
+                    setQuery(e.target.value);
+                    setOpen(true);
+                }}
+                onKeyDown={(e) => {
+                    if (e.key === "Escape") setOpen(false);
+                }}
+            />
+            {open && (
+                <ul id="feedback-event-list" role="listbox">
+                    {(!needle || general.toLowerCase().includes(needle)) && (
+                        <li
+                            role="option"
+                            aria-selected={!value}
+                            onMouseDown={(e) => {
+                                e.preventDefault();
+                                choose("");
+                            }}
+                        >
+                            {general}
+                        </li>
+                    )}
+                    {shown.map((event) => (
+                        <li
+                            key={event.id}
+                            role="option"
+                            aria-selected={String(event.id) === String(value)}
+                            onMouseDown={(e) => {
+                                e.preventDefault();
+                                choose(String(event.id));
+                            }}
+                        >
+                            {eventLabel(event)}
+                        </li>
+                    ))}
+                    {!shown.length && needle && (
+                        <li className="is-empty">{t("No matching events")}</li>
+                    )}
+                </ul>
+            )}
+        </div>
+    );
+}
 export function Complaints({ api, admin, events, liveTick = 0 }) {
     const [rows, setRows] = useState([]),
         [error, setError] = useState(""),
@@ -698,6 +778,19 @@ export function Complaints({ api, admin, events, liveTick = 0 }) {
         [loaded, setLoaded] = useState(false);
     const [form, setForm] = useState({ subject: "", body: "", event_id: "" }),
         [responses, setResponses] = useState({});
+    /* Events stay listed for 48 hours after they start, newest first; events without a date stay too. */
+    const recentEvents = events
+        .filter(
+            (event) =>
+                !event.starts_at ||
+                Date.now() - new Date(event.starts_at).getTime() < 48 * 36e5 ||
+                String(event.id) === String(form.event_id),
+        )
+        .sort(
+            (a, b) =>
+                (b.starts_at ? new Date(b.starts_at) : Infinity) -
+                (a.starts_at ? new Date(a.starts_at) : Infinity),
+        );
     async function load() {
         const data = await api("complaints");
         setRows(data);
@@ -735,27 +828,13 @@ export function Complaints({ api, admin, events, liveTick = 0 }) {
                 <section className="panel community-card">
                     <h2>{t("Send feedback")}</h2>
                     <form className="community-form" onSubmit={submit}>
-                        <label>
-                            {t("About")}
-                            <select
-                                value={form.event_id}
-                                onChange={(e) =>
-                                    setForm({
-                                        ...form,
-                                        event_id: e.target.value,
-                                    })
-                                }
-                            >
-                                <option value="">
-                                    {t("The club in general")}
-                                </option>
-                                {events.map((event) => (
-                                    <option value={event.id} key={event.id}>
-                                        {event.title}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
+                        <EventPicker
+                            events={recentEvents}
+                            value={form.event_id}
+                            onChange={(id) =>
+                                setForm({ ...form, event_id: id })
+                            }
+                        />
                         <label>
                             {t("Subject")}
                             <input

@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from "react";
-import { Check, ChevronLeft, ChevronRight } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { localeTag, t } from "./i18n";
 import "../css/visit-calendar.css";
 
@@ -23,12 +23,26 @@ const timeOf = (value) =>
 
 /**
  * Month calendar of a member's own visits: days they were present are filled
- * in, every other day stays plain. Weeks start on Monday.
+ * in blue, days they were absent in red, every other day stays plain.
+ * Weeks start on Monday.
  *
- * @param {{ visits: { id: number, day: string, checked_in_at: string }[] }} props
+ * @param {{ visits: { id: number, day: string, checked_in_at: string }[], api: Function, liveTick?: number }} props
  */
-export default function VisitCalendar({ visits }) {
+export default function VisitCalendar({ visits, api, liveTick = 0 }) {
     const today = todayKey();
+    const [absences, setAbsences] = useState([]);
+    useEffect(() => {
+        api("absences")
+            .then((data) => setAbsences(data.absences))
+            .catch(() => {});
+    }, [liveTick]);
+    const absentOn = useMemo(() => {
+        const days = {};
+        absences.forEach((absence) => {
+            if (absence.day <= today) days[absence.day] = absence;
+        });
+        return days;
+    }, [absences, today]);
     const byDay = useMemo(() => {
         const days = {};
         visits.forEach((visit) => {
@@ -78,6 +92,7 @@ export default function VisitCalendar({ visits }) {
             month: "long",
         }).format(new Date(key + "T12:00:00Z"));
     const chosen = selected ? byDay[selected] : null;
+    const chosenAbsence = selected ? absentOn[selected] : null;
 
     return (
         <section className="panel visit-calendar">
@@ -125,25 +140,31 @@ export default function VisitCalendar({ visits }) {
                     const day = index + 1;
                     const key = keyOf(day);
                     const present = Boolean(byDay[key]);
+                    const absent = !present && Boolean(absentOn[key]);
                     const classes =
                         "visit-day" +
                         (key === today ? " is-today" : "") +
                         (key > today ? " is-future" : "") +
                         (present ? " is-present" : "") +
+                        (absent ? " is-absent" : "") +
                         (key === selected ? " is-selected" : "");
-                    return present ? (
+                    return present || absent ? (
                         <button
                             type="button"
                             key={key}
                             className={classes}
                             aria-pressed={key === selected}
-                            aria-label={`${longDay(key)}, ${t("Present")}`}
+                            aria-label={`${longDay(key)}, ${t(present ? "Present" : "Absent")}`}
                             onClick={() =>
                                 setSelected(key === selected ? null : key)
                             }
                         >
                             {day}
-                            <Check size={10} strokeWidth={3} aria-hidden="true" />
+                            {present ? (
+                                <Check size={10} strokeWidth={3} aria-hidden="true" />
+                            ) : (
+                                <X size={10} strokeWidth={3} aria-hidden="true" />
+                            )}
                         </button>
                     ) : (
                         <span key={key} className={classes}>
@@ -166,10 +187,29 @@ export default function VisitCalendar({ visits }) {
                             </small>
                         </div>
                     </>
+                ) : chosenAbsence ? (
+                    <>
+                        <span className="visit-detail-icon is-absent">
+                            <X size={16} aria-hidden="true" />
+                        </span>
+                        <div>
+                            <strong>{longDay(selected)}</strong>
+                            <small>
+                                {t("Absent")} ·{" "}
+                                {t(
+                                    {
+                                        unexcused: "Unjustified",
+                                        pending: "To review",
+                                        excused: "Justified",
+                                    }[chosenAbsence.status],
+                                )}
+                            </small>
+                        </div>
+                    </>
                 ) : (
                     <small>
                         {presentThisMonth
-                            ? t("Tap a filled day to see your arrival time.")
+                            ? t("Tap a coloured day for details.")
                             : t("No visits recorded this month.")}
                     </small>
                 )}
@@ -178,6 +218,10 @@ export default function VisitCalendar({ visits }) {
                 <span>
                     <i className="legend-present" />
                     {t("Present")}
+                </span>
+                <span>
+                    <i className="legend-absent" />
+                    {t("Absent")}
                 </span>
                 <span>
                     <i className="legend-today" />

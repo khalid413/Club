@@ -416,3 +416,55 @@
         font-size: 18px;
     }
 }
+
+/* The absence list of a member: one card per absence, coloured by its state. */
+.member-absences .absence-list {
+    display: grid;
+    gap: 10px;
+    margin: 0 16px 16px;
+}
+.member-absences .absence-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid #e0e9f6;
+    border-inline-start: 4px solid #c9d6ea;
+    border-radius: 10px;
+}
+.member-absences .absence-row:hover {
+    background: #fff;
+}
+.member-absences .absence-row.is-unexcused {
+    border-inline-start-color: #d33a3a;
+}
+.member-absences .absence-row.is-pending {
+    border-inline-start-color: #0c4a9e;
+}
+.member-absences .absence-row.is-excused {
+    border-inline-start-color: #d99a1e;
+}
+.member-absences .absence-row .absence-detail {
+    grid-column: 1 / -1;
+    grid-row: 2;
+}
+.member-absences .absence-row .button.small {
+    gap: 6px;
+    height: auto;
+    min-height: 34px;
+    white-space: nowrap;
+}
+@media (max-width: 640px) {
+    .member-absences .absence-list {
+        margin-inline: 14px;
+    }
+    .member-absences .absence-row {
+        grid-template-columns: 1fr;
+    }
+    .member-absences .absence-row .button.small {
+        grid-row: 3;
+        width: 100%;
+        min-height: 40px;
+        justify-content: center;
+    }
+}

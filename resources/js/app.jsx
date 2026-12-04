@@ -1819,7 +1819,7 @@ function Events({ events, admin, edit, remove, book }) {
         </>
     );
 }
-function Profile({ session, showTicket }) {
+function Profile({ api, session, showTicket, liveTick }) {
     const u = session.user;
     return (
         <>
@@ -1856,7 +1856,11 @@ function Profile({ session, showTicket }) {
                     </div>
                 </div>
             </div>
-            <VisitCalendar visits={session.visits} />
+            <VisitCalendar
+                visits={session.visits}
+                api={api}
+                liveTick={liveTick}
+            />
         </>
     );
 }
@@ -2531,6 +2535,8 @@ function App() {
                         {page === "profile" && (
                             <>
                                 <Profile
+                                    api={api}
+                                    liveTick={liveTick}
                                     session={session}
                                     showTicket={() =>
                                         setModal({ type: "ticket" })

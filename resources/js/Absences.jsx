@@ -7,6 +7,7 @@ import {
     Lock,
     LockOpen,
     Plus,
+    Send,
     X,
 } from "lucide-react";
 import { t, localeTag } from "./i18n";
@@ -521,7 +522,10 @@ export function MemberAbsences({ api, Modal, liveTick = 0, notify }) {
             {data.absences.length ? (
                 <ul className="absence-list">
                     {data.absences.map((absence) => (
-                        <li key={absence.id} className="absence-row">
+                        <li
+                            key={absence.id}
+                            className={"absence-row is-" + absence.status}
+                        >
                             <span className="absence-person">
                                 <strong>{dayLabel(absence.day)}</strong>
                                 {absence.day >= todayIso &&
@@ -550,6 +554,7 @@ export function MemberAbsences({ api, Modal, liveTick = 0, notify }) {
                                     className="button primary small"
                                     onClick={() => setDialog({ absence })}
                                 >
+                                    <Send size={14} aria-hidden="true" />
                                     {t("Justify")}
                                 </button>
                             )}

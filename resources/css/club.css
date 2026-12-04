@@ -1824,6 +1824,7 @@ body {
     .topbar .site-back-link {
         width: 42px;
         padding: 0;
+        gap: 0;
         font-size: 0;
     }
 }
@@ -2013,4 +2014,48 @@ body {
     .ticket-card .button {
         margin-top: 12px;
     }
+}
+
+/* Feedback form: the event field is a search box and a list in one. */
+.event-picker {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.event-picker > label {
+    font-weight: 600;
+}
+.event-picker ul {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(100% + 4px);
+    z-index: 20;
+    max-height: 240px;
+    margin: 0;
+    padding: 4px;
+    overflow-y: auto;
+    list-style: none;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    box-shadow: 0 10px 28px #153c6b24;
+}
+.event-picker li {
+    padding: 10px 12px;
+    border-radius: 7px;
+    font-size: 14px;
+    cursor: pointer;
+}
+.event-picker li:hover,
+.event-picker li[aria-selected="true"] {
+    background: #eff5ff;
+}
+.event-picker li[aria-selected="true"] {
+    color: var(--brand);
+    font-weight: 700;
+}
+.event-picker li.is-empty {
+    color: #5d708a;
+    cursor: default;
 }

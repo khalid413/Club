@@ -395,7 +395,10 @@ export const messages = {
     Actions: ["Actions", "الإجراءات"],
     History: ["Historique", "السجل"],
     Reactivate: ["Réactiver", "إعادة التفعيل"],
-    "No banned members.": ["Aucun membre en prison.", "لا يوجد أعضاء في الحبس."],
+    "No banned members.": [
+        "Aucun membre en prison.",
+        "لا يوجد أعضاء في الحبس.",
+    ],
     "Manage member, staff and administrator access.": [
         "Gérez les accès des membres, du staff et des administrateurs.",
         "إدارة صلاحيات الأعضاء والطاقم والمسؤولين.",
@@ -699,6 +702,7 @@ export const messages = {
     "CHECK-IN TIME": ["HEURE D’ARRIVÉE", "وقت الوصول"],
     STATUS: ["STATUT", "الحالة"],
     Present: ["Présent", "حاضر"],
+    Absent: ["Absent", "غائب"],
     "No members found": ["Aucun membre trouvé", "لم نعثر على أعضاء"],
     "Try another name or email.": [
         "Essayez un autre nom ou e-mail.",
@@ -714,6 +718,8 @@ export const messages = {
     ],
     "Your community": ["Votre communauté", "مجتمعك"],
     "Scan ticket": ["Scanner une carte", "مسح البطاقة"],
+    "No matching events": ["Aucun événement trouvé", "لا توجد فعاليات مطابقة"],
+    "Search events…": ["Rechercher un événement…", "ابحث عن فعالية…"],
     "Search members…": ["Rechercher un membre…", "ابحث عن عضو…"],
     "Search members": ["Rechercher des membres", "البحث عن الأعضاء"],
     "Filter account status": ["Filtrer par statut", "تصفية حسب الحالة"],
@@ -782,9 +788,18 @@ export const messages = {
         "تحتاج إلى تحديث بياناتك؟ مسؤول النادي هنا لمساعدتك.",
     ],
     "My visits": ["Mes visites", "زياراتي"],
-    "{count} days present in {month}": ["{count} jours de présence en {month}", "{count} أيام حضور في {month}"],
-    "Tap a filled day to see your arrival time.": ["Touchez un jour coloré pour voir votre heure d’arrivée.", "المس يوماً ملوّناً لترى وقت وصولك."],
-    "No visits recorded this month.": ["Aucune visite enregistrée ce mois-ci.", "لا توجد زيارات مسجّلة هذا الشهر."],
+    "{count} days present in {month}": [
+        "{count} jours de présence en {month}",
+        "{count} أيام حضور في {month}",
+    ],
+    "Tap a coloured day for details.": [
+        "Touchez un jour coloré pour voir les détails.",
+        "المس يوماً ملوّناً لترى التفاصيل.",
+    ],
+    "No visits recorded this month.": [
+        "Aucune visite enregistrée ce mois-ci.",
+        "لا توجد زيارات مسجّلة هذا الشهر.",
+    ],
     "Main navigation": ["Navigation principale", "التنقل الرئيسي"],
     More: ["Plus", "المزيد"],
     "My recent visits": ["Mes dernières visites", "زياراتي الأخيرة"],
