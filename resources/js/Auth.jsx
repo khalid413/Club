@@ -315,15 +315,11 @@ export default function Auth({ onLogin, api, Brand, TicketCard }) {
                                     ? t("Welcome! Your request is approved")
                                     : t("Request sent")}
                             </h1>
-                            {approved && (
+                            {approved && !credentials && (
                                 <p className="approved-note" role="status">
-                                    {credentials
-                                        ? t(
-                                              "Your account is active. Here are your login details. They were also emailed to you.",
-                                          )
-                                        : t(
-                                              "Your account is active. Check your email for your password, then sign in.",
-                                          )}
+                                    {t(
+                                        "Your account is active. Check your email for your password, then sign in.",
+                                    )}
                                 </p>
                             )}
                             {credentials ? (

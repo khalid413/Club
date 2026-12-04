@@ -492,3 +492,28 @@
     font-size: 12.5px;
     text-align: center;
 }
+
+/* With the login details shown, the whole approval screen fits without scrolling. */
+.auth-form-wrap:has(.credentials-card) .sent-mark {
+    width: 52px;
+    height: 52px;
+    margin-bottom: 8px;
+}
+.auth-form-wrap:has(.credentials-card) .sent-title {
+    margin-bottom: 12px;
+    font-size: 24px;
+    line-height: 1.15;
+}
+.auth-form-wrap:has(.credentials-card) .credentials-card {
+    margin-bottom: 12px;
+    padding: 12px 14px;
+}
+.auth-form-wrap:has(.credentials-card) .credentials-card dl {
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.auth-form-wrap:has(.credentials-card) .credentials-hint {
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 1.4;
+}
