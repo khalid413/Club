@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { QRCodeSVG } from "qrcode.react";
 import {
@@ -49,7 +49,7 @@ import AuthFlow from "./Auth";
 import Account from "./Account";
 import Avatar from "./Avatar";
 import PasswordInput from "./PasswordInput";
-import SiteManager from "./SiteManager";
+const SiteManager = lazy(() => import("./SiteManager"));
 import {
     NotificationPanel,
     useNotifications,
@@ -62,7 +62,7 @@ import {
     MemberAbsences,
     reasonLabel,
 } from "./Absences";
-import { siteText } from "./siteWords";
+import { siteText } from "./siteLabels";
 import { setLanguage } from "./i18n";
 const requestedEvent = new URLSearchParams(location.search).get("event");
 if (/^[0-9]+$/.test(requestedEvent ?? "")) {
@@ -2397,7 +2397,9 @@ function App() {
                         />
                     )}{" "}
                     {page === "site" && admin && (
-                        <SiteManager {...{ api, Modal }} />
+                        <Suspense fallback={<p className="muted">{t("Loading…")}</p>}>
+                            <SiteManager {...{ api, Modal }} />
+                        </Suspense>
                     )}
                     {page === "norms" && admin && (
                         <Norms {...{ api, norms, refresh }} />

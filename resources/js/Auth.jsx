@@ -15,7 +15,7 @@ import {
 import "../css/auth-flow.css";
 import { t, useLocale, LanguageSwitcher } from "./i18n";
 import { useAuthMotion } from "./authMotion";
-import { siteText } from "./siteWords";
+import { siteText } from "./siteLabels";
 import Avatar from "./Avatar";
 import PasswordInput from "./PasswordInput";
 import PhotoUpload from "./PhotoUpload";
