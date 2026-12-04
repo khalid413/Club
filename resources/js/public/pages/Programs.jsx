@@ -38,7 +38,7 @@ export default function Programs() {
                                         <img
                                             src={
                                                 cover(program) ||
-                                                "/images/club/club-logo.png"
+                                                "/images/club/club-logo.webp"
                                             }
                                             alt=""
                                             loading="lazy"
@@ -75,7 +75,7 @@ export default function Programs() {
                                     <img
                                         src={
                                             cover(program) ||
-                                            "/images/club/club-logo.png"
+                                            "/images/club/club-logo.webp"
                                         }
                                         alt=""
                                         loading="lazy"

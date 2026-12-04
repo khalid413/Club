@@ -41,7 +41,7 @@ export default function Cards({ records }) {
                                     </strong>
                                 ) : (
                                     <img
-                                        src="/images/club/club-logo.png"
+                                        src="/images/club/club-logo.webp"
                                         alt=""
                                     />
                                 )}

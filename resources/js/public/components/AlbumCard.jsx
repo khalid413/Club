@@ -14,7 +14,7 @@ export default function AlbumCard({ album, featured = false, index = 0 }) {
             {...reveal(index % 2, "image")}
         >
             <img
-                src={cover(album) || "/images/club/club-logo.png"}
+                src={cover(album) || "/images/club/club-logo.webp"}
                 alt=""
                 loading="lazy"
             />

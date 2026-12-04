@@ -103,7 +103,7 @@ export default function ProgramShowcase({ programs }) {
                 >
                     <figure className="showcase-figure">
                         <img
-                            src={cover(program) || "/images/club/club-logo.png"}
+                            src={cover(program) || "/images/club/club-logo.webp"}
                             alt=""
                             loading="lazy"
                         />

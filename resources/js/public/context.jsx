@@ -17,14 +17,24 @@ const SiteContext = createContext(null);
 const publicPath =
     /^\/(?:(?:about|programs|activities|albums|news|contact|privacy)(?:\/[a-z0-9-]+)?)?\/?$/;
 
+/** The club's own photos are served as lighter WebP copies of the same name. */
+const lightImages = (value) =>
+    JSON.parse(
+        JSON.stringify(value).replace(
+            /(\/images\/club\/[^"]+?)\.(?:jpe?g|png)"/gi,
+            '$1.webp"',
+        ),
+    );
+
 /** The club content: the fixed pages first, then what the administrators published. */
-const withFixedContent = (dynamic) => ({
-    ...dynamic,
-    profile: dynamic.profile || emptyProfile,
-    contact: {},
-    has_space: Boolean(dynamic.has_space),
-    contents: [...fixedContents, ...(dynamic.contents || [])],
-});
+const withFixedContent = (dynamic) =>
+    lightImages({
+        ...dynamic,
+        profile: dynamic.profile || emptyProfile,
+        contact: {},
+        has_space: Boolean(dynamic.has_space),
+        contents: [...fixedContents, ...(dynamic.contents || [])],
+    });
 
 /** Everything a public page needs: content, language and formatting helpers. */
 export const useSite = () => useContext(SiteContext);

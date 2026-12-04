@@ -20,7 +20,7 @@ export default function AlbumDetail({ record }) {
                 <div className="about-hero-media" aria-hidden="true">
                     <div className="parallax-layer" data-parallax="top">
                         <img
-                            src={cover(record) || "/images/club/club-logo.png"}
+                            src={cover(record) || "/images/club/club-logo.webp"}
                             alt=""
                             fetchPriority="high"
                         />

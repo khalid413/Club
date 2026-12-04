@@ -63,7 +63,7 @@ export default function ProgramDetail({ record }) {
                             <img
                                 src={
                                     cover(record) ||
-                                    "/images/club/club-logo.png"
+                                    "/images/club/club-logo.webp"
                                 }
                                 alt={text(record).title}
                                 fetchPriority="high"

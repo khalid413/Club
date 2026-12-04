@@ -70,7 +70,7 @@ export default function Posts() {
                                 <img
                                     src={
                                         cover(latest) ||
-                                        "/images/club/club-logo.png"
+                                        "/images/club/club-logo.webp"
                                     }
                                     alt=""
                                     className={cover(latest) ? "" : "is-logo"}

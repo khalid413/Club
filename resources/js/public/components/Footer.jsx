@@ -13,7 +13,7 @@ export default function Footer() {
                     <div className="footer-identity">
                         <a className="footer-brand" href={href("/")}>
                             <img
-                                src="/images/club/club-logo.png"
+                                src="/images/club/club-logo.webp"
                                 alt=""
                                 width="48"
                                 height="48"

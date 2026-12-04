@@ -97,7 +97,7 @@ export default function Header() {
                     aria-label={clubName}
                 >
                     <img
-                        src="/images/club/club-logo.png"
+                        src="/images/club/club-logo.webp"
                         alt=""
                         width="56"
                         height="56"
