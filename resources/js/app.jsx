@@ -19,8 +19,8 @@ import {
     KeyRound,
     LayoutDashboard,
     LogOut,
-    Mail,
     MapPin,
+    Menu,
     Plus,
     QrCode,
     ScanLine,
@@ -50,6 +50,7 @@ import Account from "./Account";
 import Avatar from "./Avatar";
 import PasswordInput from "./PasswordInput";
 import Skeleton from "./Skeleton";
+import VisitCalendar from "./VisitCalendar";
 const SiteManager = lazy(() => import("./SiteManager"));
 import {
     NotificationPanel,
@@ -1817,7 +1818,7 @@ function Events({ events, admin, edit, remove, book }) {
         </>
     );
 }
-function Profile({ session, showTicket, editProfile }) {
+function Profile({ session, showTicket }) {
     const u = session.user;
     return (
         <>
@@ -1854,95 +1855,7 @@ function Profile({ session, showTicket, editProfile }) {
                     </div>
                 </div>
             </div>
-            <div className="profile-grid">
-                <section className="panel profile-panel">
-                    <div className="panel-title">
-                        <h3>{t("My membership")}</h3>
-                        <span
-                            className={
-                                u.banned_at
-                                    ? "badge remark-level-3"
-                                    : "badge green"
-                            }
-                        >
-                            {t(u.banned_at ? "Banned" : "Active")}
-                        </span>
-                    </div>
-                    <Avatar user={u} large />
-                    <h2>{u.name}</h2>
-                    <p className="muted">
-                        {t("Member since")}{" "}
-                        {dateLabel(u.created_at, {
-                            month: "long",
-                            year: "numeric",
-                            day: undefined,
-                        })}
-                    </p>
-                    <div className="profile-detail">
-                        <Mail size={18} />
-                        <div>
-                            <small>{t("Email address")}</small>
-                            <bdi dir="ltr">{u.email}</bdi>
-                        </div>
-                    </div>
-                    <div className="profile-detail">
-                        <UserRound size={18} />
-                        <div>
-                            <small>{t("Phone number")}</small>
-                            <bdi dir="ltr">{u.phone}</bdi>
-                        </div>
-                    </div>
-                    <button
-                        className="button secondary small"
-                        onClick={editProfile}
-                    >
-                        <Edit3 size={15} />
-                        {t("Edit my profile")}
-                    </button>
-                </section>
-                <section className="panel">
-                    <div className="panel-title">
-                        <h3>{t("My recent visits")}</h3>
-                        <span className="count-pill">
-                            {session.visits.length}
-                        </span>
-                    </div>
-                    {session.visits.length ? (
-                        <div className="visits">
-                            {session.visits.map((v) => (
-                                <div className="visit" key={v.id}>
-                                    <span className="visit-icon">
-                                        <Check size={18} />
-                                    </span>
-                                    <div>
-                                        <strong>
-                                            {dateLabel(v.day, {
-                                                weekday: "long",
-                                            })}
-                                        </strong>
-                                        <small>
-                                            {t("Checked in at")}{" "}
-                                            {timeLabel(v.checked_in_at)}
-                                        </small>
-                                    </div>
-                                    <span className="badge green">
-                                        {t("Present")}
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
-                    ) : (
-                        <Empty
-                            icon={ScanLine}
-                            title={t("No visits recorded yet")}
-                        >
-                            {t(
-                                "Show your membership pass when you arrive. Your visits will be collected here.",
-                            )}
-                        </Empty>
-                    )}
-                </section>
-            </div>
+            <VisitCalendar visits={session.visits} />
         </>
     );
 }
@@ -1968,7 +1881,8 @@ function App() {
         [install, setInstall] = useState(null),
         [working, setWorking] = useState(false),
         [liveTick, setLiveTick] = useState(0),
-        [passwordFocus, setPasswordFocus] = useState(0);
+        [passwordFocus, setPasswordFocus] = useState(0),
+        [moreOpen, setMoreOpen] = useState(false);
     const admin = session?.user.role === "admin";
     const operator =
         ["admin", "staff"].includes(session?.user.role) &&
@@ -2161,6 +2075,9 @@ function App() {
               ["complaints", t("Feedback"), MessageSquare],
               ["events", t("Events"), CalendarDays],
           ];
+    /* A phone fits four tabs, then the scan/pass button: the rest wait under "More". */
+    const mainNav = nav.length > 4 ? nav.slice(0, 3) : nav;
+    const overflowNav = nav.length > 4 ? nav.slice(3) : [];
     const titles = {
         site: [
             publicLabel("Public website"),
@@ -2612,7 +2529,6 @@ function App() {
                                     showTicket={() =>
                                         setModal({ type: "ticket" })
                                     }
-                                    editProfile={() => setPage("account")}
                                 />
                                 <MemberAbsences
                                     api={api}
@@ -2633,29 +2549,73 @@ function App() {
                     </div>
                 </main>
             </div>
-            <nav className="mobile-nav">
-                {nav.map(([id, label, Icon]) => (
+            {moreOpen && (
+                <div
+                    className="mobile-more-backdrop"
+                    onClick={() => setMoreOpen(false)}
+                />
+            )}
+            {moreOpen && (
+                <div className="mobile-more" role="menu">
+                    {overflowNav.map(([id, label, Icon]) => (
+                        <button
+                            key={id}
+                            role="menuitem"
+                            className={page === id ? "active" : ""}
+                            onClick={() => {
+                                setPage(id);
+                                setMoreOpen(false);
+                            }}
+                        >
+                            <Icon size={20} />
+                            <span>{id === "requests" ? t("Requests") : label}</span>
+                        </button>
+                    ))}
+                </div>
+            )}
+            <nav className="mobile-nav" aria-label={t("Main navigation")}>
+                {mainNav.map(([id, label, Icon]) => (
                     <button
                         key={id}
                         className={page === id ? "active" : ""}
-                        onClick={() => setPage(id)}
+                        aria-current={page === id ? "page" : undefined}
+                        onClick={() => {
+                            setPage(id);
+                            setMoreOpen(false);
+                        }}
                     >
                         <Icon size={21} />
                         <span>{id === "requests" ? t("Requests") : label}</span>
                     </button>
                 ))}
                 <button
-                    onClick={() =>
+                    className="nav-pass"
+                    onClick={() => {
+                        setMoreOpen(false);
                         setModal(
                             operator
                                 ? { type: "scan", mode: "attendance" }
                                 : { type: "ticket" },
-                        )
-                    }
+                        );
+                    }}
                 >
                     <QrCode size={21} />
                     <span>{operator ? t("Scan") : t("My pass")}</span>
                 </button>
+                {overflowNav.length > 0 && (
+                    <button
+                        className={
+                            overflowNav.some(([id]) => id === page)
+                                ? "active"
+                                : ""
+                        }
+                        aria-expanded={moreOpen}
+                        onClick={() => setMoreOpen((open) => !open)}
+                    >
+                        <Menu size={21} />
+                        <span>{t("More")}</span>
+                    </button>
+                )}
             </nav>
             {toast && (
                 <div className="toast" role="status">

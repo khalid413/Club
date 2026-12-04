@@ -394,3 +394,25 @@
         flex: 0 0 auto;
     }
 }
+
+/* The attendance figures keep their own breathing room inside the card. */
+.member-absences .attendance-summary {
+    margin: 0 16px 14px;
+}
+@media (max-width: 640px) {
+    .member-absences .attendance-summary {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin-inline: 14px;
+    }
+    .member-absences .attendance-summary > div {
+        padding: 10px 8px;
+        text-align: center;
+    }
+    .member-absences .attendance-summary dt {
+        font-size: 11px;
+        line-height: 1.3;
+    }
+    .member-absences .attendance-summary dd {
+        font-size: 18px;
+    }
+}

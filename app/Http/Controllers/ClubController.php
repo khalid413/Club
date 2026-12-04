@@ -55,7 +55,7 @@ class ClubController extends Controller
 
     public function me(Request $r)
     {
-        return ['csrf' => csrf_token(), 'user' => $r->user(), 'ticket' => $r->user()->ticket(), 'visits' => DB::table('attendances')->where('user_id', $r->user()->id)->orderByDesc('checked_in_at')->limit(30)->get()];
+        return ['csrf' => csrf_token(), 'user' => $r->user(), 'ticket' => $r->user()->ticket(), 'visits' => DB::table('attendances')->where('user_id', $r->user()->id)->where('day', '>=', now('Africa/Casablanca')->subDays(400)->toDateString())->orderByDesc('checked_in_at')->get(['id', 'day', 'checked_in_at'])];
     }
 
     /**

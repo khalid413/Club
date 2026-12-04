@@ -777,6 +777,12 @@ export const messages = {
         "Une information à modifier ? Votre responsable est là pour vous.",
         "تحتاج إلى تحديث بياناتك؟ مسؤول النادي هنا لمساعدتك.",
     ],
+    "My visits": ["Mes visites", "زياراتي"],
+    "{count} days present in {month}": ["{count} jours de présence en {month}", "{count} أيام حضور في {month}"],
+    "Tap a filled day to see your arrival time.": ["Touchez un jour coloré pour voir votre heure d’arrivée.", "المس يوماً ملوّناً لترى وقت وصولك."],
+    "No visits recorded this month.": ["Aucune visite enregistrée ce mois-ci.", "لا توجد زيارات مسجّلة هذا الشهر."],
+    "Main navigation": ["Navigation principale", "التنقل الرئيسي"],
+    More: ["Plus", "المزيد"],
     "My recent visits": ["Mes dernières visites", "زياراتي الأخيرة"],
     "Checked in at": ["Arrivée à", "تم الحضور في"],
     "Show your membership pass when you arrive. Your visits will be collected here.":
