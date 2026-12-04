@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { setLanguage } from "./i18n";
+import "../css/fonts.css";
 import "../css/public.css";
 import { useSiteMotion } from "./motion";
 import { SiteProvider, useSite } from "./public/context";

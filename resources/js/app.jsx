@@ -33,6 +33,7 @@ import {
     Users,
     X,
 } from "lucide-react";
+import "../css/fonts.css";
 import "../css/app.css";
 import "../css/club.css";
 import {

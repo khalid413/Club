@@ -15,8 +15,7 @@
 <meta property="og:locale" content="{{ ['fr' => 'fr_FR', 'ar' => 'ar_MA', 'en' => 'en_GB'][$locale] }}">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{!! json_encode($meta['schema'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="/manifest.webmanifest"><meta name="application-name" content="C.Elite"><meta name="apple-mobile-web-app-title" content="C.Elite"><link rel="apple-touch-icon" sizes="180x180" href="/app-icons/apple-touch-icon.png">
 <link rel="icon" href="/images/club/club-logo.png">
 <script>window.__SITE__ = {!! json_encode($siteData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!};</script>
