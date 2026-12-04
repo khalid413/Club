@@ -515,10 +515,10 @@ export const messages = {
     "Close dialog": ["Fermer", "إغلاق"],
     "Awaiting activation": ["En attente d’activation", "في انتظار التفعيل"],
     "Active member": ["Membre actif", "عضو نشط"],
-    "Save this ticket and show it to your club manager. They will activate your account and give you your password.":
+    "Keep this page open or come back later. Once an administrator approves your request, you will get an email with your password.":
         [
-            "Enregistrez ce ticket et présentez-le au responsable. Il activera votre compte et vous remettra votre mot de passe.",
-            "احفظ هذه البطاقة وقدّمها لمسؤول النادي لتفعيل حسابك والحصول على كلمة المرور.",
+            "Gardez cette page ouverte ou revenez plus tard. Dès qu’un administrateur approuve votre demande, vous recevez un e-mail avec votre mot de passe.",
+            "أبقِ هذه الصفحة مفتوحة أو عد لاحقاً. عندما يوافق المسؤول على طلبك ستصلك رسالة بريد بكلمة المرور.",
         ],
     "Show this code to your club manager when you arrive. Your visit will be recorded in seconds.":
         [
@@ -749,6 +749,18 @@ export const messages = {
             "Votre compte est actif. Consultez votre e-mail pour votre mot de passe, puis connectez-vous.",
             "حسابك مفعّل. تحقق من بريدك الإلكتروني للحصول على كلمة المرور ثم سجّل الدخول.",
         ],
+    "Account activated": ["Compte activé", "تم تفعيل الحساب"],
+    "The member also received these details by email. Copy them if you want to send them yourself.":
+        [
+            "Le membre a aussi reçu ces informations par e-mail. Copiez-les si vous voulez les envoyer vous-même.",
+            "تلقى العضو هذه المعلومات أيضاً بالبريد. انسخها إن أردت إرسالها بنفسك.",
+        ],
+    "Temporary password": ["Mot de passe provisoire", "كلمة المرور المؤقتة"],
+    "Copy login and password": [
+        "Copier l’identifiant et le mot de passe",
+        "نسخ المعرّف وكلمة المرور",
+    ],
+    Copied: ["Copié", "تم النسخ"],
     "Search events…": ["Rechercher un événement…", "ابحث عن فعالية…"],
     "Search members…": ["Rechercher un membre…", "ابحث عن عضو…"],
     "Search members": ["Rechercher des membres", "البحث عن الأعضاء"],

@@ -14,6 +14,7 @@ import {
     ChevronLeft,
     ChevronRight,
     Clock3,
+    Copy,
     Download,
     Edit3,
     KeyRound,
@@ -281,7 +282,7 @@ function TicketCard({ ticket, pending = false }) {
             <div className="ticket-note">
                 {pending
                     ? t(
-                          "Save this ticket and show it to your club manager. They will activate your account and give you your password.",
+                          "Keep this page open or come back later. Once an administrator approves your request, you will get an email with your password.",
                       )
                     : t(
                           "Show this code to your club manager when you arrive. Your visit will be recorded in seconds.",
@@ -436,7 +437,70 @@ function Scanner({ mode, close, onResult }) {
         </Modal>
     );
 }
-function MemberForm({ member, close, saved, refuse }) {
+/** Shown after an approval: the login and the password to hand over, with a copy button. */
+function CredentialsDialog({ member, password, close }) {
+    const [copied, setCopied] = useState(false);
+    const text = member.email + "\n" + password;
+    async function copy() {
+        try {
+            await navigator.clipboard.writeText(text);
+        } catch {
+            const area = document.createElement("textarea");
+            area.value = text;
+            document.body.appendChild(area);
+            area.select();
+            document.execCommand("copy");
+            area.remove();
+        }
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2500);
+    }
+    return (
+        <Modal
+            title={t("Account activated")}
+            subtitle={t(
+                "The member also received these details by email. Copy them if you want to send them yourself.",
+            )}
+            close={close}
+        >
+            <div className="credentials">
+                <div className="member-summary">
+                    <Avatar user={member} large />
+                    <div>
+                        <h3>{member.name}</h3>
+                        <span className="badge green">{t("Active")}</span>
+                    </div>
+                </div>
+                <dl className="credentials-box">
+                    <div>
+                        <dt>{t("Email")}</dt>
+                        <dd dir="ltr">{member.email}</dd>
+                    </div>
+                    <div>
+                        <dt>{t("Phone")}</dt>
+                        <dd dir="ltr">{member.phone}</dd>
+                    </div>
+                    <div>
+                        <dt>{t("Temporary password")}</dt>
+                        <dd dir="ltr" className="credentials-password">
+                            {password}
+                        </dd>
+                    </div>
+                </dl>
+                <div className="modal-actions">
+                    <button className="button secondary" onClick={close}>
+                        {t("Close")}
+                    </button>
+                    <button className="button primary" onClick={copy}>
+                        {copied ? <Check size={16} /> : <Copy size={16} />}
+                        {copied ? t("Copied") : t("Copy login and password")}
+                    </button>
+                </div>
+            </div>
+        </Modal>
+    );
+}
+function MemberForm({ member, close, saved, refuse, approved }) {
     const [busy, setBusy] = useState(false),
         [error, setError] = useState("");
     const pending = member.status === "pending";
@@ -450,14 +514,8 @@ function MemberForm({ member, close, saved, refuse }) {
                 method: "PATCH",
                 body: fields,
             });
-            saved(
-                pending
-                    ? t(
-                          "Account activated. The member received an email with their login and password: {password}",
-                          { password: result.temporary_password },
-                      )
-                    : t("Member updated."),
-            );
+            if (pending) approved({ ...member, ...result });
+            else saved(t("Member updated."));
         } catch (e) {
             setError(e.message);
         } finally {
@@ -2689,7 +2747,22 @@ function App() {
                     member={modal.member}
                     close={() => setModal(null)}
                     saved={saved}
+                    approved={(result) => {
+                        setModal({
+                            type: "credentials",
+                            member: result,
+                            password: result.temporary_password,
+                        });
+                        refresh();
+                    }}
                     refuse={(member) => setModal({ type: "refuse", member })}
+                />
+            )}
+            {modal?.type === "credentials" && (
+                <CredentialsDialog
+                    member={modal.member}
+                    password={modal.password}
+                    close={() => setModal(null)}
                 />
             )}{" "}
             {modal?.type === "event" && (

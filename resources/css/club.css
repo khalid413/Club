@@ -2059,3 +2059,39 @@ body {
     color: #5d708a;
     cursor: default;
 }
+
+/* Approval result: the login and the password, easy to read and copy. */
+.credentials-box {
+    display: grid;
+    gap: 1px;
+    margin: 16px 0 20px;
+    overflow: hidden;
+    background: #d8e4f3;
+    border: 1px solid #d8e4f3;
+    border-radius: 10px;
+}
+.credentials-box > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+    padding: 12px 14px;
+    background: #fff;
+}
+.credentials-box dt {
+    color: #4f6280;
+    font-size: 12px;
+}
+.credentials-box dd {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.credentials-box .credentials-password {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 20px;
+    letter-spacing: 0.08em;
+    color: var(--brand);
+    user-select: all;
+}
