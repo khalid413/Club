@@ -271,6 +271,10 @@ class PublicSiteTest extends TestCase
         $this->get('/programs?lang=fr')->assertSee('<title>Nos programmes · Club Élite des Jeunes</title>', false);
         $this->get('/albums?lang=en')->assertSee('content="Photos taken during the club’s meetings and events."', false);
         $this->get('/?lang=en')->assertSee('<link rel="canonical" href="'.rtrim(url('/'), '/').'/?lang=en">', false);
+        $this->get('/?lang=fr')
+            ->assertSee('property="og:image" content="'.url('/images/club/og-share.jpg').'"', false)
+            ->assertSee('property="og:image:width" content="1200"', false)
+            ->assertSee('name="twitter:image"', false);
     }
 
     public function test_a_dated_activity_describes_itself_as_a_schema_event(): void

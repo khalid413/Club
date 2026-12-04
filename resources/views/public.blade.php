@@ -13,7 +13,14 @@
 <meta property="og:title" content="{{ $meta['title'] }}"><meta property="og:description" content="{{ $meta['description'] }}">
 <meta property="og:url" content="{{ $meta['url'] }}"><meta property="og:image" content="{{ $meta['image'] }}">
 <meta property="og:locale" content="{{ ['fr' => 'fr_FR', 'ar' => 'ar_MA', 'en' => 'en_GB'][$locale] }}">
-<meta name="twitter:card" content="summary_large_image">
+@if ($meta['imageIsDefault'])
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+@endif
+<meta property="og:image:alt" content="{{ $meta['title'] }}">
+@foreach (array_diff(['fr', 'ar', 'en'], [$locale]) as $other)
+<meta property="og:locale:alternate" content="{{ ['fr' => 'fr_FR', 'ar' => 'ar_MA', 'en' => 'en_GB'][$other] }}">
+@endforeach
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{{ $meta['title'] }}"><meta name="twitter:description" content="{{ $meta['description'] }}"><meta name="twitter:image" content="{{ $meta['image'] }}">
 <script type="application/ld+json">{!! json_encode($meta['schema'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="/manifest.webmanifest"><meta name="application-name" content="C.Elite"><meta name="apple-mobile-web-app-title" content="C.Elite"><link rel="apple-touch-icon" sizes="180x180" href="/app-icons/apple-touch-icon.png">

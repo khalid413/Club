@@ -250,8 +250,25 @@ class PublicSiteController extends Controller
      * Title, description, image and structured data of a public page, so that search engines
      * and link previews see real content before the React app starts.
      *
-     * @return array{title: string, description: string, image: string, url: string, type: string, alternates: array<string, string>, schema: array<string, mixed>}
+     * @return array{title: string, description: string, image: string, imageIsDefault: bool, url: string, type: string, alternates: array<string, string>, schema: array<string, mixed>}
      */
+    /**
+     * Link previews cope better with JPEG than WebP, so a club photo is shared in its JPEG copy
+     * when there is one; pages without a photo share the club card.
+     */
+    private function shareImage(?string $cover): string
+    {
+        if ($cover === null) {
+            return '/images/club/og-share.jpg';
+        }
+        $jpeg = preg_replace('/.webp$/', '.jpg', $cover);
+        if ($jpeg !== $cover && str_starts_with($jpeg, '/images/club/') && is_file(public_path(urldecode($jpeg)))) {
+            return $jpeg;
+        }
+
+        return $cover;
+    }
+
     private function meta(string $locale, ?string $section, ?string $slug): array
     {
         $club = 'Club Élite des Jeunes';
@@ -299,7 +316,8 @@ class PublicSiteController extends Controller
         return [
             'title' => $path === '/' ? $club : $title.' · '.$club,
             'description' => $description,
-            'image' => url($cover ?: '/images/club/club-logo.png'),
+            'image' => url($this->shareImage($path === '/' ? null : $cover)),
+            'imageIsDefault' => $path === '/' || $cover === null,
             'url' => $address.'?lang='.$locale,
             'type' => $record && $record['kind'] === 'news' ? 'article' : 'website',
             'alternates' => collect(['fr', 'ar', 'en'])->mapWithKeys(fn (string $code): array => [$code => $address.'?lang='.$code])->all(),
