@@ -3,57 +3,162 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
-        <meta name="theme-color" content="#183154" />
+        <meta name="theme-color" content="#0a2a5c" />
         <title>Club — Hors connexion</title>
         <style>
+            @font-face {
+                font-family: "Archivo";
+                font-weight: 400 800;
+                font-stretch: 62% 125%;
+                font-display: swap;
+                src: url("/fonts/archivo-latin.woff2") format("woff2");
+                unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC,
+                    U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122;
+            }
+            @font-face {
+                font-family: "IBM Plex Sans Arabic";
+                font-weight: 500;
+                font-display: swap;
+                src: url("/fonts/plex-arabic-500-arabic.woff2") format("woff2");
+                unicode-range: U+0600-06FF, U+200C-200E, U+2010-2011, U+204F,
+                    U+2E41, U+FB50-FDFF, U+FE80-FEFC;
+            }
+            @font-face {
+                font-family: "IBM Plex Sans Arabic";
+                font-weight: 700;
+                font-display: swap;
+                src: url("/fonts/plex-arabic-700-arabic.woff2") format("woff2");
+                unicode-range: U+0600-06FF, U+200C-200E, U+2010-2011, U+204F,
+                    U+2E41, U+FB50-FDFF, U+FE80-FEFC;
+            }
+            * {
+                box-sizing: border-box;
+            }
             body {
                 margin: 0;
-                background: #eff4fc;
-                color: #183154;
-                font-family: system-ui;
+                min-height: 100dvh;
                 display: grid;
                 place-items: center;
-                min-height: 100dvh;
-            }
-            main {
-                max-width: 340px;
-                padding: 30px;
-                text-align: center;
-            }
-            img {
-                border-radius: 20px;
-            }
-            h1 {
-                font-size: 29px;
-                line-height: 1.5;
-                letter-spacing: -1px;
-            }
-            p {
-                line-height: 1.9;
-                color: #437bc9;
-                font-size: 14px;
-            }
-            button {
-                background: #183154;
-                color: white;
-                border: 0;
-                border-radius: 10px;
-                padding: 14px 24px;
-                margin-top: 15px;
-                cursor: pointer;
+                background:
+                    radial-gradient(
+                        circle at 20% 0%,
+                        #1b5fb8 0,
+                        transparent 45%
+                    ),
+                    #0a2a5c;
+                color: #fff;
+                font-family:
+                    "Archivo", "IBM Plex Sans Arabic", "Segoe UI", system-ui,
+                    sans-serif;
             }
             select {
                 position: absolute;
-                top: 24px;
-                inset-inline-end: 24px;
-                border: 1px solid #c4d7f2;
+                top: 20px;
+                inset-inline-end: 20px;
+                min-height: 40px;
+                border: 1px solid #ffffff44;
+                border-radius: 999px;
+                padding: 8px 14px;
+                background: #ffffff1a;
+                color: #fff;
+                font: inherit;
+                font-size: 14px;
+            }
+            select option {
+                color: #0a2a5c;
+            }
+            main {
+                width: min(100% - 40px, 380px);
+                padding: 36px 28px 30px;
+                border: 1px solid #ffffff2e;
+                border-radius: 22px;
+                background: #ffffff14;
+                text-align: center;
+                backdrop-filter: blur(10px);
+            }
+            .logo {
+                display: block;
+                margin: 0 auto;
+                width: 84px;
+                height: 84px;
+                border-radius: 22px;
+                background: #fff;
+                padding: 6px;
+            }
+            .signal {
+                display: flex;
+                justify-content: center;
+                align-items: flex-end;
+                gap: 4px;
+                height: 22px;
+                margin: 22px auto 0;
+            }
+            .signal i {
+                width: 6px;
+                border-radius: 3px;
                 background: #ffffff;
-                color: #183154;
-                border-radius: 20px;
-                padding: 8px 12px;
+                opacity: 0.25;
+                animation: pulse 1.6s ease-in-out infinite;
+            }
+            .signal i:nth-child(1) {
+                height: 8px;
+            }
+            .signal i:nth-child(2) {
+                height: 14px;
+                animation-delay: 0.2s;
+            }
+            .signal i:nth-child(3) {
+                height: 20px;
+                animation-delay: 0.4s;
+            }
+            @keyframes pulse {
+                50% {
+                    opacity: 0.9;
+                }
+            }
+            h1 {
+                margin: 14px 0 10px;
+                font-size: 27px;
+                line-height: 1.25;
+            }
+            p {
+                margin: 0;
+                color: #c9d9f0;
+                font-size: 15px;
+                line-height: 1.7;
+            }
+            button {
+                min-height: 48px;
+                margin-top: 24px;
+                padding: 13px 28px;
+                border: 0;
+                border-radius: 999px;
+                background: #fff;
+                color: #0a2a5c;
+                font: inherit;
+                font-weight: 700;
+                cursor: pointer;
+            }
+            button:focus-visible,
+            select:focus-visible {
+                outline: 3px solid #9cc4ff;
+                outline-offset: 3px;
+            }
+            .status {
+                min-height: 22px;
+                margin-top: 14px;
+                color: #9fd8b6;
+                font-size: 13px;
+                font-weight: 600;
             }
             html[dir="rtl"] h1 {
                 letter-spacing: 0;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .signal i {
+                    animation: none;
+                    opacity: 0.6;
+                }
             }
         </style>
     </head>
@@ -64,13 +169,18 @@
             <option value="en">English</option>
         </select>
         <main>
-            <img src="/app-icons/club-192.png" width="70" height="70" alt="Club" />
-            <h1>Un instant pour se reconnecter.</h1>
-            <p>
-                Vous êtes hors connexion. Connectez-vous à Internet pour
-                retrouver votre espace, votre carte et vos présences.
-            </p>
-            <button onclick="location.reload()">Réessayer</button>
+            <img
+                class="logo"
+                src="/app-icons/club-192.png"
+                width="84"
+                height="84"
+                alt="Club Élite des Jeunes"
+            />
+            <div class="signal" aria-hidden="true"><i></i><i></i><i></i></div>
+            <h1></h1>
+            <p></p>
+            <button type="button" onclick="location.reload()"></button>
+            <div class="status" role="status" aria-live="polite"></div>
         </main>
         <script>
             const copy = {
@@ -79,26 +189,30 @@
                     "Vous êtes hors connexion. Connectez-vous à Internet pour retrouver votre espace, votre carte et vos présences.",
                     "Réessayer",
                     "Club — Hors connexion",
+                    "Connexion retrouvée, rechargement…",
                 ],
                 ar: [
                     "لحظة لنعود إلى التواصل.",
                     "أنت غير متصل بالإنترنت. اتصل للعودة إلى مساحتك وعرض بطاقتك وتسجيل الحضور.",
                     "حاول مجدداً",
                     "Club — غير متصل",
+                    "عاد الاتصال، جارٍ إعادة التحميل…",
                 ],
                 en: [
                     "A moment to reconnect.",
                     "You’re offline. Connect to the internet to view your club space, show your pass or record a check-in.",
                     "Try again",
                     "Club — Offline",
+                    "Back online, reloading…",
                 ],
             };
+            let current = "fr";
             function render(language) {
-                const chosen = copy[language] ? language : "fr";
-                document.documentElement.lang = chosen;
-                document.documentElement.dir = chosen === "ar" ? "rtl" : "ltr";
-                document.querySelector("select").value = chosen;
-                const text = copy[chosen];
+                current = copy[language] ? language : "fr";
+                document.documentElement.lang = current;
+                document.documentElement.dir = current === "ar" ? "rtl" : "ltr";
+                document.querySelector("select").value = current;
+                const text = copy[current];
                 document.querySelector("h1").textContent = text[0];
                 document.querySelector("p").textContent = text[1];
                 document.querySelector("button").textContent = text[2];
@@ -120,6 +234,11 @@
                         );
                     } catch {}
                 });
+            /* As soon as the connection is back, the page the person wanted loads by itself. */
+            window.addEventListener("online", () => {
+                document.querySelector(".status").textContent = copy[current][4];
+                setTimeout(() => location.reload(), 600);
+            });
         </script>
     </body>
 </html>

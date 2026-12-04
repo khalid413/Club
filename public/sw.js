@@ -1,4 +1,4 @@
-const CACHE = "club-static-v8";
+const CACHE = "club-static-v9";
 self.addEventListener("install", (event) => {
     event.waitUntil(
         caches.open(CACHE).then((cache) =>
@@ -6,6 +6,9 @@ self.addEventListener("install", (event) => {
             Promise.all(
                 [
                     "/offline.html",
+                    "/fonts/archivo-latin.woff2",
+                    "/fonts/plex-arabic-500-arabic.woff2",
+                    "/fonts/plex-arabic-700-arabic.woff2",
                     "/app-icons/apple-touch-icon.png",
                     "/app-icons/club-maskable-512.png",
                     "/app-icons/club-192.png",
@@ -46,6 +49,9 @@ self.addEventListener("fetch", (event) => {
     if (
         [
             "/offline.html",
+            "/fonts/archivo-latin.woff2",
+            "/fonts/plex-arabic-500-arabic.woff2",
+            "/fonts/plex-arabic-700-arabic.woff2",
             "/app-icons/apple-touch-icon.png",
             "/app-icons/club-maskable-512.png",
             "/app-icons/club-192.png",
