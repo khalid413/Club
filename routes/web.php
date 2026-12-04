@@ -20,6 +20,8 @@ Route::prefix('api')->group(function () {
         Route::get('me', [C::class, 'me']);
         Route::post('public/news/{slug}/comments', [Comments::class, 'store'])->where('slug', '[a-z0-9-]+')->middleware('throttle:6,1');
         Route::post('logout', [C::class, 'logout']);
+        Route::post('profile', [C::class, 'updateProfile'])->middleware('throttle:20,1');
+        Route::put('profile/password', [C::class, 'changePassword'])->middleware('throttle:6,1');
         Route::get('events', [C::class, 'events']);
         Route::post('events/{event}/book', [C::class, 'book']);
         Route::get('members/{user}/history', [Community::class, 'history']);

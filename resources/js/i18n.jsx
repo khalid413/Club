@@ -6,7 +6,12 @@ import React, {
     useSyncExternalStore,
 } from "react";
 import { Check, ChevronDown } from "lucide-react";
-import { messages } from "./messages";
+/** Member-space strings: loaded on demand so the public website never downloads them. */
+let messages = {};
+export const loadMessages = () =>
+    import("./messages").then((module) => {
+        messages = module.messages;
+    });
 import "../css/language-menu.css";
 
 const supported = ["fr", "ar", "en"];
@@ -59,6 +64,7 @@ export function validationMessage(field, message) {
         phone: "Phone number",
         photo: "Profile photo",
         password: "Password",
+        current_password: "Current password",
         login: "Email or phone number",
         title: "Event title",
         description: "Description",

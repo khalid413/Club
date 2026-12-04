@@ -10,10 +10,12 @@ use App\Notifications\ClubNotifier;
 use App\Notifications\EventDateAnnounced;
 use App\Notifications\EventPublished;
 use App\Notifications\MembershipRequested;
+use App\Notifications\PasswordChanged;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -56,6 +58,47 @@ class ClubController extends Controller
         return ['csrf' => csrf_token(), 'user' => $r->user(), 'ticket' => $r->user()->ticket(), 'visits' => DB::table('attendances')->where('user_id', $r->user()->id)->orderByDesc('checked_in_at')->limit(30)->get()];
     }
 
+    /**
+     * Lets members update their own name, contact details and photo.
+     */
+    public function updateProfile(Request $r): User
+    {
+        $user = $r->user();
+        $data = $r->validate([
+            'name' => 'sometimes|required|string|max:120',
+            'email' => ['sometimes', 'required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
+            'phone' => ['sometimes', 'required', 'regex:/^\+?[0-9]{8,15}$/', Rule::unique('users')->ignore($user->id)],
+            'photo' => 'sometimes|image|mimes:jpg,jpeg,png,webp|max:4096',
+        ]);
+        if ($r->hasFile('photo')) {
+            $previous = $user->photo;
+            $data['photo'] = $r->file('photo')->store('members', 'public');
+            if ($previous) {
+                Storage::disk('public')->delete($previous);
+            }
+        }
+        $user->update($data);
+
+        return $user->fresh();
+    }
+
+    /**
+     * Changes the member's password after checking the current one, then tells them about it.
+     */
+    public function changePassword(Request $r): User
+    {
+        $data = $r->validate([
+            'current_password' => 'required|string',
+            'password' => 'required|string|min:8|max:128|confirmed|different:current_password',
+        ]);
+        $user = $r->user();
+        abort_unless(Hash::check($data['current_password'], $user->password), 422, 'The current password is incorrect.');
+        $user->update(['password' => $data['password'], 'password_changed_at' => now()]);
+        ClubNotifier::send($user, new PasswordChanged);
+
+        return $user->fresh();
+    }
+
     public function users()
     {
         return User::where('role', 'member')->latest()->get();
@@ -71,6 +114,8 @@ class ClubController extends Controller
         }
         if (empty($data['password'])) {
             unset($data['password']);
+        } else {
+            $data['password_changed_at'] = null;
         }
         $user->update($data);
 

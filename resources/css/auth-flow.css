@@ -1,0 +1,437 @@
+/* Step-by-step sign-in and registration. */
+.flow-step[hidden] {
+    display: none;
+}
+.flow-step:not([hidden]) {
+    animation: flow-step-in 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes flow-step-in {
+    from {
+        opacity: 0;
+        transform: translateX(18px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+[dir="rtl"] .flow-step:not([hidden]) {
+    animation-name: flow-step-in-rtl;
+}
+@keyframes flow-step-in-rtl {
+    from {
+        opacity: 0;
+        transform: translateX(-18px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Progress */
+.flow-progress {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 0 0 22px;
+    padding: 0;
+    list-style: none;
+}
+.flow-progress li {
+    position: relative;
+    padding-top: 9px;
+}
+.flow-progress li::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    border-radius: 99px;
+    background: #dbe5f4;
+    transition: background 0.3s;
+}
+.flow-progress li::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto auto 0;
+    height: 4px;
+    width: 0;
+    border-radius: 99px;
+    background: #0c4a9e;
+    transition: width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+[dir="rtl"] .flow-progress li::after {
+    inset: 0 0 auto auto;
+}
+.flow-progress li.is-done::after,
+.flow-progress li.is-current::after {
+    width: 100%;
+}
+.flow-progress li.is-current::after {
+    background: #2f7fe0;
+}
+.flow-progress button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #8296b3;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: default;
+}
+.flow-progress button:not(:disabled) {
+    cursor: pointer;
+}
+.flow-progress .is-current button,
+.flow-progress .is-done button {
+    color: #0a2147;
+}
+.flow-progress button span {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #e8eff9;
+    font-size: 10px;
+}
+.flow-progress .is-current button span {
+    background: #0c4a9e;
+    color: #fff;
+}
+.flow-progress .is-done button span {
+    background: #1f9d55;
+    color: #fff;
+}
+
+/* Fields with a leading icon and a validity tick */
+.flow-field {
+    position: relative;
+    display: block;
+    margin-top: 7px;
+}
+.flow-field > svg:first-child {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 14px;
+    margin-block: auto;
+    color: #7e93b3;
+    pointer-events: none;
+}
+.auth-page .auth-form-wrap .flow-field input:not([type="file"]) {
+    margin-top: 0;
+    padding-inline: 42px;
+}
+.flow-field .flow-ok {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 14px;
+    margin-block: auto;
+    color: #1f9d55;
+    opacity: 0;
+    transform: scale(0.5);
+    transition:
+        opacity 0.2s,
+        transform 0.25s;
+    pointer-events: none;
+}
+.flow-field.is-valid .flow-ok {
+    opacity: 1;
+    transform: none;
+}
+.flow-field.is-valid input {
+    border-color: #9bd6b3;
+}
+
+.flow-identity {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border: 1px solid #dbe5f4;
+    border-radius: 999px;
+    background: #f3f7fd;
+    font-size: 13px;
+    font-weight: 600;
+}
+.flow-identity span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.flow-caps {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 8px 0 0;
+    color: #8a5a00;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Errors shake the form once and then settle. */
+.has-shake {
+    animation: flow-shake 0.42s;
+}
+.flow-error {
+    animation: flow-error-in 0.25s ease-out;
+}
+@keyframes flow-shake {
+    20%,
+    60% {
+        transform: translateX(-7px);
+    }
+    40%,
+    80% {
+        transform: translateX(7px);
+    }
+}
+@keyframes flow-error-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
+.flow-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 6px;
+}
+.flow-buttons .flow-back {
+    flex: 0 0 auto;
+    width: 48px;
+    padding-inline: 0;
+}
+
+/* Review card */
+.member-preview {
+    border: 1px solid #d8e4f3;
+    border-radius: 16px;
+    background: linear-gradient(160deg, #f3f8ff, #fff 60%);
+    box-shadow: 0 10px 30px #153c6b14;
+    overflow: hidden;
+}
+.member-preview-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px;
+    background: #172e4e;
+    color: #fff;
+}
+.member-preview-top img,
+.member-preview-top > span {
+    flex-shrink: 0;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    border: 2px solid #ffffff55;
+    object-fit: cover;
+    background: #2a4a78;
+}
+.member-preview-top small {
+    display: block;
+    color: #a5b6ce;
+    font-size: 11px;
+}
+.member-preview-top strong {
+    display: block;
+    margin-top: 2px;
+    font-size: 17px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+.member-preview dl {
+    margin: 0;
+    padding: 6px 18px;
+}
+.member-preview dl div {
+    padding: 11px 0;
+}
+.member-preview dl div + div {
+    border-top: 1px solid #e3ebf6;
+}
+.member-preview dt {
+    color: #6c82a3;
+    font-size: 11px;
+}
+.member-preview dd {
+    margin: 2px 0 0;
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.member-preview-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 12px 10px;
+}
+.member-preview-actions .text-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* After sending the request */
+.sent-mark {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    background: #e6f6ed;
+    color: #1f9d55;
+    animation: flow-pop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.sent-title {
+    margin: 0 0 14px;
+    text-align: center;
+}
+@keyframes flow-pop {
+    from {
+        transform: scale(0.3);
+        opacity: 0;
+    }
+}
+
+/* Welcome curtain after signing in */
+.welcome-curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: #172e4e;
+    color: #fff;
+    animation: flow-curtain 0.45s ease-out both;
+}
+.welcome-curtain .avatar {
+    width: 96px;
+    height: 96px;
+    font-size: 30px;
+    border: 3px solid #ffffff66;
+    animation: flow-pop 0.6s 0.15s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.welcome-curtain strong {
+    font-size: 26px;
+    animation: flow-curtain 0.5s 0.3s both;
+}
+.welcome-curtain span {
+    color: #a5b6ce;
+    font-size: 13px;
+    animation: flow-curtain 0.5s 0.45s both;
+}
+@keyframes flow-curtain {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+}
+
+/* Story panel: slow floating light and a short list of promises */
+.auth-story .story-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.55;
+    pointer-events: none;
+    z-index: -1;
+}
+.orb-one {
+    width: 340px;
+    height: 340px;
+    inset: -80px auto auto -60px;
+    background: #2f7fe0;
+    animation: orb-float 16s ease-in-out infinite;
+}
+.orb-two {
+    width: 280px;
+    height: 280px;
+    inset: auto -70px 60px auto;
+    background: #1b5fb8;
+    animation: orb-float 20s ease-in-out -6s infinite reverse;
+}
+.orb-three {
+    width: 200px;
+    height: 200px;
+    inset: 42% auto auto 38%;
+    background: #6aa7f0;
+    opacity: 0.3;
+    animation: orb-float 24s ease-in-out -12s infinite;
+}
+@keyframes orb-float {
+    50% {
+        transform: translate(40px, 30px) scale(1.12);
+    }
+}
+.story-points {
+    display: grid;
+    gap: 10px;
+    margin: 26px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.story-points li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #c9d7ea;
+    font-size: 13px;
+    opacity: 0;
+    animation: flow-curtain 0.6s both;
+}
+.story-points li:nth-child(1) {
+    animation-delay: 0.25s;
+}
+.story-points li:nth-child(2) {
+    animation-delay: 0.4s;
+}
+.story-points li:nth-child(3) {
+    animation-delay: 0.55s;
+}
+.story-points svg {
+    flex-shrink: 0;
+    padding: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #ffffff1f;
+    color: #8fd0aa;
+}
+
+@media (max-width: 760px) {
+    .flow-progress {
+        margin-bottom: 14px;
+    }
+    .is-flow-register .flow-progress button {
+        font-size: 10px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .flow-step:not([hidden]),
+    .has-shake,
+    .flow-error,
+    .sent-mark,
+    .welcome-curtain,
+    .welcome-curtain *,
+    .story-orb,
+    .story-points li {
+        animation: none !important;
+    }
+    .story-points li {
+        opacity: 1;
+    }
+}

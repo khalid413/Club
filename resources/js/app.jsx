@@ -16,6 +16,7 @@ import {
     Clock3,
     Download,
     Edit3,
+    KeyRound,
     LayoutDashboard,
     LogOut,
     Mail,
@@ -41,9 +42,10 @@ import {
     LanguageSwitcher,
     weekdays,
     validationMessage,
+    loadMessages,
 } from "./i18n";
-import PhotoUpload from "./PhotoUpload";
-import { useAuthMotion } from "./authMotion";
+import AuthFlow from "./Auth";
+import Account from "./Account";
 import Avatar from "./Avatar";
 import PasswordInput from "./PasswordInput";
 import SiteManager from "./SiteManager";
@@ -151,7 +153,10 @@ function Brand() {
     const locale = useLocale();
     return (
         <div className="brand club-identity">
-            <img src="/images/club/club-logo.png" alt="Club Élite des Jeunes" />
+            <img
+                src="/images/club/club-logo.webp"
+                alt="Club Élite des Jeunes"
+            />
             <span>
                 {locale === "ar" ? "نادي نخبة" : "Club Élite"}
                 <small>{locale === "ar" ? "الشباب" : "des Jeunes"}</small>
@@ -281,257 +286,6 @@ function TicketCard({ ticket, pending = false }) {
                 <Download size={17} />
                 {t("Save QR ticket")}
             </button>
-        </div>
-    );
-}
-function Auth({ onLogin }) {
-    const authLocale = useLocale();
-    const [fullName, setFullName] = useState("");
-    const [register, setRegister] = useState(
-            () => new URLSearchParams(location.search).get("register") === "1",
-        ),
-        [ticket, setTicket] = useState(() => {
-            try {
-                return JSON.parse(
-                    localStorage.getItem("gather-pending-ticket"),
-                );
-            } catch {
-                return null;
-            }
-        }),
-        [busy, setBusy] = useState(false),
-        [error, setError] = useState("");
-    const { scope, leave } = useAuthMotion(`${register}-${Boolean(ticket)}`);
-    async function submit(e) {
-        e.preventDefault();
-        setBusy(true);
-        setError("");
-        try {
-            const form = new FormData(e.currentTarget);
-            if (register) {
-                const data = await api("register", {
-                    method: "POST",
-                    body: form,
-                });
-                setTicket(data.ticket);
-                localStorage.setItem(
-                    "gather-pending-ticket",
-                    JSON.stringify(data.ticket),
-                );
-            } else {
-                const data = await api("login", {
-                    method: "POST",
-                    body: Object.fromEntries(form),
-                });
-                localStorage.removeItem("gather-pending-ticket");
-                onLogin(data);
-            }
-        } catch (e) {
-            setError(e.message);
-        } finally {
-            setBusy(false);
-        }
-    }
-    return (
-        <div
-            className={`auth-page${register && !ticket ? " auth-register" : ""}`}
-        >
-            <div className="auth-language">
-                <LanguageSwitcher />
-                <div className="auth-site-link">
-                    <a
-                        href={"/?lang=" + authLocale}
-                        onClick={(event) => {
-                            if (
-                                event.metaKey ||
-                                event.ctrlKey ||
-                                event.shiftKey
-                            )
-                                return;
-                            event.preventDefault();
-                            const target = event.currentTarget.href;
-                            leave(() => location.assign(target));
-                        }}
-                    >
-                        {siteText(authLocale, "View website")}
-                    </a>
-                </div>
-            </div>
-            <div className="auth-story">
-                <Brand />
-                <div className="story-content">
-                    <h1>{t("Member space")}</h1>
-                    <p>
-                        {t(
-                            "Sign in to show your pass, book events and follow your stars. New members send a request that an administrator approves.",
-                        )}
-                    </p>
-                </div>
-            </div>
-            <main className="auth-form-side" ref={scope}>
-                <div className="mobile-brand">
-                    <Brand />
-                </div>
-                <div className="auth-form-wrap">
-                    {ticket ? (
-                        <>
-                            <TicketCard ticket={ticket} pending />
-                            <button
-                                className="text-button full"
-                                onClick={() =>
-                                    leave(() => {
-                                        setTicket(null);
-                                        setRegister(false);
-                                    })
-                                }
-                            >
-                                {t("Already activated? Sign in")}{" "}
-                                <ArrowRight size={16} />
-                            </button>
-                            <button
-                                className="text-button full"
-                                onClick={() => {
-                                    localStorage.removeItem(
-                                        "gather-pending-ticket",
-                                    );
-                                    setTicket(null);
-                                    setRegister(true);
-                                }}
-                            >
-                                {t("Register another member")}
-                            </button>
-                        </>
-                    ) : (
-                        <>
-                            <h1>
-                                {register
-                                    ? t("Request a membership")
-                                    : t("Sign in")}
-                            </h1>
-                            <p className="auth-description">
-                                {register
-                                    ? t(
-                                          "Fill in your details and add a photo. An administrator will review your request.",
-                                      )
-                                    : t(
-                                          "Use the email or phone number and the password given by the club.",
-                                      )}
-                            </p>
-                            <form onSubmit={submit}>
-                                {register ? (
-                                    <>
-                                        <PhotoUpload name={fullName} />
-                                        <label>
-                                            {t("Full name")}
-                                            <input
-                                                name="name"
-                                                autoComplete="name"
-                                                value={fullName}
-                                                onChange={(event) =>
-                                                    setFullName(
-                                                        event.target.value,
-                                                    )
-                                                }
-                                                placeholder={t("e.g. Khalid")}
-                                                required
-                                                maxLength={120}
-                                            />
-                                        </label>
-                                        <label>
-                                            {t("Email address")}
-                                            <input
-                                                name="email"
-                                                type="email"
-                                                autoComplete="email"
-                                                placeholder="you@example.com"
-                                                required
-                                            />
-                                        </label>
-                                        <label>
-                                            {t("Phone number")}
-                                            <input
-                                                name="phone"
-                                                type="tel"
-                                                autoComplete="tel"
-                                                placeholder="+212600000000"
-                                                pattern="\+?[0-9]{8,15}"
-                                                required
-                                            />
-                                            <small>
-                                                {t(
-                                                    "Include country code, without spaces.",
-                                                )}
-                                            </small>
-                                        </label>
-                                    </>
-                                ) : (
-                                    <>
-                                        <label>
-                                            {t("Email or phone number")}
-                                            <input
-                                                name="login"
-                                                autoComplete="username"
-                                                placeholder={t(
-                                                    "you@example.com or +212…",
-                                                )}
-                                                required
-                                            />
-                                        </label>
-                                        <PasswordInput
-                                            label={t("Password")}
-                                            name="password"
-                                            autoComplete="current-password"
-                                            placeholder={t(
-                                                "Enter your password",
-                                            )}
-                                            required
-                                        />
-                                        <p className="form-help">
-                                            <ShieldCheck size={15} />
-                                            {t(
-                                                "Use the password given by your club manager.",
-                                            )}
-                                        </p>
-                                    </>
-                                )}
-                                {error && (
-                                    <div className="error" role="alert">
-                                        {t(error)}
-                                    </div>
-                                )}
-                                <button
-                                    className="button primary full"
-                                    disabled={busy}
-                                >
-                                    {busy
-                                        ? t("Just a moment…")
-                                        : register
-                                          ? t("Create my ticket")
-                                          : t("Sign in")}
-                                    <ArrowRight size={18} />
-                                </button>
-                            </form>
-                            <p className="auth-switch">
-                                {register
-                                    ? t("Already a member?")
-                                    : t("New around here?")}{" "}
-                                <button
-                                    onClick={() =>
-                                        leave(() => {
-                                            setRegister(!register);
-                                            setError("");
-                                        })
-                                    }
-                                >
-                                    {register
-                                        ? t("Sign in")
-                                        : t("Join the club")}
-                                </button>
-                            </p>
-                        </>
-                    )}
-                </div>
-            </main>
         </div>
     );
 }
@@ -1857,7 +1611,7 @@ function Events({ events, admin, edit, remove, book }) {
                                 ) : (
                                     <img
                                         className="event-cover-logo"
-                                        src="/images/club/club-logo.png"
+                                        src="/images/club/club-logo.webp"
                                         alt=""
                                     />
                                 )}
@@ -2030,7 +1784,7 @@ function Events({ events, admin, edit, remove, book }) {
         </>
     );
 }
-function Profile({ session, showTicket }) {
+function Profile({ session, showTicket, editProfile }) {
     const u = session.user;
     return (
         <>
@@ -2052,7 +1806,7 @@ function Profile({ session, showTicket }) {
                 <div className="hero-member-card">
                     <img
                         className="space-small-logo"
-                        src="/images/club/club-logo.png"
+                        src="/images/club/club-logo.webp"
                         alt="Club Élite des Jeunes"
                     />
                     <Avatar user={u} large />
@@ -2105,11 +1859,13 @@ function Profile({ session, showTicket }) {
                             <bdi dir="ltr">{u.phone}</bdi>
                         </div>
                     </div>
-                    <p className="form-help">
-                        {t(
-                            "Need to update your details? Your club manager can help.",
-                        )}
-                    </p>
+                    <button
+                        className="button secondary small"
+                        onClick={editProfile}
+                    >
+                        <Edit3 size={15} />
+                        {t("Edit my profile")}
+                    </button>
                 </section>
                 <section className="panel">
                     <div className="panel-title">
@@ -2177,7 +1933,8 @@ function App() {
         [loading, setLoading] = useState(false),
         [install, setInstall] = useState(null),
         [working, setWorking] = useState(false),
-        [liveTick, setLiveTick] = useState(0);
+        [liveTick, setLiveTick] = useState(0),
+        [passwordFocus, setPasswordFocus] = useState(0);
     const admin = session?.user.role === "admin";
     const operator =
         ["admin", "staff"].includes(session?.user.role) &&
@@ -2190,7 +1947,7 @@ function App() {
         const isOperator =
             ["admin", "staff"].includes(user.role) && !user.banned_at;
         const isAdmin = isOperator && user.role === "admin";
-        if (!isOperator) return ["profile", "complaints", "events"];
+        if (!isOperator) return ["profile", "complaints", "events", "account"];
         return [
             "attendance",
             "events",
@@ -2198,6 +1955,7 @@ function App() {
             ...(isAdmin
                 ? ["requests", "users", "norms", "site", "complaints"]
                 : []),
+            "account",
         ];
     }
     function startPage(user) {
@@ -2323,7 +2081,10 @@ function App() {
         );
     if (!session)
         return (
-            <Auth
+            <AuthFlow
+                api={api}
+                Brand={Brand}
+                TicketCard={TicketCard}
                 onLogin={(s) => {
                     setSession(s);
                     setPage(startPage(s.user));
@@ -2382,6 +2143,10 @@ function App() {
             t("Members ranked by the points they have earned."),
         ],
         profile: [t("My space"), t("Your pass, your visits and your stars.")],
+        account: [
+            t("My profile"),
+            t("Your photo, your contact details and your password."),
+        ],
     };
     return (
         <div className="app-shell">
@@ -2425,6 +2190,7 @@ function App() {
                     <a className="site-back-link" href={"/?lang=" + locale}>
                         <Globe2 size={18} />
                         {publicLabel("View website")}
+                        <ArrowUpRight size={15} aria-hidden="true" />
                     </a>
                     <button
                         className="install-button"
@@ -2468,6 +2234,20 @@ function App() {
                             <Globe2 size={18} />
                             {publicLabel("View website")}
                         </a>
+                        {!session.user.password_changed_at && (
+                            <button
+                                className="key-button"
+                                aria-label={t("Change my password")}
+                                title={t("Change my password")}
+                                onClick={() => {
+                                    setPage("account");
+                                    setPasswordFocus((value) => value + 1);
+                                }}
+                            >
+                                <KeyRound size={17} aria-hidden="true" />
+                                {t("Change my password")}
+                            </button>
+                        )}
                         <LanguageSwitcher />
                         <span className="today-label">
                             {dateLabel(today(), {
@@ -2503,10 +2283,16 @@ function App() {
                             )}
                         </button>
                         <span className="topbar-divider" />
-                        <Avatar user={session.user} />
-                        <span className="topbar-name">
-                            {session.user.name.split(" ")[0]}
-                        </span>
+                        <button
+                            className="topbar-profile"
+                            aria-label={t("My profile")}
+                            onClick={() => setPage("account")}
+                        >
+                            <Avatar user={session.user} />
+                            <span className="topbar-name">
+                                {session.user.name.split(" ")[0]}
+                            </span>
+                        </button>
                         <button
                             className="icon-button mobile-logout"
                             aria-label={t("Sign out")}
@@ -2722,11 +2508,24 @@ function App() {
                             )}
                         </>
                     )}
+                    {page === "account" && (
+                        <Account
+                            api={api}
+                            session={session}
+                            focusPassword={passwordFocus}
+                            notify={notify}
+                            reloadNotifications={feed.reload}
+                            onUser={(user) =>
+                                setSession((current) => ({ ...current, user }))
+                            }
+                        />
+                    )}
                     {page === "profile" && (
                         <>
                             <Profile
                                 session={session}
                                 showTicket={() => setModal({ type: "ticket" })}
+                                editProfile={() => setPage("account")}
                             />
                             <MemberAbsences
                                 api={api}
@@ -2740,7 +2539,7 @@ function App() {
                         <span>Created by Khalid</span>
                         <img
                             className="space-small-logo"
-                            src="/images/club/club-logo.png"
+                            src="/images/club/club-logo.webp"
                             alt="Club Élite des Jeunes"
                         />
                     </div>
@@ -2943,7 +2742,9 @@ function App() {
         </div>
     );
 }
-createRoot(document.getElementById("root")).render(<App />);
+loadMessages().then(() =>
+    createRoot(document.getElementById("root")).render(<App />),
+);
 if ("serviceWorker" in navigator && import.meta.env.PROD)
     window.addEventListener("load", () =>
         navigator.serviceWorker.register("/sw.js").catch(() => {}),

@@ -1,0 +1,163 @@
+/* "My profile" page and the header shortcut to change the password. */
+.account-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    align-items: start;
+}
+.account-form {
+    display: grid;
+    gap: 16px;
+    padding: 4px 24px 24px;
+}
+.account-form label {
+    display: grid;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 600;
+}
+.account-form .password-field {
+    display: grid;
+    gap: 7px;
+}
+.account-form .button {
+    justify-self: start;
+}
+.account-form .account-photo {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px;
+    border: 1px dashed #b9cde9;
+    border-radius: 14px;
+    background: #f6f9fe;
+    cursor: pointer;
+    transition:
+        background 0.2s,
+        border-color 0.2s;
+}
+.account-form .account-photo:hover,
+.account-form .account-photo:focus-within {
+    background: #eef4fd;
+    border-color: #2f7fe0;
+}
+.account-photo input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+.account-photo .avatar {
+    flex-shrink: 0;
+    object-fit: cover;
+}
+.account-photo-badge {
+    position: absolute;
+    inset-block-end: 12px;
+    inset-inline-start: 62px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #0c4a9e;
+    color: #fff;
+}
+.account-photo-text {
+    display: grid;
+    gap: 2px;
+}
+.account-photo-text small {
+    color: #6c82a3;
+    font-weight: 400;
+}
+.account-hint {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #fff7e0;
+    color: #7a5200;
+    font-size: 13px;
+    line-height: 1.5;
+}
+.account-panel.needs-attention {
+    border-color: #f0d28a;
+    box-shadow: 0 0 0 3px #fff4d6;
+}
+.account-panel .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Header shortcut: a labelled pill on large screens, a key icon on phones. */
+.key-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 9px 14px;
+    border: 1px solid #f0d28a;
+    border-radius: 999px;
+    background: #fff7e0;
+    color: #7a5200;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    animation: key-pulse 2.6s ease-in-out infinite;
+}
+.key-button:hover,
+.key-button:focus-visible {
+    background: #ffefc2;
+}
+@keyframes key-pulse {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 #f0b42955;
+    }
+    50% {
+        box-shadow: 0 0 0 7px #f0b42900;
+    }
+}
+.topbar-profile {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+@media (max-width: 900px) {
+    .account-grid {
+        grid-template-columns: 1fr;
+    }
+}
+@media (max-width: 600px) {
+    .key-button {
+        width: 42px;
+        padding: 0;
+        font-size: 0;
+    }
+    .key-button svg {
+        width: 20px;
+        height: 20px;
+    }
+    .account-form {
+        padding-inline: 16px;
+    }
+    .account-form .button {
+        justify-self: stretch;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .key-button {
+        animation: none;
+    }
+}

@@ -847,4 +847,106 @@ export const messages = {
         "Vérifiez vos informations et réessayez.",
         "يرجى مراجعة بياناتك والمحاولة مجدداً.",
     ],
+    "Add your photo to continue.": [
+        "Ajoutez votre photo pour continuer.",
+        "أضف صورتك للمتابعة.",
+    ],
+    "Enter your full name.": [
+        "Saisissez votre nom complet.",
+        "أدخل اسمك الكامل.",
+    ],
+    "Enter a valid email address.": [
+        "Saisissez une adresse e-mail valide.",
+        "أدخل بريداً إلكترونياً صالحاً.",
+    ],
+    "Enter a valid phone number, for example +212600000000.": [
+        "Saisissez un numéro valide, par exemple +212600000000.",
+        "أدخل رقم هاتف صالحاً، مثل ‎+212600000000.",
+    ],
+    "Enter a valid email address or phone number.": [
+        "Saisissez un e-mail ou un numéro de téléphone valide.",
+        "أدخل بريداً إلكترونياً أو رقم هاتف صالحاً.",
+    ],
+    "Start with a photo and your name. Everything else takes a minute.": [
+        "Commencez par votre photo et votre nom. Le reste prend une minute.",
+        "ابدأ بصورتك واسمك. الباقي يستغرق دقيقة.",
+    ],
+    "How can the club reach you?": [
+        "Comment le club peut-il vous joindre ?",
+        "كيف يمكن للنادي التواصل معك؟",
+    ],
+    "Check everything, then send your request. An administrator will review it.":
+        [
+            "Vérifiez tout, puis envoyez votre demande. Un administrateur l’examinera.",
+            "راجع كل شيء ثم أرسل طلبك. سيدرسه أحد المسؤولين.",
+        ],
+    "Enter your password to continue.": [
+        "Saisissez votre mot de passe pour continuer.",
+        "أدخل كلمة المرور للمتابعة.",
+    ],
+    "Your pass in your pocket": [
+        "Votre carte toujours dans la poche",
+        "بطاقتك دائماً في جيبك",
+    ],
+    "Events, stars and news in one place": [
+        "Événements, étoiles et actualités au même endroit",
+        "الفعاليات والنجوم والأخبار في مكان واحد",
+    ],
+    "Approved by a real person": [
+        "Validé par une vraie personne",
+        "يعتمدها شخص حقيقي",
+    ],
+    "Request sent": ["Demande envoyée", "تم إرسال الطلب"],
+    "Step {current} of {total}": [
+        "Étape {current} sur {total}",
+        "الخطوة {current} من {total}",
+    ],
+    "Your photo": ["Votre photo", "صورتك"],
+    "Your details": ["Vos informations", "بياناتك"],
+    Change: ["Modifier", "تغيير"],
+    "Caps Lock is on": [
+        "Les majuscules sont activées",
+        "زر الأحرف الكبيرة مفعّل",
+    ],
+    Continue: ["Continuer", "متابعة"],
+    Back: ["Retour", "رجوع"],
+    "Welcome, {name}": ["Bienvenue, {name}", "مرحباً، {name}"],
+    "Opening your space…": ["Ouverture de votre espace…", "جارٍ فتح فضائك…"],
+    "My profile": ["Mon profil", "ملفي"],
+    "Your photo, your contact details and your password.": [
+        "Votre photo, vos coordonnées et votre mot de passe.",
+        "صورتك وبيانات الاتصال وكلمة المرور.",
+    ],
+    "Your profile was updated.": [
+        "Votre profil a été mis à jour.",
+        "تم تحديث ملفك.",
+    ],
+    "Your password was changed.": [
+        "Votre mot de passe a été modifié.",
+        "تم تغيير كلمة المرور.",
+    ],
+    "The two new passwords do not match.": [
+        "Les deux nouveaux mots de passe ne correspondent pas.",
+        "كلمتا المرور الجديدتان غير متطابقتين.",
+    ],
+    "Personal password": ["Mot de passe personnel", "كلمة مرور شخصية"],
+    "To change": ["À changer", "للتغيير"],
+    "You are still using the password given by the club. Choose your own to keep your account safe.":
+        [
+            "Vous utilisez encore le mot de passe donné par le club. Choisissez le vôtre pour protéger votre compte.",
+            "ما زلت تستخدم كلمة المرور التي منحها لك النادي. اختر كلمة مرورك لحماية حسابك.",
+        ],
+    "Current password": ["Mot de passe actuel", "كلمة المرور الحالية"],
+    "New password": ["Nouveau mot de passe", "كلمة المرور الجديدة"],
+    "Confirm the new password": [
+        "Confirmez le nouveau mot de passe",
+        "أكد كلمة المرور الجديدة",
+    ],
+    "At least 8 characters.": ["Au moins 8 caractères.", "8 أحرف على الأقل."],
+    "Change my password": ["Changer mon mot de passe", "تغيير كلمة المرور"],
+    "Edit my profile": ["Modifier mon profil", "تعديل ملفي"],
+    "The current password is incorrect.": [
+        "Le mot de passe actuel est incorrect.",
+        "كلمة المرور الحالية غير صحيحة.",
+    ],
 };

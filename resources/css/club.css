@@ -804,7 +804,17 @@ html[dir="rtl"] {
         margin: 0;
     }
     .auth-register .mobile-brand .brand {
-        font-size: 27px;
+        font-size: 18px;
+    }
+    .auth-register .auth-language {
+        inset-inline-end: 16px;
+        gap: 8px;
+    }
+    .auth-register .auth-site-link a {
+        padding-inline: 12px;
+    }
+    .auth-register .auth-site-link svg {
+        display: none;
     }
     .auth-register .auth-form-wrap > h1 {
         font-size: 27px;
@@ -1221,9 +1231,27 @@ html[dir="rtl"] {
     z-index: 3;
 }
 .auth-site-link a {
-    color: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 9px 16px;
+    border: 1px solid #dbe5f4;
+    border-radius: 999px;
+    background: #fff;
+    color: #14335d;
     text-decoration: none;
-    font-size: 14px;
+    font-size: 12px;
+    font-weight: 700;
+    transition:
+        background 0.2s,
+        box-shadow 0.2s;
+}
+.auth-site-link a:hover,
+.auth-site-link a:focus-visible {
+    background: #eff5ff;
+    box-shadow: 0 3px 14px #153c6b10;
 }
 .sidebar-bottom > .site-back-link {
     padding: 12px;
@@ -1763,5 +1791,110 @@ body {
     }
     .auth-register .auth-form-side {
         padding-top: 30px;
+    }
+}
+
+/* "View website" as a button: a pill in the top bar, a full-width button in the sidebar. */
+.topbar .site-back-link,
+.sidebar-bottom > .site-back-link {
+    border: 1px solid #dbe5f4;
+    border-radius: 999px;
+    background: #fff;
+    color: #14335d;
+    font-size: 12px;
+    font-weight: 700;
+    transition:
+        background 0.2s,
+        box-shadow 0.2s;
+}
+.topbar .site-back-link:hover,
+.topbar .site-back-link:focus-visible,
+.sidebar-bottom > .site-back-link:hover,
+.sidebar-bottom > .site-back-link:focus-visible {
+    background: #eff5ff;
+    box-shadow: 0 3px 14px #153c6b10;
+}
+.topbar .site-back-link {
+    justify-content: center;
+    min-height: 42px;
+    padding: 9px 14px;
+}
+.sidebar-bottom > .site-back-link {
+    display: flex;
+    width: 100%;
+    margin-bottom: 6px;
+    padding: clamp(6px, 1.2vh, 10px) 14px;
+}
+.sidebar-bottom > .site-back-link svg:last-child {
+    margin-inline-start: auto;
+}
+@media (max-width: 600px) {
+    .topbar .site-back-link {
+        width: 42px;
+        padding: 0;
+        font-size: 0;
+    }
+}
+
+/* Attendance panel: give the strip, tabs and lists the same side margin as the header so nothing touches the border. */
+.attendance-panel {
+    padding-bottom: 20px;
+}
+.attendance-panel > .meeting-bar,
+.attendance-panel > .attendance-tabs,
+.attendance-panel > .absence-group,
+.attendance-panel > .absence-list,
+.attendance-panel > .absence-empty {
+    margin-inline: 24px;
+}
+.attendance-panel > .meeting-bar {
+    margin-block: 4px 18px;
+}
+@media (max-width: 640px) {
+    .attendance-panel {
+        padding-bottom: 16px;
+    }
+    .attendance-panel > .meeting-bar,
+    .attendance-panel > .attendance-tabs,
+    .attendance-panel > .absence-group,
+    .attendance-panel > .absence-list,
+    .attendance-panel > .absence-empty {
+        margin-inline: 16px;
+    }
+    .attendance-top.day-header {
+        padding-inline: 16px;
+    }
+    .meeting-bar {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: start;
+        gap: 10px 12px;
+        padding: 14px;
+    }
+    .meeting-bar p {
+        min-width: 0;
+    }
+    .meeting-bar .button,
+    .meeting-error {
+        grid-column: 1 / -1;
+        width: 100%;
+        justify-content: center;
+    }
+    .attendance-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        overflow: visible;
+    }
+    .attendance-tabs button {
+        flex-direction: column;
+        gap: 4px;
+        padding: 8px 4px;
+        font-size: 12px;
+        line-height: 1.25;
+        text-align: center;
+        white-space: normal;
+    }
+    .table-tools {
+        padding-inline: 16px;
     }
 }
