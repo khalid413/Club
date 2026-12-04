@@ -391,7 +391,7 @@ export const messages = {
     Actions: ["Actions", "الإجراءات"],
     History: ["Historique", "السجل"],
     Reactivate: ["Réactiver", "إعادة التفعيل"],
-    "No banned members.": ["Aucun membre banni.", "لا يوجد أعضاء محظورون."],
+    "No banned members.": ["Aucun membre en prison.", "لا يوجد أعضاء في الحبس."],
     "Manage member, staff and administrator access.": [
         "Gérez les accès des membres, du staff et des administrateurs.",
         "إدارة صلاحيات الأعضاء والطاقم والمسؤولين.",
