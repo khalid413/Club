@@ -382,7 +382,7 @@ export const messages = {
     ],
     "Active remark": ["Remarque active", "ملاحظة نشطة"],
     Leaderboard: ["Classement", "الترتيب"],
-    Jail: ["Jail", "قائمة المحظورين"],
+    Jail: ["Prison", "الحبس"],
     "Reactivate members and reset their active remarks. History is preserved.":
         [
             "Réactivez les membres et remettez leurs remarques actives à zéro. L’historique est conservé.",
@@ -455,8 +455,8 @@ export const messages = {
         "يجب أن يكون العضو حاضراً في هذا اليوم.",
     ],
     "Reactivate this member from Jail first.": [
-        "Réactivez d’abord ce membre depuis Jail.",
-        "أعد تفعيل العضو من قائمة المحظورين أولاً.",
+        "Réactivez d’abord ce membre depuis la Prison.",
+        "أعد تفعيل العضو من الحبس أولاً.",
     ],
     "Banned members cannot book events.": [
         "Les membres bannis ne peuvent pas réserver d’événements.",
