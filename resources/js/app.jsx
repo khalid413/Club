@@ -49,6 +49,7 @@ import AuthFlow from "./Auth";
 import Account from "./Account";
 import Avatar from "./Avatar";
 import PasswordInput from "./PasswordInput";
+import Skeleton from "./Skeleton";
 const SiteManager = lazy(() => import("./SiteManager"));
 import {
     NotificationPanel,
@@ -1932,6 +1933,7 @@ function App() {
         [toast, setToast] = useState(null),
         [loadError, setLoadError] = useState(""),
         [loading, setLoading] = useState(false),
+        [dataFor, setDataFor] = useState(null),
         [install, setInstall] = useState(null),
         [working, setWorking] = useState(false),
         [liveTick, setLiveTick] = useState(0),
@@ -2026,6 +2028,7 @@ function App() {
         } catch (e) {
             if (!silent) setLoadError(e.message);
         } finally {
+            setDataFor(session?.user.id ?? null);
             if (!silent) setLoading(false);
         }
     }
@@ -2073,6 +2076,17 @@ function App() {
         notify(message);
         refresh();
     }
+    const showSkeleton =
+        Boolean(session) &&
+        dataFor !== session.user.id &&
+        [
+            "attendance",
+            "events",
+            "users",
+            "members",
+            "norms",
+            "profile",
+        ].includes(page);
     if (!ready)
         return (
             <div className="loading-page">
@@ -2348,196 +2362,225 @@ function App() {
                             aria-label={t("Refreshing data")}
                         />
                     )}
-                    {page === "attendance" && (
-                        <Attendance
-                            data={{
-                                ...attendance,
-                                rows: (attendance.rows || []).map((row) => ({
-                                    ...row,
-                                    ...members.find((m) => m.id === row.id),
-                                })),
-                            }}
-                            award={(member) =>
-                                setModal({ type: "award", member })
-                            }
-                            remark={(member) =>
-                                setModal({ type: "remark", member })
-                            }
-                            history={(member) =>
-                                setModal({ type: "history", member })
-                            }
-                            api={api}
-                            reload={() => refresh({ silent: true })}
-                            reviewAbsence={(absence) =>
-                                setModal({ type: "absence", absence })
-                            }
-                            {...{
-                                date,
-                                setDate,
-                                month,
-                                setMonth,
-                                search,
-                                setSearch,
-                            }}
-                            scan={() =>
-                                setModal({ type: "scan", mode: "attendance" })
-                            }
-                        />
-                    )}{" "}
-                    {page === "requests" && admin && (
-                        <Members
-                            members={members}
-                            requests={page === "requests"}
-                            edit={(member) =>
-                                setModal({ type: "member", member })
-                            }
-                            scan={() =>
-                                setModal({ type: "scan", mode: "activation" })
-                            }
-                        />
-                    )}{" "}
-                    {page === "site" && admin && (
-                        <Suspense fallback={<p className="muted">{t("Loading…")}</p>}>
-                            <SiteManager {...{ api, Modal }} />
-                        </Suspense>
-                    )}
-                    {page === "norms" && admin && (
-                        <Norms {...{ api, norms, refresh }} />
-                    )}
-                    {page === "users" && admin && (
-                        <UsersPage
-                            members={members}
-                            busy={working}
-                            edit={(member) =>
-                                setModal({ type: "member", member })
-                            }
-                            changeRole={(member, role) =>
-                                action(async () => {
-                                    const changed = await api(
-                                        `admin/users/${member.id}/role`,
-                                        { method: "PATCH", body: { role } },
-                                    );
-                                    if (member.id === session.user.id) {
-                                        setSession({
-                                            ...session,
-                                            user: changed,
-                                        });
-                                        setPage(
-                                            role === "member"
-                                                ? "profile"
-                                                : "attendance",
-                                        );
-                                    }
-                                    saved(t("Role updated."));
-                                })
-                            }
+                    {showSkeleton && (
+                        <Skeleton
+                            stats={page === "attendance"}
+                            avatar={page !== "events"}
                         />
                     )}
-                    {page === "members" && operator && (
-                        <Leaderboard
-                            {...{ members, admin }}
-                            busy={working}
-                            history={(member) =>
-                                setModal({ type: "history", member })
-                            }
-                            profile={(member) =>
-                                setModal({ type: "member-card", member })
-                            }
-                            reactivate={(member) =>
-                                action(async () => {
-                                    await api(
-                                        `admin/users/${member.id}/reactivate`,
-                                        { method: "POST" },
-                                    );
-                                    saved(
-                                        t(
-                                            "Member reactivated. Active remarks reset to zero.",
-                                        ),
-                                    );
-                                })
-                            }
-                        />
-                    )}
-                    {page === "complaints" && (
-                        <Complaints {...{ api, admin, events, liveTick }} />
-                    )}
-                    {page === "events" && (
-                        <Events
-                            {...{ events, admin }}
-                            edit={(event) => setModal({ type: "event", event })}
-                            remove={(event) =>
-                                setModal({ type: "delete", event })
-                            }
-                            book={(event) =>
-                                action(async () => {
-                                    const result = await api(
-                                        `events/${event.id}/book`,
-                                        { method: "POST" },
-                                    );
-                                    notify(
-                                        result.booked
-                                            ? t(
-                                                  "Place reserved. You will get a reminder the day before.",
-                                              )
-                                            : t("Reservation cancelled."),
-                                    );
-                                    await refresh();
-                                })
-                            }
-                        />
-                    )}{" "}
-                    {page === "profile" && (
-                        <>
-                            <div className="community-actions">
-                                <button
-                                    className="button secondary"
-                                    onClick={() =>
-                                        setModal({
-                                            type: "history",
-                                            member: session.user,
-                                        })
-                                    }
-                                >
-                                    <Star size={18} />
-                                    {t("My stars and remarks")}
-                                </button>
-                            </div>
-                            {session.user.banned_at && (
-                                <div className="ban-banner" role="alert">
-                                    {t(
-                                        "Your attendance is blocked after three remarks. You can send feedback and ask an administrator to reactivate your account.",
-                                    )}
-                                </div>
-                            )}
-                        </>
-                    )}
-                    {page === "account" && (
-                        <Account
-                            api={api}
-                            session={session}
-                            focusPassword={passwordFocus}
-                            notify={notify}
-                            reloadNotifications={feed.reload}
-                            onUser={(user) =>
-                                setSession((current) => ({ ...current, user }))
-                            }
-                        />
-                    )}
-                    {page === "profile" && (
-                        <>
-                            <Profile
-                                session={session}
-                                showTicket={() => setModal({ type: "ticket" })}
-                                editProfile={() => setPage("account")}
-                            />
-                            <MemberAbsences
+                    <div className="page-body" hidden={showSkeleton}>
+                        {page === "attendance" && (
+                            <Attendance
+                                data={{
+                                    ...attendance,
+                                    rows: (attendance.rows || []).map(
+                                        (row) => ({
+                                            ...row,
+                                            ...members.find(
+                                                (m) => m.id === row.id,
+                                            ),
+                                        }),
+                                    ),
+                                }}
+                                award={(member) =>
+                                    setModal({ type: "award", member })
+                                }
+                                remark={(member) =>
+                                    setModal({ type: "remark", member })
+                                }
+                                history={(member) =>
+                                    setModal({ type: "history", member })
+                                }
                                 api={api}
-                                Modal={Modal}
-                                liveTick={liveTick}
-                                notify={notify}
+                                reload={() => refresh({ silent: true })}
+                                reviewAbsence={(absence) =>
+                                    setModal({ type: "absence", absence })
+                                }
+                                {...{
+                                    date,
+                                    setDate,
+                                    month,
+                                    setMonth,
+                                    search,
+                                    setSearch,
+                                }}
+                                scan={() =>
+                                    setModal({
+                                        type: "scan",
+                                        mode: "attendance",
+                                    })
+                                }
                             />
-                        </>
-                    )}
+                        )}{" "}
+                        {page === "requests" && admin && (
+                            <Members
+                                members={members}
+                                requests={page === "requests"}
+                                edit={(member) =>
+                                    setModal({ type: "member", member })
+                                }
+                                scan={() =>
+                                    setModal({
+                                        type: "scan",
+                                        mode: "activation",
+                                    })
+                                }
+                            />
+                        )}{" "}
+                        {page === "site" && admin && (
+                            <Suspense
+                                fallback={
+                                    <p className="muted">{t("Loading…")}</p>
+                                }
+                            >
+                                <SiteManager {...{ api, Modal }} />
+                            </Suspense>
+                        )}
+                        {page === "norms" && admin && (
+                            <Norms {...{ api, norms, refresh }} />
+                        )}
+                        {page === "users" && admin && (
+                            <UsersPage
+                                members={members}
+                                busy={working}
+                                edit={(member) =>
+                                    setModal({ type: "member", member })
+                                }
+                                changeRole={(member, role) =>
+                                    action(async () => {
+                                        const changed = await api(
+                                            `admin/users/${member.id}/role`,
+                                            { method: "PATCH", body: { role } },
+                                        );
+                                        if (member.id === session.user.id) {
+                                            setSession({
+                                                ...session,
+                                                user: changed,
+                                            });
+                                            setPage(
+                                                role === "member"
+                                                    ? "profile"
+                                                    : "attendance",
+                                            );
+                                        }
+                                        saved(t("Role updated."));
+                                    })
+                                }
+                            />
+                        )}
+                        {page === "members" && operator && (
+                            <Leaderboard
+                                {...{ members, admin }}
+                                busy={working}
+                                history={(member) =>
+                                    setModal({ type: "history", member })
+                                }
+                                profile={(member) =>
+                                    setModal({ type: "member-card", member })
+                                }
+                                reactivate={(member) =>
+                                    action(async () => {
+                                        await api(
+                                            `admin/users/${member.id}/reactivate`,
+                                            { method: "POST" },
+                                        );
+                                        saved(
+                                            t(
+                                                "Member reactivated. Active remarks reset to zero.",
+                                            ),
+                                        );
+                                    })
+                                }
+                            />
+                        )}
+                        {page === "complaints" && (
+                            <Complaints {...{ api, admin, events, liveTick }} />
+                        )}
+                        {page === "events" && (
+                            <Events
+                                {...{ events, admin }}
+                                edit={(event) =>
+                                    setModal({ type: "event", event })
+                                }
+                                remove={(event) =>
+                                    setModal({ type: "delete", event })
+                                }
+                                book={(event) =>
+                                    action(async () => {
+                                        const result = await api(
+                                            `events/${event.id}/book`,
+                                            { method: "POST" },
+                                        );
+                                        notify(
+                                            result.booked
+                                                ? t(
+                                                      "Place reserved. You will get a reminder the day before.",
+                                                  )
+                                                : t("Reservation cancelled."),
+                                        );
+                                        await refresh();
+                                    })
+                                }
+                            />
+                        )}{" "}
+                        {page === "profile" && (
+                            <>
+                                <div className="community-actions">
+                                    <button
+                                        className="button secondary"
+                                        onClick={() =>
+                                            setModal({
+                                                type: "history",
+                                                member: session.user,
+                                            })
+                                        }
+                                    >
+                                        <Star size={18} />
+                                        {t("My stars and remarks")}
+                                    </button>
+                                </div>
+                                {session.user.banned_at && (
+                                    <div className="ban-banner" role="alert">
+                                        {t(
+                                            "Your attendance is blocked after three remarks. You can send feedback and ask an administrator to reactivate your account.",
+                                        )}
+                                    </div>
+                                )}
+                            </>
+                        )}
+                        {page === "account" && (
+                            <Account
+                                api={api}
+                                session={session}
+                                focusPassword={passwordFocus}
+                                notify={notify}
+                                reloadNotifications={feed.reload}
+                                onUser={(user) =>
+                                    setSession((current) => ({
+                                        ...current,
+                                        user,
+                                    }))
+                                }
+                            />
+                        )}
+                        {page === "profile" && (
+                            <>
+                                <Profile
+                                    session={session}
+                                    showTicket={() =>
+                                        setModal({ type: "ticket" })
+                                    }
+                                    editProfile={() => setPage("account")}
+                                />
+                                <MemberAbsences
+                                    api={api}
+                                    Modal={Modal}
+                                    liveTick={liveTick}
+                                    notify={notify}
+                                />
+                            </>
+                        )}
+                    </div>
                     <div className="page-footer">
                         <span>Created by Khalid</span>
                         <img
