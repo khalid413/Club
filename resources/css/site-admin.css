@@ -992,3 +992,13 @@ fieldset.site-admin-card {
     color: #53668a;
     font-size: 14px;
 }
+
+@media (pointer: coarse) {
+    .site-admin textarea,
+    .team-form textarea,
+    .club-profile textarea,
+    .team-profile-form textarea,
+    textarea {
+        font-size: 16px;
+    }
+}

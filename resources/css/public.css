@@ -4121,3 +4121,16 @@ a.next-up:hover {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* Touch screens: fields at 16px so iPhones do not zoom in when one is tapped, and finger-sized icons. */
+@media (pointer: coarse) {
+    input,
+    select,
+    textarea {
+        font-size: 16px;
+    }
+    .social-link {
+        width: 44px;
+        height: 44px;
+    }
+}
