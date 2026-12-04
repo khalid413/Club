@@ -36,7 +36,7 @@ class ClubNotificationTest extends TestCase
         return User::factory()->create(['role' => $role, 'status' => 'active', 'qr_token' => (string) Str::uuid(), ...$attributes]);
     }
 
-    public function test_active_admins_are_notified_of_membership_requests_and_feedback(): void
+    public function test_active_admins_are_notified_of_membership_requests_and_staff_of_feedback(): void
     {
         Notification::fake();
         Storage::fake('public');
@@ -50,8 +50,9 @@ class ClubNotificationTest extends TestCase
 
         Notification::assertSentTo($admin, MembershipRequested::class, fn (MembershipRequested $notification): bool => $notification->applicant->name === 'Salma Idrissi');
         Notification::assertSentTo($admin, FeedbackReceived::class, fn (FeedbackReceived $notification): bool => $notification->toArray($admin)['texts']['en']['body'] === $member->name.' · Room too small');
+        Notification::assertSentTo($staff, FeedbackReceived::class);
         Notification::assertNotSentTo([$bannedAdmin, $staff, $member], MembershipRequested::class);
-        Notification::assertNotSentTo([$bannedAdmin, $staff, $member], FeedbackReceived::class);
+        Notification::assertNotSentTo([$bannedAdmin, $member], FeedbackReceived::class);
     }
 
     public function test_new_future_events_notify_invited_members_or_every_active_member_once(): void

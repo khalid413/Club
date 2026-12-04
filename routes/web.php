@@ -46,6 +46,7 @@ Route::prefix('api')->group(function () {
             Route::post('meetings/{meeting}/close', [Absences::class, 'close']);
             Route::post('meetings/{meeting}/reopen', [Absences::class, 'reopen']);
             Route::patch('absences/{absence}', [Absences::class, 'review']);
+            Route::patch('complaints/{complaint}', [Community::class, 'reply']);
         });
         Route::prefix('admin')->middleware([ClubStaff::class, Administrator::class])->group(function () {
             Route::get('site', [Site::class, 'manage']);
@@ -63,7 +64,6 @@ Route::prefix('api')->group(function () {
             Route::post('users/{user}/reactivate', [Community::class, 'reactivate']);
             Route::post('norms', [Community::class, 'saveNorm']);
             Route::patch('norms/{norm}', [Community::class, 'saveNorm']);
-            Route::patch('complaints/{complaint}', [Community::class, 'reply']);
             Route::patch('users/{user}', [C::class, 'updateUser']);
             Route::delete('users/{user}/request', [C::class, 'refuseRequest']);
             Route::post('events', [C::class, 'saveEvent']);

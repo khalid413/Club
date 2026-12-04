@@ -132,7 +132,7 @@ class CommunityController extends Controller
     public function complaints(Request $request): Collection
     {
         return DB::table('complaints')->join('users', 'users.id', '=', 'complaints.user_id')->leftJoin('events', 'events.id', '=', 'complaints.event_id')
-            ->when($request->user()->role !== 'admin', fn ($query) => $query->where('complaints.user_id', $request->user()->id))
+            ->when(! in_array($request->user()->role, ['admin', 'staff'], true), fn ($query) => $query->where('complaints.user_id', $request->user()->id))
             ->select('complaints.*', 'users.name as member_name', 'events.title as event_title')->orderByDesc('complaints.id')->get();
     }
 
@@ -143,7 +143,7 @@ class CommunityController extends Controller
             abort_unless(ClubEvent::visibleTo($request->user())->whereKey($data['event_id'])->exists(), 403);
         }
         $id = DB::table('complaints')->insertGetId([...$data, 'user_id' => $request->user()->id, 'created_at' => now(), 'updated_at' => now()]);
-        ClubNotifier::send(ClubNotifier::administrators(), new FeedbackReceived($request->user()->name, $data['subject']));
+        ClubNotifier::send(ClubNotifier::staff(), new FeedbackReceived($request->user()->name, $data['subject']));
 
         return response()->json(['id' => $id], 201);
     }

@@ -143,7 +143,7 @@ class MemberEngagementTest extends TestCase
         $this->postJson('/api/admin/users/'.$member->id.'/awards', ['day' => now()->toDateString(), 'norm_ids' => [1]])->assertForbidden();
     }
 
-    public function test_feedback_is_private_and_admin_can_reply_and_resolve(): void
+    public function test_feedback_is_private_and_staff_can_reply_and_resolve(): void
     {
         $member = $this->account();
         $other = $this->account();
@@ -153,12 +153,11 @@ class MemberEngagementTest extends TestCase
         $this->assertDatabaseHas('complaints', ['id' => $id, 'user_id' => $member->id, 'status' => 'open']);
         $this->actingAs($other)->getJson('/api/complaints')->assertOk()->assertJsonCount(0);
         $this->patchJson('/api/admin/complaints/'.$id, ['reply' => 'No', 'status' => 'resolved'])->assertForbidden();
-        $this->actingAs($staff)->getJson('/api/complaints')->assertOk()->assertJsonCount(0);
-        $this->patchJson('/api/admin/complaints/'.$id, ['reply' => 'No', 'status' => 'resolved'])->assertForbidden();
-        $this->actingAs($admin)->getJson('/api/complaints')->assertOk()->assertJsonCount(1);
+        $this->actingAs($staff)->getJson('/api/complaints')->assertOk()->assertJsonCount(1);
         $this->patchJson('/api/admin/complaints/'.$id, ['reply' => 'We will add workshops.', 'status' => 'resolved'])->assertOk();
+        $this->actingAs($admin)->getJson('/api/complaints')->assertOk()->assertJsonCount(1);
         $this->actingAs($member)->getJson('/api/complaints')->assertOk()->assertJsonPath('0.reply', 'We will add workshops.')->assertJsonPath('0.status', 'resolved');
-        $this->assertDatabaseHas('complaints', ['id' => $id, 'replied_by' => $admin->id]);
+        $this->assertDatabaseHas('complaints', ['id' => $id, 'replied_by' => $staff->id]);
     }
 
     public function test_norm_points_and_empty_incidents_are_validated(): void

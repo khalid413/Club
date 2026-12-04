@@ -1901,9 +1901,8 @@ function App() {
             "attendance",
             "events",
             "members",
-            ...(isAdmin
-                ? ["requests", "users", "norms", "site", "complaints"]
-                : []),
+            "complaints",
+            ...(isAdmin ? ["requests", "users", "norms", "site"] : []),
             "account",
         ];
     }
@@ -2067,9 +2066,9 @@ function App() {
                         ["users", t("Users"), ShieldCheck],
                         ["norms", t("Norms"), Star],
                         ["site", publicLabel("Public website"), Globe2],
-                        ["complaints", t("Feedback"), MessageSquare],
                     ]
                   : []),
+              ["complaints", t("Feedback"), MessageSquare],
               ["account", t("My profile"), UserCog],
           ]
         : [
@@ -2460,7 +2459,7 @@ function App() {
                             />
                         )}
                         {page === "complaints" && (
-                            <Complaints {...{ api, admin, events, liveTick }} />
+                            <Complaints {...{ api, admin: operator, events, liveTick }} />
                         )}
                         {page === "events" && (
                             <Events

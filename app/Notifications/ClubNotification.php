@@ -70,7 +70,7 @@ abstract class ClubNotification extends Notification
             ->dir($locale === 'ar' ? 'rtl' : 'ltr')
             ->tag($this->kind().'-'.$this->id)
             ->data(['url' => '/space?page='.$this->page().'&lang='.$locale])
-            ->options(['TTL' => 86400]);
+            ->options(['TTL' => 86400, 'urgency' => 'high']);
     }
 
     /**
