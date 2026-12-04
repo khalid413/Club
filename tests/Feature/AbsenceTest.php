@@ -112,6 +112,35 @@ class AbsenceTest extends TestCase
         $this->getJson('/api/absences')->assertOk()->assertJsonPath('meetings', 1)->assertJsonPath('attended', 0)->assertJsonPath('unexcused', 0)->assertJsonPath('absences.0.reviewer.name', $staff->name);
     }
 
+    public function test_a_refused_absence_cannot_be_sent_again(): void
+    {
+        $staff = $this->account('staff');
+        $member = $this->account();
+        Meeting::factory()->closed()->create(['opened_by' => $staff->id]);
+        $absence = Absence::factory()->create(['user_id' => $member->id]);
+        $this->actingAs($staff)->patchJson('/api/admin/absences/'.$absence->id, ['status' => Absence::UNEXCUSED, 'staff_note' => 'No proof'])->assertOk();
+
+        $this->actingAs($member)->postJson('/api/absences', ['day' => now()->toDateString(), 'reason' => 'illness'])->assertUnprocessable();
+        $this->assertDatabaseHas('absences', ['id' => $absence->id, 'status' => Absence::UNEXCUSED]);
+    }
+
+    public function test_absences_left_unreviewed_for_a_week_after_closing_become_unjustified(): void
+    {
+        Notification::fake();
+        $staff = $this->account('staff');
+        $member = $this->account();
+        $old = Meeting::factory()->closed()->create(['day' => now()->subDays(10)->toDateString(), 'closed_at' => now()->subDays(8), 'opened_by' => $staff->id]);
+        $recent = Meeting::factory()->closed()->create(['day' => now()->subDays(2)->toDateString(), 'closed_at' => now()->subDay(), 'opened_by' => $staff->id]);
+        $waiting = Absence::factory()->create(['user_id' => $member->id, 'day' => $old->day, 'status' => Absence::PENDING, 'reason' => 'family']);
+        $fresh = Absence::factory()->create(['user_id' => $member->id, 'day' => $recent->day, 'status' => Absence::PENDING, 'reason' => 'family']);
+
+        $this->artisan('club:settle-absences')->assertSuccessful();
+
+        $this->assertDatabaseHas('absences', ['id' => $waiting->id, 'status' => Absence::UNEXCUSED]);
+        $this->assertDatabaseHas('absences', ['id' => $fresh->id, 'status' => Absence::PENDING]);
+        Notification::assertSentTo($member, AbsenceReviewed::class);
+    }
+
     public function test_members_announce_and_withdraw_future_absences_but_cannot_invent_past_ones(): void
     {
         Notification::fake();

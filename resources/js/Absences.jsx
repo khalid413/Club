@@ -544,7 +544,8 @@ export function MemberAbsences({ api, Modal, liveTick = 0, notify }) {
                                     </small>
                                 )}
                             </span>
-                            {absence.status === "unexcused" && (
+                            {absence.status === "unexcused" &&
+                                !absence.reviewed_at && (
                                 <button
                                     className="button primary small"
                                     onClick={() => setDialog({ absence })}

@@ -112,6 +112,10 @@ export const messages = {
         "Cette absence est déjà justifiée.",
         "هذا الغياب مبرر مسبقاً.",
     ],
+    "The staff already decided on this absence.": [
+        "Le staff a déjà statué sur cette absence.",
+        "سبق للطاقم أن بتّ في هذا الغياب.",
+    ],
     "There is no absence to justify on this day.": [
         "Il n’y a pas d’absence à justifier ce jour-là.",
         "لا يوجد غياب لتبريره في هذا اليوم.",

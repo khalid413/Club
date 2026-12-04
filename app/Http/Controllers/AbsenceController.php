@@ -7,7 +7,6 @@ use App\Models\Meeting;
 use App\Models\User;
 use App\Notifications\AbsenceJustified;
 use App\Notifications\AbsenceReviewed;
-use App\Notifications\AbsenceWarning;
 use App\Notifications\ClubNotifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -34,7 +33,7 @@ class AbsenceController extends Controller
     public function close(Request $request, Meeting $meeting): Meeting
     {
         $absent = $meeting->close($request->user());
-        $absent->each(fn (User $member) => $this->warnIfNeeded($member));
+        $absent->each(fn (User $member) => Absence::warnIfNeeded($member));
 
         return $meeting->fresh();
     }
@@ -75,7 +74,7 @@ class AbsenceController extends Controller
         ]);
         ClubNotifier::send($absence->user, new AbsenceReviewed($absence));
         if (! $wasUnexcused && $absence->status === Absence::UNEXCUSED) {
-            $this->warnIfNeeded($absence->user);
+            Absence::warnIfNeeded($absence->user);
         }
 
         return $absence->load('user:id,name,email,photo', 'reviewer:id,name');
@@ -115,6 +114,7 @@ class AbsenceController extends Controller
         $member = $request->user();
         $absence = Absence::where('user_id', $member->id)->where('day', $data['day'])->first();
         abort_if($absence?->status === Absence::EXCUSED, 422, 'This absence is already justified.');
+        abort_if($absence?->reviewed_at !== null, 422, 'The staff already decided on this absence.');
         abort_if(! $absence && $data['day'] < now()->toDateString(), 422, 'There is no absence to justify on this day.');
         abort_if(DB::table('attendances')->where('user_id', $member->id)->where('day', $data['day'])->exists(), 422, 'You were present on this day.');
         $values = ['status' => Absence::PENDING, 'reason' => $data['reason'], 'reason_text' => $data['reason'] === 'other' ? $data['reason_text'] : null, 'member_note' => $data['note'] ?? null];
@@ -136,15 +136,5 @@ class AbsenceController extends Controller
         $absence->delete();
 
         return ['ok' => true];
-    }
-
-    private function warnIfNeeded(User $member): void
-    {
-        $count = Absence::unexcusedCount($member);
-        if ($count < Absence::WARNING_THRESHOLD) {
-            return;
-        }
-        ClubNotifier::send($member, new AbsenceWarning($member->name, $count, true));
-        ClubNotifier::send(ClubNotifier::staff(), new AbsenceWarning($member->name, $count, false));
     }
 }

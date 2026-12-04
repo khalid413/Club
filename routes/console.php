@@ -21,3 +21,5 @@ Artisan::command('club:admin', function () {
 })->purpose('Create a club administrator securely');
 
 Schedule::command('club:send-event-reminders')->hourlyAt(0)->between('18:00', '21:00')->timezone(config('app.timezone'))->withoutOverlapping();
+
+Schedule::command('club:settle-absences')->dailyAt('03:00')->timezone(config('app.timezone'))->withoutOverlapping();

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Notifications\AbsenceWarning;
+use App\Notifications\ClubNotifier;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -50,6 +52,19 @@ class Absence extends Model
         return self::where('user_id', $member->id)->where('status', self::UNEXCUSED)
             ->whereIn('day', Meeting::whereNotNull('closed_at')->select('day'))
             ->count();
+    }
+
+    /**
+     * Warns the member and the staff once the member reaches the unjustified absence threshold.
+     */
+    public static function warnIfNeeded(User $member): void
+    {
+        $count = self::unexcusedCount($member);
+        if ($count < self::WARNING_THRESHOLD) {
+            return;
+        }
+        ClubNotifier::send($member, new AbsenceWarning($member->name, $count, true));
+        ClubNotifier::send(ClubNotifier::staff(), new AbsenceWarning($member->name, $count, false));
     }
 
     /**
