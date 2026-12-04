@@ -1701,7 +1701,7 @@ button.site-text-link {
 }
 .social-card small {
     margin-top: 2px;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--brand-color);
     font-weight: 600;
 }
@@ -2312,6 +2312,25 @@ button.site-text-link {
     }
     .about-hero-facts {
         padding-inline: 16px;
+    }
+}
+/* Phones: the page links sit right under the header, the title and facts low. */
+@media (max-width: 700px) {
+    .about-hero {
+        align-items: stretch;
+    }
+    .about-hero-inner {
+        display: flex;
+        flex-direction: column;
+    }
+    .about-hero .site-lead {
+        display: none;
+    }
+    .about-hero h1 {
+        margin-top: auto;
+    }
+    .about-hero-facts {
+        margin-top: 24px;
     }
 }
 
@@ -4089,4 +4108,16 @@ a.next-up:hover {
 }
 .activity-invitation .site-button {
     margin-bottom: 14px;
+}
+
+/* Motion stops for people who ask for less of it; keyboard focus stays visible. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
 }

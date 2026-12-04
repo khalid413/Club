@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import Pic from "../components/Pic";
 import {
     ArrowRight,
     CalendarDays,
@@ -181,7 +182,7 @@ export default function ActivityDetail({ record }) {
                             className="activity-visual has-photo"
                             {...reveal(1, "image")}
                         >
-                            <img src={cover(record)} alt={title} />
+                            <Pic sizes="100vw" src={cover(record)} alt={title} />
                         </figure>
                     ) : (
                         <div
@@ -308,7 +309,7 @@ export default function ActivityDetail({ record }) {
                                 aria-label={title}
                                 {...reveal(i % 3, "image")}
                             >
-                                <img src={p.url} alt={title} loading="lazy" />
+                                <Pic src={p.url} alt={title} loading="lazy" />
                             </button>
                         ))}
                     </div>

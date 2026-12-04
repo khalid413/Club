@@ -1,4 +1,5 @@
 import React, { useRef } from "react";
+import Pic from "./Pic";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -102,7 +103,7 @@ export default function ProgramShowcase({ programs }) {
                     style={{ "--tint": tints[index % tints.length] }}
                 >
                     <figure className="showcase-figure">
-                        <img
+                        <Pic
                             src={cover(program) || "/images/club/club-logo.webp"}
                             alt=""
                             loading="lazy"

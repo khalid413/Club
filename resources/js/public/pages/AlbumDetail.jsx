@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import Pic from "../components/Pic";
 import { ArrowDown } from "lucide-react";
 import { useSite } from "../context";
 import { clubName, reveal } from "../lib";
@@ -19,7 +20,7 @@ export default function AlbumDetail({ record }) {
             <section className="about-hero album-hero">
                 <div className="about-hero-media" aria-hidden="true">
                     <div className="parallax-layer" data-parallax="top">
-                        <img
+                        <Pic sizes="100vw"
                             src={cover(record) || "/images/club/club-logo.webp"}
                             alt=""
                             fetchPriority="high"
@@ -60,7 +61,7 @@ export default function AlbumDetail({ record }) {
                             aria-label={p.captions[locale]}
                             {...reveal(i % 3, "image")}
                         >
-                            <img
+                            <Pic
                                 src={p.url}
                                 alt={p.captions[locale]}
                                 loading="lazy"

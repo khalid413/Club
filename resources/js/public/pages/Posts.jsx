@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import Pic from "../components/Pic";
 import { ArrowRight, Search } from "lucide-react";
 import { socialLinks } from "../../SocialLinks";
 import { contentUrl } from "../../siteWords";
@@ -67,7 +68,7 @@ export default function Posts() {
                             {...reveal(2)}
                         >
                             <span className="post-feature-media">
-                                <img
+                                <Pic
                                     src={
                                         cover(latest) ||
                                         "/images/club/club-logo.webp"

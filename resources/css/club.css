@@ -111,7 +111,7 @@ body {
     border-radius: 50%;
 }
 .calendar-panel .weekday {
-    font-size: 9px;
+    font-size: 11px;
 }
 .calendar-panel .panel-title h3 {
     text-transform: capitalize;
@@ -171,7 +171,7 @@ body {
     color: inherit;
     margin: 0;
     padding: 4px 0;
-    font-size: 10px;
+    font-size: 11px;
     cursor: pointer;
     border-radius: 4px;
 }
@@ -322,7 +322,7 @@ body {
 }
 .photo-hint {
     display: block;
-    font-size: 10px;
+    font-size: 11px;
     margin-top: 7px;
     color: #3469b4;
 }
@@ -332,13 +332,13 @@ body {
 }
 .photo-upload > small {
     display: block;
-    font-size: 9px;
+    font-size: 11px;
     color: #7791b6;
     margin-top: 7px;
 }
 .photo-upload .error {
     margin-bottom: 0;
-    font-size: 11px;
+    font-size: 12px;
 }
 .photo-decoration {
     position: absolute;
@@ -493,7 +493,7 @@ html[dir="rtl"] {
     line-height: 1.9;
 }
 [dir="rtl"] .eyebrow {
-    font-size: 10px;
+    font-size: 11px;
 }
 [dir="rtl"] .page-heading h1 {
     line-height: 1.5;
@@ -538,7 +538,7 @@ html[dir="rtl"] {
     line-height: 1.7;
 }
 [dir="rtl"] .table-footer {
-    font-size: 9px;
+    font-size: 11px;
 }
 @media (max-width: 1200px) {
     .today-label {
@@ -592,14 +592,14 @@ html[dir="rtl"] {
     }
     .language-switcher select {
         width: 70px;
-        font-size: 9px;
+        font-size: 11px;
     }
     .language-switcher > svg {
         width: 12px;
     }
     .breadcrumb {
         flex: 1;
-        font-size: 9px;
+        font-size: 11px;
         gap: 4px;
     }
     .breadcrumb strong {
@@ -614,7 +614,7 @@ html[dir="rtl"] {
     }
     .auth-language .language-switcher select {
         width: 100px;
-        font-size: 11px;
+        font-size: 12px;
     }
     .auth-form-side {
         padding-top: 75px;
@@ -650,7 +650,7 @@ html[dir="rtl"] {
         text-align: center;
     }
     .stat-top {
-        font-size: 10px;
+        font-size: 11px;
         gap: 6px;
     }
     .stat > strong {
@@ -694,7 +694,7 @@ html[dir="rtl"] {
         background: #ffffffed;
     }
     .mobile-nav button {
-        font-size: 9px;
+        font-size: 11px;
         padding: 7px 6px;
         min-width: 50px;
     }
@@ -702,7 +702,7 @@ html[dir="rtl"] {
         right: 50%;
     }
     [dir="rtl"] .eyebrow {
-        font-size: 9px;
+        font-size: 11px;
     }
     [dir="rtl"] .page-heading h1 {
         font-size: 25px;
@@ -824,7 +824,7 @@ html[dir="rtl"] {
         margin-bottom: 6px;
     }
     .auth-register .auth-description {
-        font-size: 11px;
+        font-size: 12px;
         margin-block: 7px 14px;
     }
     .auth-register .photo-upload {
@@ -832,7 +832,7 @@ html[dir="rtl"] {
         margin-bottom: 14px;
     }
     .auth-register .photo-hint {
-        font-size: 9px;
+        font-size: 11px;
     }
     .auth-register .auth-form-wrap label:not(.photo-picker) {
         margin-bottom: 12px;

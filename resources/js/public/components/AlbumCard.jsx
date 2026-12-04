@@ -1,4 +1,5 @@
 import React from "react";
+import Pic from "./Pic";
 import { ArrowUpRight } from "lucide-react";
 import { useSite } from "../context";
 import { contentUrl } from "../../siteWords";
@@ -13,7 +14,7 @@ export default function AlbumCard({ album, featured = false, index = 0 }) {
             href={href(contentUrl(album))}
             {...reveal(index % 2, "image")}
         >
-            <img
+            <Pic
                 src={cover(album) || "/images/club/club-logo.webp"}
                 alt=""
                 loading="lazy"

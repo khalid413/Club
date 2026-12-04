@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import Pic from "../components/Pic";
 import { ArrowRight } from "lucide-react";
 import { useSite } from "../context";
 import { contentUrl } from "../../siteWords";
@@ -60,7 +61,7 @@ export default function ProgramDetail({ record }) {
                         {...reveal(1, "image")}
                     >
                         <div className="parallax-layer" data-parallax>
-                            <img
+                            <Pic sizes="100vw"
                                 src={
                                     cover(record) ||
                                     "/images/club/club-logo.webp"
@@ -121,7 +122,7 @@ export default function ProgramDetail({ record }) {
                                 onClick={() => setPhoto(i)}
                                 aria-label={p.captions[locale]}
                             >
-                                <img
+                                <Pic
                                     src={p.url}
                                     alt={p.captions[locale]}
                                     loading="lazy"

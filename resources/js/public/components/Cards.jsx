@@ -1,4 +1,5 @@
 import React from "react";
+import Pic from "./Pic";
 import { useSite } from "../context";
 import { contentUrl } from "../../siteWords";
 import { reveal } from "../lib";
@@ -21,7 +22,7 @@ export default function Cards({ records }) {
                         aria-hidden="true"
                     >
                         {cover(item) ? (
-                            <img loading="lazy" src={cover(item)} alt="" />
+                            <Pic loading="lazy" src={cover(item)} alt="" />
                         ) : (
                             <span className="site-image-placeholder">
                                 {item.starts_at ? (

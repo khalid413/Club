@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import Pic from "./Pic";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { useSite } from "../context";
 import { contentUrl } from "../../siteWords";
@@ -115,7 +116,7 @@ export default function PhotoSlideshow({ photos }) {
                         aria-roledescription="slide"
                         aria-label={`${index + 1} / ${count}`}
                     >
-                        <img
+                        <Pic sizes="100vw"
                             src={photo.url}
                             alt={photo.captions[locale] || ""}
                             loading={index < 2 ? "eager" : "lazy"}

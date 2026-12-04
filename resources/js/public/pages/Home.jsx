@@ -1,4 +1,5 @@
 import React from "react";
+import Pic from "../components/Pic";
 import { ArrowRight } from "lucide-react";
 import { useSite } from "../context";
 import { contentUrl } from "../../siteWords";
@@ -60,7 +61,7 @@ export default function Home() {
                         </div>
                     </div>
                     <figure className="hero-figure" {...reveal(1, "image")}>
-                        <img
+                        <Pic sizes="100vw"
                             src={cover(home)}
                             alt={tr("Members of the club during a meeting")}
                             fetchPriority="high"
@@ -98,7 +99,7 @@ export default function Home() {
                                         className="program-photo"
                                         {...reveal(index, "image")}
                                     >
-                                        <img
+                                        <Pic
                                             loading="lazy"
                                             src={
                                                 cover(program) ||

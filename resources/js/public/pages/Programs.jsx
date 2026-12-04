@@ -1,4 +1,5 @@
 import React from "react";
+import Pic from "../components/Pic";
 import { ArrowRight } from "lucide-react";
 import { useSite } from "../context";
 import { contentUrl } from "../../siteWords";
@@ -35,7 +36,7 @@ export default function Programs() {
                             {programs.map((program, index) => (
                                 <li key={program.id}>
                                     <a href={"#" + program.slug}>
-                                        <img
+                                        <Pic sizes="(max-width: 700px) 50vw, 240px"
                                             src={
                                                 cover(program) ||
                                                 "/images/club/club-logo.webp"
@@ -72,7 +73,7 @@ export default function Programs() {
                                 {...reveal(0, "image")}
                             >
                                 <div className="parallax-layer" data-parallax>
-                                    <img
+                                    <Pic sizes="(max-width: 700px) 100vw, 50vw"
                                         src={
                                             cover(program) ||
                                             "/images/club/club-logo.webp"

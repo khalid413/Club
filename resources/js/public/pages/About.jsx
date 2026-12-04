@@ -1,4 +1,5 @@
 import React from "react";
+import Pic from "../components/Pic";
 import { useSite } from "../context";
 import { clubName, reveal } from "../lib";
 import TeamCarousel from "../../TeamCarousel";
@@ -18,7 +19,7 @@ export default function About() {
             <section className="about-hero">
                 <div className="about-hero-media" aria-hidden="true">
                     <div className="parallax-layer" data-parallax="top">
-                        <img src={cover(about)} alt="" fetchPriority="high" />
+                        <Pic sizes="100vw" src={cover(about)} alt="" fetchPriority="high" />
                     </div>
                 </div>
                 <div className="site-container about-hero-inner">

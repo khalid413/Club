@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import Pic from "./Pic";
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from "lucide-react";
 import { useSite } from "../context";
 
@@ -164,7 +165,7 @@ export default function Lightbox({ photos, index, setIndex, close }) {
                             aria-label={`${i + 1} / ${photos.length}`}
                             aria-current={i === index ? "true" : undefined}
                         >
-                            <img src={photo.url} alt="" loading="lazy" />
+                            <Pic sizes="160px" src={photo.url} alt="" loading="lazy" />
                         </button>
                     ))}
                 </div>

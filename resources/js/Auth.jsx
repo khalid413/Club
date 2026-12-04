@@ -341,6 +341,11 @@ export default function Auth({ onLogin, api, Brand, TicketCard }) {
                                     ))}
                                 </ol>
                             )}
+                            <p className="flow-announce" role="status" aria-live="polite">
+                                {register
+                                    ? `${t("Step {current} of {total}", { current: step + 1, total: 3 })}: ${t(registerSteps[step])}`
+                                    : ""}
+                            </p>
                             <h1>{title}</h1>
                             <p className="auth-description">{description}</p>
                             <form

@@ -364,7 +364,7 @@ fieldset.site-admin-card {
 .club-preview-band small,
 .club-preview-timeline small {
     display: block;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 500;
     color: #9fb9e4;
 }
@@ -489,7 +489,7 @@ fieldset.site-admin-card {
     flex-shrink: 0;
     padding: 3px 9px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
 }
 .site-admin-pill.is-live {

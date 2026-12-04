@@ -1,4 +1,5 @@
 import React from "react";
+import Pic from "../components/Pic";
 import { useSite } from "../context";
 import { clubName, emptyMessages, intros, reveal } from "../lib";
 import SplitHeading from "../components/SplitHeading";
@@ -45,7 +46,7 @@ export default function Albums() {
                         <div className="albums-collage" aria-hidden="true">
                             {collage.map((photo, index) => (
                                 <figure key={photo.id} {...reveal(index)}>
-                                    <img
+                                    <Pic
                                         src={photo.url}
                                         alt=""
                                         loading={index < 2 ? "eager" : "lazy"}

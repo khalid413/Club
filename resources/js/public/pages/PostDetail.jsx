@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import Pic from "../components/Pic";
 import {
     ArrowLeft,
     ArrowRight,
@@ -98,7 +99,7 @@ export default function PostDetail({ record }) {
                             className="post-hero-media"
                             {...reveal(1, "image")}
                         >
-                            <img
+                            <Pic sizes="100vw"
                                 src={cover(record)}
                                 alt={title}
                                 fetchPriority="high"
@@ -148,7 +149,7 @@ export default function PostDetail({ record }) {
                                 onClick={() => setPhoto(i)}
                                 aria-label={p.captions[locale]}
                             >
-                                <img
+                                <Pic
                                     src={p.url}
                                     alt={p.captions[locale]}
                                     loading="lazy"
