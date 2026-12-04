@@ -28,6 +28,7 @@ import {
     ShieldCheck,
     Ticket,
     Trash2,
+    UserCog,
     UserRound,
     UserRoundCheck,
     Users,
@@ -2069,15 +2070,17 @@ function App() {
                         ["complaints", t("Feedback"), MessageSquare],
                     ]
                   : []),
+              ["account", t("My profile"), UserCog],
           ]
         : [
               ["profile", t("My space"), UserRound],
               ["complaints", t("Feedback"), MessageSquare],
               ["events", t("Events"), CalendarDays],
+              ["account", t("My profile"), UserCog],
           ];
-    /* A phone fits four tabs, then the scan/pass button: the rest wait under "More". */
-    const mainNav = nav.length > 4 ? nav.slice(0, 3) : nav;
-    const overflowNav = nav.length > 4 ? nav.slice(3) : [];
+    /* A phone fits five tabs: the rest wait under "More". */
+    const mainNav = nav.length > 5 ? nav.slice(0, 4) : nav;
+    const overflowNav = nav.length > 5 ? nav.slice(4) : [];
     const titles = {
         site: [
             publicLabel("Public website"),
@@ -2225,15 +2228,19 @@ function App() {
                                 year: "numeric",
                             })}
                         </span>
-                        {!operator && (
-                            <button
-                                className="icon-button"
-                                aria-label={t("My QR code")}
-                                onClick={() => setModal({ type: "ticket" })}
-                            >
-                                <QrCode size={20} />
-                            </button>
-                        )}
+                        <button
+                            className="icon-button"
+                            aria-label={operator ? t("Scan") : t("My QR code")}
+                            onClick={() =>
+                                setModal(
+                                    operator
+                                        ? { type: "scan", mode: "attendance" }
+                                        : { type: "ticket" },
+                                )
+                            }
+                        >
+                            <QrCode size={20} />
+                        </button>
                         <button
                             className="icon-button notification-button"
                             aria-label={
@@ -2588,20 +2595,6 @@ function App() {
                         <span>{id === "requests" ? t("Requests") : label}</span>
                     </button>
                 ))}
-                <button
-                    className="nav-pass"
-                    onClick={() => {
-                        setMoreOpen(false);
-                        setModal(
-                            operator
-                                ? { type: "scan", mode: "attendance" }
-                                : { type: "ticket" },
-                        );
-                    }}
-                >
-                    <QrCode size={21} />
-                    <span>{operator ? t("Scan") : t("My pass")}</span>
-                </button>
                 {overflowNav.length > 0 && (
                     <button
                         className={

@@ -1920,18 +1920,6 @@ body {
         text-overflow: ellipsis;
         white-space: nowrap;
     }
-    .mobile-nav .nav-pass svg {
-        box-sizing: content-box;
-        padding: 5px;
-        margin: -4px;
-        border-radius: 50%;
-        background: var(--brand);
-        color: #fff;
-    }
-    .mobile-nav .nav-pass {
-        color: var(--brand);
-        font-weight: 600;
-    }
     .mobile-more-backdrop {
         position: fixed;
         inset: 0;
