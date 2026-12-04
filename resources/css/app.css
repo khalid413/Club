@@ -87,7 +87,7 @@ small {
     font-size: 12px;
 }
 .muted {
-    color: #3c75c6;
+    color: #3a70be;
 }
 .nowrap {
     white-space: nowrap;
@@ -104,7 +104,7 @@ small {
     font-size: 11px;
     letter-spacing: 1.7px;
     font-weight: 700;
-    color: #477dc9;
+    color: #4070b5;
     display: block;
     margin-bottom: 10px;
 }
@@ -190,7 +190,7 @@ small {
 }
 .purple {
     background: #f0edf9;
-    color: #9180bb;
+    color: #746696;
 }
 .orange {
     background: #faf0e6;
@@ -198,7 +198,7 @@ small {
 }
 .blue {
     background: #eaf1fb;
-    color: #708eb6;
+    color: #576f8e;
 }
 .live-dot {
     height: 5px;
@@ -302,16 +302,16 @@ small {
 .club-switch small {
     display: block;
     font-size: 11px;
-    color: #708bb2;
+    color: #5a6f8e;
     margin-top: 4px;
 }
 .club-switch > svg {
     margin-inline-start: auto;
-    color: #708bb2;
+    color: #5a6f8e;
 }
 .nav-label {
     font-size: 11px;
-    color: #859cbd;
+    color: #607088;
     font-weight: 600;
     letter-spacing: 1.5px;
     margin: 0 12px 14px;
@@ -370,7 +370,7 @@ small {
     font-size: 14px;
 }
 .community-note p {
-    color: #467dc9;
+    color: #3f70b5;
     font-size: 12px;
     margin-top: 6px;
 }
@@ -380,7 +380,7 @@ small {
     gap: 9px;
     width: 100%;
     padding: 10px 6px;
-    color: #3e77c7;
+    color: #3a70bb;
     font-size: 12px;
 }
 .install-button svg:last-child {
@@ -432,7 +432,7 @@ small {
     display: flex;
     align-items: center;
     gap: 12px;
-    color: #829abb;
+    color: #5e6f87;
     font-size: 12px;
 }
 .breadcrumb strong {
@@ -446,7 +446,7 @@ small {
 }
 .today-label {
     font-size: 12px;
-    color: #718cb2;
+    color: #5a708e;
     margin-inline-end: 10px;
 }
 .topbar-actions .avatar {
@@ -466,7 +466,7 @@ small {
 }
 .notification-button {
     position: relative;
-    color: #6d89b1;
+    color: #597091;
 }
 .notification-button i {
     width: 5px;
@@ -496,7 +496,7 @@ small {
 }
 .page-heading p {
     font-size: 12px;
-    color: #728db3;
+    color: #5b718f;
     margin-top: 6px;
 }
 .page-footer {
@@ -530,7 +530,7 @@ small {
     align-items: center;
     justify-content: space-between;
     gap: 5px;
-    color: #3c76c7;
+    color: #386fbb;
     font-size: 12px;
 }
 .stat-icon {
@@ -550,7 +550,7 @@ small {
 }
 .stat > small {
     display: block;
-    color: #849bbc;
+    color: #5f7087;
     font-size: 11px;
     margin-top: 5px;
 }
@@ -644,7 +644,7 @@ small {
 }
 .calendar-legend span {
     font-size: 11px;
-    color: #7e97ba;
+    color: #5d708a;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -678,7 +678,7 @@ small {
 }
 .attendance-top p {
     font-size: 11px;
-    color: #8099bb;
+    color: #5f718a;
     margin-top: 7px;
 }
 .count-pill {
@@ -686,7 +686,7 @@ small {
     display: inline-block;
     font-size: 11px;
     background: #e2ecf9;
-    color: #3e77c7;
+    color: #3a70bb;
     font-weight: 500;
     border-radius: 5px;
     padding: 4px 7px;
@@ -708,7 +708,7 @@ small {
     padding: 0 12px;
     max-width: 320px;
     flex: 1;
-    color: #8ca2c1;
+    color: #627187;
     background: #fff;
 }
 .search-field input {
@@ -722,7 +722,7 @@ small {
     outline: none;
 }
 .search-field input::placeholder {
-    color: #92a7c4;
+    color: #606e81;
 }
 .search-field:focus-within {
     outline: 2px solid #a9bad1;
@@ -743,7 +743,7 @@ table {
 th {
     font-size: 8px;
     letter-spacing: 1.1px;
-    color: #859cbd;
+    color: #607088;
     background: #ffffff;
     font-weight: 600;
     padding: 13px 24px;
@@ -752,7 +752,7 @@ th {
 td {
     padding: 16px 24px;
     font-size: 12px;
-    color: #4179c8;
+    color: #3c6fb8;
     border-bottom: 1px solid #e5eefa;
 }
 .person-cell {
@@ -775,14 +775,14 @@ td {
 .person-cell small {
     display: block;
     font-size: 11px;
-    color: #879ebe;
+    color: #5e6f85;
     margin-top: 5px;
 }
 .presence {
     display: flex;
     align-items: center;
     gap: 6px;
-    color: #3c76c7;
+    color: #386fbb;
     font-size: 11px;
 }
 .table-footer {
@@ -804,7 +804,7 @@ td {
     width: 64px;
     height: 64px;
     background: #eaf1fa;
-    color: #7892b6;
+    color: #5b6f8a;
     border: 1px solid #d6e3f6;
     border-radius: 18px;
     margin-bottom: 18px;
@@ -816,7 +816,7 @@ td {
 .empty p {
     max-width: 320px;
     margin: auto;
-    color: #7892b7;
+    color: #5b6f8b;
     font-size: 12px;
 }
 .attendance-panel .empty {
@@ -850,7 +850,7 @@ textarea {
 }
 input::placeholder,
 textarea::placeholder {
-    color: #91a6c4;
+    color: #637185;
 }
 textarea {
     resize: vertical;
@@ -858,7 +858,7 @@ textarea {
 }
 label small {
     display: block;
-    color: #829abc;
+    color: #5e6f87;
     font-weight: 400;
     font-size: 11px;
     margin-top: 7px;
@@ -873,7 +873,7 @@ label small {
     align-items: center;
     gap: 7px;
     font-size: 12px;
-    color: #7892b7;
+    color: #5b6f8b;
     margin: 0 0 20px;
 }
 .error {
@@ -927,7 +927,7 @@ label small {
 }
 .modal-head p {
     font-size: 12px;
-    color: #6f8ab1;
+    color: #5b7191;
     margin-top: 7px;
 }
 .modal-actions {
@@ -938,7 +938,7 @@ label small {
 }
 .modal > p {
     font-size: 13px;
-    color: #3a74c6;
+    color: #386fbe;
 }
 .toast {
     position: fixed;
@@ -990,7 +990,7 @@ label small {
 .recipient-list p {
     font-size: 12px;
     padding: 10px;
-    color: #7690b5;
+    color: #5c708d;
 }
 .checkbox-label {
     display: flex;
@@ -1030,7 +1030,7 @@ label small {
     align-items: center;
     justify-content: center;
     flex-direction: column;
-    color: #4079c8;
+    color: #3b6fb8;
     margin-bottom: 18px;
     overflow: hidden;
 }
@@ -1044,7 +1044,7 @@ label small {
 details {
     margin-top: 22px;
     font-size: 12px;
-    color: #6d89b1;
+    color: #597091;
 }
 details form {
     margin-top: 15px;
@@ -1069,7 +1069,7 @@ summary {
     gap: 20px;
 }
 .loading-page p {
-    color: #457cc9;
+    color: #3e70b5;
     font-size: 12px;
 }
 .loading-bar {
@@ -1106,7 +1106,7 @@ summary {
 .tabs button {
     padding: 9px 16px;
     font-size: 12px;
-    color: #6b87af;
+    color: #5a7193;
     border-radius: 5px;
 }
 .tabs button.active {
@@ -1183,7 +1183,7 @@ summary {
     gap: 5px;
     font-size: 11px;
     font-weight: 600;
-    color: #3c76c7;
+    color: #386fbb;
     letter-spacing: 0.2px;
     margin-bottom: 12px;
 }
@@ -1194,7 +1194,7 @@ summary {
 }
 .event-meta {
     font-size: 11px;
-    color: #7892b6;
+    color: #5b6f8a;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -1207,7 +1207,7 @@ summary {
 .event-description {
     font-size: 12px;
     line-height: 1.9;
-    color: #6c88b0;
+    color: #597090;
     margin: 16px 0 20px;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -1220,7 +1220,7 @@ summary {
     justify-content: space-between;
     align-items: center;
     font-size: 11px;
-    color: #4c81cb;
+    color: #416faf;
     gap: 10px;
 }
 .capacity span {
@@ -1247,7 +1247,7 @@ summary {
 .unlimited {
     margin-top: auto;
     font-size: 11px;
-    color: #6a87af;
+    color: #597193;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -1333,7 +1333,7 @@ summary {
 .profile-detail small {
     display: block;
     font-size: 11px;
-    color: #859cbd;
+    color: #607088;
     margin-bottom: 6px;
 }
 .profile-panel .form-help {
@@ -1359,7 +1359,7 @@ summary {
     height: 35px;
     border-radius: 50%;
     background: #e5edf9;
-    color: #4c81cb;
+    color: #416faf;
 }
 .visit > div {
     flex: 1;
@@ -1371,7 +1371,7 @@ summary {
 .visit small {
     display: block;
     font-size: 11px;
-    color: #7d96b9;
+    color: #5c6f89;
     margin-top: 6px;
 }
 .ticket-card {
@@ -1396,7 +1396,7 @@ summary {
     font-size: 22px;
 }
 .ticket-card > p {
-    color: #6b87af;
+    color: #5a7193;
     font-size: 12px;
 }
 .ticket-card > .badge {
@@ -1405,7 +1405,7 @@ summary {
 .ticket-note {
     font-size: 12px;
     line-height: 1.8;
-    color: #728db3;
+    color: #5b718f;
     padding: 22px 8px;
 }
 .ticket-card .eyebrow {
@@ -1464,7 +1464,7 @@ summary {
     max-width: 365px;
 }
 .auth-form-wrap > .eyebrow {
-    color: #3c76c7;
+    color: #386fbb;
     font-size: 11px;
     margin-bottom: 15px;
 }
@@ -1473,7 +1473,7 @@ summary {
 }
 .auth-description {
     font-size: 12px;
-    color: #7892b7;
+    color: #5b6f8b;
     margin-top: 13px;
     margin-bottom: 35px;
 }
@@ -1498,7 +1498,7 @@ summary {
     margin-top: 25px;
     font-size: 12px;
     text-align: center;
-    color: #7b94b8;
+    color: #5d708c;
 }
 .auth-switch button {
     color: #264c81;
@@ -1823,7 +1823,7 @@ summary {
         flex-direction: column;
         gap: 5px;
         min-width: 55px;
-        color: #7e97ba;
+        color: #5d708a;
         font-size: 11px;
         padding: 6px 9px;
         border-radius: 8px;
@@ -2043,5 +2043,44 @@ textarea:focus-visible {
         animation-iteration-count: 1 !important;
         scroll-behavior: auto !important;
         transition-duration: 0.01ms !important;
+    }
+}
+
+/* Jump past the menu straight to the page content. */
+.skip-link {
+    position: fixed;
+    inset-block-start: 8px;
+    inset-inline-start: 8px;
+    z-index: 1000;
+    padding: 12px 18px;
+    border-radius: 10px;
+    background: #0a2a5c;
+    color: #fff;
+    font-weight: 700;
+    transform: translateY(-200%);
+}
+.skip-link:focus {
+    transform: none;
+    outline: 3px solid #9cc4ff;
+    outline-offset: 2px;
+}
+.main-content:focus { outline: none; }
+
+/* Membership requests: approve or refuse side by side. */
+.row-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+.request-actions {
+    display: flex;
+    gap: 10px;
+}
+.request-actions .button {
+    flex: 1;
+}
+@media (max-width: 700px) {
+    .request-actions {
+        flex-direction: column-reverse;
     }
 }

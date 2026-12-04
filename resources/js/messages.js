@@ -360,6 +360,14 @@ export const messages = {
     "{count} remarks": ["{count} remarques", "{count} ملاحظات"],
     "Member history": ["Historique du membre", "سجل العضو"],
     "Loading…": ["Chargement…", "جارٍ التحميل…"],
+    "Don’t miss anything": ["Ne rate rien", "لا يفوتك شيء"],
+    Later: ["Plus tard", "لاحقاً"],
+    "Send a test": ["Envoyer un test", "إرسال اختبار"],
+    "No device is registered yet. Turn notifications off and on again.": [
+        "Aucun appareil n’est encore enregistré. Désactivez puis réactivez les notifications.",
+        "لم يُسجَّل أي جهاز بعد. أوقف الإشعارات ثم فعّلها من جديد.",
+    ],
+    "Skip to content": ["Aller au contenu", "انتقل إلى المحتوى"],
     "{stars} stars · {points} points": [
         "{stars} étoiles · {points} points",
         "{stars} نجوم · {points} نقطة",
@@ -708,6 +716,25 @@ export const messages = {
     "All statuses": ["Tous les statuts", "جميع الحالات"],
     PHONE: ["TÉLÉPHONE", "الهاتف"],
     JOINED: ["INSCRIPTION", "تاريخ الانضمام"],
+    Approve: ["Accepter", "قبول"],
+    Refuse: ["Refuser", "رفض"],
+    "Approve and create account": [
+        "Accepter et créer le compte",
+        "قبول وإنشاء الحساب",
+    ],
+    "Refuse this request?": ["Refuser cette demande ?", "رفض هذا الطلب؟"],
+    "{name}'s request will be deleted. They can send a new request later.": [
+        "La demande de {name} sera supprimée. La personne pourra en envoyer une nouvelle plus tard.",
+        "سيتم حذف طلب {name}. يمكنه إرسال طلب جديد لاحقاً.",
+    ],
+    "Keep request": ["Garder la demande", "الإبقاء على الطلب"],
+    "Refuse request": ["Refuser la demande", "رفض الطلب"],
+    "Request refused.": ["Demande refusée.", "تم رفض الطلب."],
+    "Approve a request to create the member's account with a first password, or refuse it.":
+        [
+            "Acceptez une demande pour créer le compte du membre avec un premier mot de passe, ou refusez-la.",
+            "اقبل الطلب لإنشاء حساب العضو بكلمة مرور أولى، أو ارفضه.",
+        ],
     Review: ["Examiner", "مراجعة"],
     Manage: ["Gérer", "إدارة"],
     "No matching members": ["Aucun résultat", "لا يوجد أعضاء مطابقون"],

@@ -78,7 +78,7 @@
     padding: 0;
     border: 0;
     background: none;
-    color: #8296b3;
+    color: #606f84;
     font: inherit;
     font-size: 12px;
     font-weight: 700;
@@ -121,7 +121,7 @@
     inset-block: 0;
     inset-inline-start: 14px;
     margin-block: auto;
-    color: #7e93b3;
+    color: #607088;
     pointer-events: none;
 }
 .auth-page .auth-form-wrap .flow-field input:not([type="file"]) {
@@ -133,7 +133,7 @@
     inset-block: 0;
     inset-inline-end: 14px;
     margin-block: auto;
-    color: #1f9d55;
+    color: #197e44;
     opacity: 0;
     transform: scale(0.5);
     transition:
@@ -261,7 +261,7 @@
     border-top: 1px solid #e3ebf6;
 }
 .member-preview dt {
-    color: #6c82a3;
+    color: #5d708c;
     font-size: 12px;
 }
 .member-preview dd {
@@ -290,7 +290,7 @@
     margin: 0 auto 12px;
     border-radius: 50%;
     background: #e6f6ed;
-    color: #1f9d55;
+    color: #197e44;
     animation: flow-pop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
 .sent-title {

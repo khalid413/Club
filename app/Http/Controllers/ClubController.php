@@ -108,9 +108,11 @@ class ClubController extends Controller
     {
         abort_if($user->role === 'admin', 403);
         abort_if($user->banned_at, 422, 'Reactivate this member from Jail first.');
-        $data = $r->validate(['name' => 'sometimes|required|string|max:120', 'email' => ['sometimes', 'required', 'email', Rule::unique('users')->ignore($user->id)], 'phone' => ['sometimes', 'required', 'regex:/^\+?[0-9]{8,15}$/', Rule::unique('users')->ignore($user->id)], 'status' => ['sometimes', Rule::in(['active', 'suspended', 'rejected'])], 'password' => 'nullable|string|min:8|max:128']);
-        if ($user->status === 'pending' && ($data['status'] ?? '') === 'active') {
+        $data = $r->validate(['name' => 'sometimes|required|string|max:120', 'email' => ['sometimes', 'required', 'email', Rule::unique('users')->ignore($user->id)], 'phone' => ['sometimes', 'required', 'regex:/^\+?[0-9]{8,15}$/', Rule::unique('users')->ignore($user->id)], 'status' => ['sometimes', Rule::in(['active', 'suspended'])], 'password' => 'nullable|string|min:8|max:128']);
+        if ($user->status === 'pending') {
+            // A request becomes a member only when the administrator approves it with a first password.
             $r->validate(['password' => 'required|string|min:8|max:128']);
+            $data['status'] = 'active';
         }
         if (empty($data['password'])) {
             unset($data['password']);
@@ -120,6 +122,23 @@ class ClubController extends Controller
         $user->update($data);
 
         return $user;
+    }
+
+    /**
+     * Refuses a membership request: the request and its photo are deleted, so the person is
+     * never listed as a member and can apply again later.
+     *
+     * @return array{ok: bool}
+     */
+    public function refuseRequest(User $user): array
+    {
+        abort_unless($user->role === 'member' && $user->status === 'pending', 422, 'Only a pending membership request can be refused.');
+        if ($user->photo) {
+            Storage::disk('public')->delete($user->photo);
+        }
+        $user->delete();
+
+        return ['ok' => true];
     }
 
     public function scan(Request $r): array
@@ -224,8 +243,10 @@ class ClubController extends Controller
         $upcoming = $saved->starts_at === null || $saved->starts_at->isFuture();
         $dateAnnounced = ! $created && $previousDate === null && $saved->starts_at?->isFuture();
         $invitation = $recipients !== [];
-        // An event with selected members is announced to them only; otherwise to every active member.
-        $audience = User::where('role', 'member')->where('status', 'active')->whereNull('banned_at')
+        // An event with selected members is announced to them only; otherwise to every active member,
+        // and to the staff and administrators too, except the person who just saved it.
+        $audience = User::whereIn('role', $invitation ? ['member'] : ['member', 'staff', 'admin'])->where('status', 'active')->whereNull('banned_at')
+            ->where('id', '!=', $r->user()->id)
             ->when($invitation, fn ($query) => $query->whereIn('id', $recipients));
         if (($created && $upcoming) || $dateAnnounced) {
             ClubNotifier::send($audience->get(), $created ? new EventPublished($saved, $invitation) : new EventDateAnnounced($saved));

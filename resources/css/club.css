@@ -59,7 +59,7 @@ body {
     letter-spacing: -1.2px;
 }
 .page-heading p {
-    color: #3f78c7;
+    color: #3a6eb7;
 }
 .panel,
 .stat,
@@ -75,7 +75,7 @@ body {
 .stat-icon.orange,
 .stat-icon.blue {
     background: #e1ebf9;
-    color: #3974c6;
+    color: #376fbe;
 }
 .stat > strong {
     font-size: 34px;
@@ -84,7 +84,7 @@ body {
     color: #3469b3;
 }
 .stat > small {
-    color: #4a80cb;
+    color: #4171b3;
 }
 .stat:first-child {
     background: #e0eaf8;
@@ -219,7 +219,7 @@ body {
 }
 .auth-description {
     margin-bottom: 25px;
-    color: #477eca;
+    color: #3e6fb2;
 }
 .auth-form-wrap .auth-switch {
     margin-top: 22px;
@@ -286,7 +286,7 @@ body {
     font-family: var(--serif);
     font-weight: 600;
     font-size: 40px;
-    color: #497fca;
+    color: #4070b2;
 }
 .photo-camera {
     position: absolute;
@@ -333,7 +333,7 @@ body {
 .photo-upload > small {
     display: block;
     font-size: 11px;
-    color: #7791b6;
+    color: #5d718e;
     margin-top: 7px;
 }
 .photo-upload .error {
@@ -422,7 +422,7 @@ body {
     align-items: center;
     gap: 5px;
     font-size: 8px;
-    color: #3974c6;
+    color: #376fbe;
     margin-top: 5px;
 }
 .mini-card-bottom {
@@ -932,7 +932,7 @@ html[dir="rtl"] {
     display: grid;
     place-items: center;
     border-radius: 7px;
-    color: #3973c4;
+    color: #376ebc;
 }
 .password-toggle:hover {
     color: var(--brand);
@@ -1035,7 +1035,7 @@ html[dir="rtl"] {
     display: block;
 }
 .community-list small {
-    color: #64748b;
+    color: #606f85;
     margin-top: 5px;
 }
 .score-pill {
@@ -1159,7 +1159,7 @@ html[dir="rtl"] {
 }
 .site-content-item small {
     display: block;
-    color: #64748b;
+    color: #606f85;
     margin-bottom: 5px;
 }
 .site-editor-row {
@@ -1547,7 +1547,7 @@ body {
 }
 .event-date-field input:disabled {
     background: #f3f7fd;
-    color: #8296b3;
+    color: #606f84;
 }
 .event-date.is-soon {
     padding-inline: 12px;

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Notifications\ClubNotifier;
+use App\Notifications\TestNotification;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -57,6 +59,19 @@ class NotificationController extends Controller
         $user->update(['locale' => $data['locale']]);
 
         return ['ok' => true];
+    }
+
+    /**
+     * Sends the member a test notification, so they can check that this device receives them.
+     *
+     * @return array{ok: bool, devices: int}
+     */
+    public function test(Request $request): array
+    {
+        $user = $request->user();
+        ClubNotifier::send($user, new TestNotification);
+
+        return ['ok' => true, 'devices' => $user->pushSubscriptions()->count()];
     }
 
     /**

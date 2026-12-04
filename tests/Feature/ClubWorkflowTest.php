@@ -41,6 +41,26 @@ class ClubWorkflowTest extends TestCase
         $this->postJson('/api/login', ['login' => $member->phone, 'password' => 'FirstPassword123'])->assertOk()->assertJsonPath('user.id', $member->id);
     }
 
+    public function test_a_membership_request_can_be_refused_and_the_person_can_apply_again(): void
+    {
+        Storage::fake('public');
+        $this->postJson('/api/register', ['name' => 'Refused Person', 'email' => 'refused@example.com', 'phone' => '+212622222222', 'photo' => UploadedFile::fake()->image('refused.jpg')])->assertCreated();
+        $request = User::where('email', 'refused@example.com')->firstOrFail();
+        Storage::disk('public')->assertExists($request->photo);
+        $admin = $this->member(['role' => 'admin']);
+        $active = $this->member();
+
+        $this->actingAs($this->member())->deleteJson('/api/admin/users/'.$request->id.'/request')->assertForbidden();
+        $this->actingAs($admin)->deleteJson('/api/admin/users/'.$active->id.'/request')->assertUnprocessable();
+        $this->patchJson('/api/admin/users/'.$request->id, ['status' => 'rejected'])->assertUnprocessable();
+
+        $this->deleteJson('/api/admin/users/'.$request->id.'/request')->assertOk();
+        $this->assertDatabaseMissing('users', ['email' => 'refused@example.com']);
+        Storage::disk('public')->assertMissing($request->photo);
+
+        $this->postJson('/api/register', ['name' => 'Refused Person', 'email' => 'refused@example.com', 'phone' => '+212622222222', 'photo' => UploadedFile::fake()->image('again.jpg')])->assertCreated();
+    }
+
     public function test_member_cannot_manage_club_and_suspended_sessions_are_blocked(): void
     {
         $member = $this->member();
@@ -94,6 +114,6 @@ class ClubWorkflowTest extends TestCase
     public function test_guest_and_invalid_ticket_are_rejected(): void
     {
         $this->getJson('/api/me')->assertUnauthorized();
-        $this->actingAs($this->member(['role' => 'admin']))->postJson('/api/admin/scan',['code' => 'not-a-real-ticket', 'mode' => 'attendance'])->assertNotFound();
+        $this->actingAs($this->member(['role' => 'admin']))->postJson('/api/admin/scan', ['code' => 'not-a-real-ticket', 'mode' => 'attendance'])->assertNotFound();
     }
 }

@@ -70,7 +70,7 @@
 }
 .push-setting.is-blocked > svg,
 .push-setting.is-unsupported > svg {
-    color: #8a96a8;
+    color: #666f7c;
 }
 .notification-panel-head {
     display: flex;
@@ -99,7 +99,7 @@
     gap: 10px;
     padding: 32px 16px;
     text-align: center;
-    color: #5a759c;
+    color: #567096;
     font-size: 14px;
 }
 .notification-empty svg {
@@ -169,7 +169,7 @@
 }
 .notification-text time {
     margin-top: 2px;
-    color: #8296b3;
+    color: #606f84;
     font-size: 12px;
 }
 .notification-item:not(.is-unread) strong {
@@ -189,5 +189,39 @@
     }
     .push-setting .button {
         width: 100%;
+    }
+}
+
+/* Banner that asks to turn notifications on for this device. */
+.push-prompt {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+    padding: 14px 16px;
+    border: 1px solid #bcd3f1;
+    border-radius: 14px;
+    background: #eef5ff;
+    color: #0a2a5c;
+}
+.push-prompt > svg {
+    flex-shrink: 0;
+}
+.push-prompt p {
+    flex: 1;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+}
+.push-prompt strong {
+    display: block;
+    font-size: 14px;
+}
+@media (max-width: 700px) {
+    .push-prompt {
+        flex-wrap: wrap;
+    }
+    .push-prompt p {
+        flex-basis: calc(100% - 40px);
     }
 }

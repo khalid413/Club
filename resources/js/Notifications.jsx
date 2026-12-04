@@ -26,6 +26,8 @@ const icons = {
     "membership.requested": Ticket,
     "feedback.received": MessageSquare,
     "feedback.replied": MessageSquare,
+    "push.test": BellRing,
+    "password.changed": BellRing,
 };
 
 /** Converts the server's base64url VAPID key into the bytes the Push API expects. */
@@ -74,6 +76,23 @@ async function saveSubscription(api, subscription, locale) {
             locale,
         },
     });
+}
+
+/** Asks for permission, subscribes this device and tells the server. Returns the new state. */
+async function enablePush(api, pushKey, locale) {
+    const permission = await Notification.requestPermission();
+    if (permission !== "granted")
+        return permission === "denied" ? "blocked" : "off";
+    const worker = await registration();
+    await navigator.serviceWorker.ready;
+    const subscription =
+        (await worker.pushManager.getSubscription()) ||
+        (await worker.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: keyBytes(pushKey),
+        }));
+    await saveSubscription(api, subscription, locale);
+    return "on";
 }
 
 /**
@@ -170,21 +189,24 @@ function PushSetting({ api, pushKey }) {
         setBusy(true);
         setError("");
         try {
-            const permission = await Notification.requestPermission();
-            if (permission !== "granted") {
-                setState(permission === "denied" ? "blocked" : "off");
-                return;
-            }
-            const worker = await registration();
-            await navigator.serviceWorker.ready;
-            const subscription =
-                (await worker.pushManager.getSubscription()) ||
-                (await worker.pushManager.subscribe({
-                    userVisibleOnly: true,
-                    applicationServerKey: keyBytes(pushKey),
-                }));
-            await saveSubscription(api, subscription, locale);
-            setState("on");
+            setState(await enablePush(api, pushKey, locale));
+        } catch (e) {
+            setError(e.message || t("Something went wrong. Please try again."));
+        } finally {
+            setBusy(false);
+        }
+    }
+    async function sendTest() {
+        setBusy(true);
+        setError("");
+        try {
+            const result = await api("notifications/test", { method: "POST" });
+            if (!result.devices)
+                setError(
+                    t(
+                        "No device is registered yet. Turn notifications off and on again.",
+                    ),
+                );
         } catch (e) {
             setError(e.message || t("Something went wrong. Please try again."));
         } finally {
@@ -235,6 +257,16 @@ function PushSetting({ api, pushKey }) {
                 {message}
                 {error && <small role="alert">{error}</small>}
             </p>
+            {state === "on" && (
+                <button
+                    type="button"
+                    className="button secondary"
+                    disabled={busy}
+                    onClick={sendTest}
+                >
+                    {t("Send a test")}
+                </button>
+            )}
             {label && (
                 <button
                     type="button"
@@ -247,6 +279,81 @@ function PushSetting({ api, pushKey }) {
                     {label}
                 </button>
             )}
+        </div>
+    );
+}
+
+const promptKey = "club-push-prompt-until";
+
+/**
+ * Asks, once in a while, to turn notifications on for this device. Browsers only allow the
+ * permission question after a tap, so this banner is the tap. When permission was already given
+ * but this device is not registered yet (a new install, a new browser), it registers quietly.
+ */
+export function PushPrompt({ api, pushKey }) {
+    const locale = useLocale();
+    const [visible, setVisible] = useState(false),
+        [busy, setBusy] = useState(false);
+    useEffect(() => {
+        if (!pushSupported() || !pushKey) return;
+        (async () => {
+            const subscription = await currentSubscription();
+            if (Notification.permission === "granted") {
+                if (!subscription) await enablePush(api, pushKey, locale);
+                return;
+            }
+            if (Notification.permission !== "default" || subscription) return;
+            if (isIos() && !isInstalled()) return;
+            let until = 0;
+            try {
+                until = Number(localStorage.getItem(promptKey)) || 0;
+            } catch {}
+            if (Date.now() > until) setVisible(true);
+        })().catch(() => {});
+    }, [pushKey]);
+    if (!visible) return null;
+    const later = () => {
+        try {
+            localStorage.setItem(promptKey, String(Date.now() + 7 * 864e5));
+        } catch {}
+        setVisible(false);
+    };
+    async function turnOn() {
+        setBusy(true);
+        try {
+            const state = await enablePush(api, pushKey, locale);
+            if (state === "on" || state === "blocked") setVisible(false);
+            else later();
+        } catch {
+            later();
+        } finally {
+            setBusy(false);
+        }
+    }
+    return (
+        <div
+            className="push-prompt"
+            role="region"
+            aria-label={t("Notifications")}
+        >
+            <BellRing size={22} aria-hidden="true" />
+            <p>
+                <strong>{t("Don’t miss anything")}</strong>
+                {t(
+                    "Get events, reminders and replies on this device, even when the app is closed.",
+                )}
+            </p>
+            <button
+                type="button"
+                className="button primary"
+                disabled={busy}
+                onClick={turnOn}
+            >
+                {t("Turn on")}
+            </button>
+            <button type="button" className="text-button" onClick={later}>
+                {t("Later")}
+            </button>
         </div>
     );
 }

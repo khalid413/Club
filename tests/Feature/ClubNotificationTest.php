@@ -12,6 +12,7 @@ use App\Notifications\FeedbackReceived;
 use App\Notifications\FeedbackReplied;
 use App\Notifications\MembershipRequested;
 use App\Notifications\StarsAwarded;
+use App\Notifications\TestNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -77,6 +78,35 @@ class ClubNotificationTest extends TestCase
 
         $this->postJson('/api/admin/events', [...$open, 'title' => 'Already over', 'starts_at' => now()->subDay()->toIso8601String()])->assertCreated();
         Notification::assertSentToTimes($member, EventPublished::class, 1);
+    }
+
+    public function test_open_events_also_reach_the_other_staff_and_admins_but_not_the_author(): void
+    {
+        Notification::fake();
+        $author = $this->account('admin');
+        $otherAdmin = $this->account('admin');
+        $staff = $this->account('staff');
+        $member = $this->account();
+        $this->actingAs($author);
+        $open = ['title' => 'Open evening', 'description' => 'Everyone is welcome', 'starts_at' => now()->addDays(3)->toIso8601String()];
+
+        $this->postJson('/api/admin/events', $open)->assertCreated();
+        Notification::assertSentTo([$otherAdmin, $staff, $member], EventPublished::class);
+        Notification::assertNotSentTo($author, EventPublished::class);
+
+        $this->postJson('/api/admin/events', [...$open, 'title' => 'Invite only', 'recipients' => [$member->id]])->assertCreated();
+        Notification::assertSentToTimes($member, EventPublished::class, 2);
+        Notification::assertSentToTimes($staff, EventPublished::class, 1);
+    }
+
+    public function test_a_member_can_send_themselves_a_test_notification(): void
+    {
+        Notification::fake();
+        $member = $this->account();
+
+        $this->actingAs($member)->postJson('/api/notifications/test')->assertOk()->assertJson(['ok' => true, 'devices' => 0]);
+
+        Notification::assertSentTo($member, TestNotification::class);
     }
 
     public function test_events_with_selected_members_invite_only_them_including_members_added_later(): void

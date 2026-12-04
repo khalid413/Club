@@ -53,6 +53,7 @@ import Skeleton from "./Skeleton";
 const SiteManager = lazy(() => import("./SiteManager"));
 import {
     NotificationPanel,
+    PushPrompt,
     useNotifications,
     forgetDevice,
 } from "./Notifications";
@@ -433,7 +434,7 @@ function Scanner({ mode, close, onResult }) {
         </Modal>
     );
 }
-function MemberForm({ member, close, saved }) {
+function MemberForm({ member, close, saved, refuse }) {
     const [busy, setBusy] = useState(false),
         [error, setError] = useState("");
     const pending = member.status === "pending";
@@ -524,26 +525,40 @@ function MemberForm({ member, close, saved }) {
                         "Share the email or phone and password directly with the member.",
                     )}
                 </p>
-                <label>
-                    {t("Account status")}
-                    <select
-                        name="status"
-                        defaultValue={pending ? "active" : member.status}
-                    >
-                        <option value="active">{t("Active")}</option>
-                        <option value="suspended">{t("Suspended")}</option>
-                        <option value="rejected">{t("Rejected")}</option>
-                    </select>
-                </label>
+                {!pending && (
+                    <label>
+                        {t("Account status")}
+                        <select name="status" defaultValue={member.status}>
+                            <option value="active">{t("Active")}</option>
+                            <option value="suspended">{t("Suspended")}</option>
+                        </select>
+                    </label>
+                )}
                 {error && <p className="error">{error}</p>}
-                <button className="button primary full" disabled={busy}>
-                    {busy
-                        ? t("Saving…")
-                        : pending
-                          ? t("Activate account")
-                          : t("Save changes")}
-                    <Check size={18} />
-                </button>
+                <div className={pending ? "request-actions" : undefined}>
+                    {pending && (
+                        <button
+                            type="button"
+                            className="button destructive"
+                            disabled={busy}
+                            onClick={() => refuse(member)}
+                        >
+                            <X size={18} />
+                            {t("Refuse")}
+                        </button>
+                    )}
+                    <button
+                        className={"button primary" + (pending ? "" : " full")}
+                        disabled={busy}
+                    >
+                        {busy
+                            ? t("Saving…")
+                            : pending
+                              ? t("Approve and create account")
+                              : t("Save changes")}
+                        <Check size={18} />
+                    </button>
+                </div>
             </form>
         </Modal>
     );
@@ -1372,12 +1387,14 @@ function Stat({ icon: Icon, label, value, note, tone }) {
         </div>
     );
 }
-function Members({ members, requests, edit, scan }) {
+function Members({ members, requests, edit, scan, refuse }) {
     const [query, setQuery] = useState(""),
         [status, setStatus] = useState("all");
     const filtered = members.filter(
         (m) =>
-            (requests ? m.status === "pending" : m.status !== "pending") &&
+            (requests
+                ? m.status === "pending"
+                : !["pending", "rejected"].includes(m.status)) &&
             (status === "all" || status === m.status) &&
             (m.name + " " + m.email + " " + m.phone)
                 .toLowerCase()
@@ -1396,7 +1413,7 @@ function Members({ members, requests, edit, scan }) {
                     <p>
                         {requests
                             ? t(
-                                  "Check each request, then activate the account and set a first password.",
+                                  "Approve a request to create the member's account with a first password, or refuse it.",
                               )
                             : t("All member accounts and their status.")}
                     </p>
@@ -1427,7 +1444,6 @@ function Members({ members, requests, edit, scan }) {
                         <option value="all">{t("All statuses")}</option>
                         <option value="active">{t("Active")}</option>
                         <option value="suspended">{t("Suspended")}</option>
-                        <option value="rejected">{t("Rejected")}</option>
                     </select>
                 )}
             </div>
@@ -1478,15 +1494,30 @@ function Members({ members, requests, edit, scan }) {
                                         </span>
                                     </td>
                                     <td>
-                                        <button
-                                            className="button secondary small"
-                                            onClick={() => edit(m)}
-                                        >
-                                            {requests
-                                                ? t("Review")
-                                                : t("Manage")}
-                                            <ArrowUpRight size={14} />
-                                        </button>
+                                        <div className="row-actions">
+                                            {requests && (
+                                                <button
+                                                    className="button destructive small"
+                                                    onClick={() => refuse(m)}
+                                                >
+                                                    {t("Refuse")}
+                                                </button>
+                                            )}
+                                            <button
+                                                className={
+                                                    "button small " +
+                                                    (requests
+                                                        ? "primary"
+                                                        : "secondary")
+                                                }
+                                                onClick={() => edit(m)}
+                                            >
+                                                {requests
+                                                    ? t("Approve")
+                                                    : t("Manage")}
+                                                <ArrowUpRight size={14} />
+                                            </button>
+                                        </div>
                                     </td>
                                 </tr>
                             ))}
@@ -2076,6 +2107,10 @@ function App() {
         notify(message);
         refresh();
     }
+    /* A request is not a member until it is approved: pending and refused people are not listed. */
+    const people = members.filter(
+        (m) => !["pending", "rejected"].includes(m.status),
+    );
     const showSkeleton =
         Boolean(session) &&
         dataFor !== session.user.id &&
@@ -2165,6 +2200,9 @@ function App() {
     };
     return (
         <div className="app-shell">
+            <a className="skip-link" href="#space-main">
+                {t("Skip to content")}
+            </a>
             <aside className="sidebar">
                 <Brand />
                 <div className="club-switch">
@@ -2317,7 +2355,8 @@ function App() {
                         </button>
                     </div>
                 </header>
-                <main className="main-content">
+                <main className="main-content" id="space-main" tabIndex={-1}>
+                    <PushPrompt api={api} pushKey={feed.push_key} />
                     <div className="page-heading">
                         <div>
                             <h1>{titles[page][0]}</h1>
@@ -2416,6 +2455,9 @@ function App() {
                             <Members
                                 members={members}
                                 requests={page === "requests"}
+                                refuse={(member) =>
+                                    setModal({ type: "refuse", member })
+                                }
                                 edit={(member) =>
                                     setModal({ type: "member", member })
                                 }
@@ -2441,7 +2483,7 @@ function App() {
                         )}
                         {page === "users" && admin && (
                             <UsersPage
-                                members={members}
+                                members={people}
                                 busy={working}
                                 edit={(member) =>
                                     setModal({ type: "member", member })
@@ -2470,7 +2512,7 @@ function App() {
                         )}
                         {page === "members" && operator && (
                             <Leaderboard
-                                {...{ members, admin }}
+                                {...{ members: people, admin }}
                                 busy={working}
                                 history={(member) =>
                                     setModal({ type: "history", member })
@@ -2675,6 +2717,7 @@ function App() {
                     member={modal.member}
                     close={() => setModal(null)}
                     saved={saved}
+                    refuse={(member) => setModal({ type: "refuse", member })}
                 />
             )}{" "}
             {modal?.type === "event" && (
@@ -2746,6 +2789,42 @@ function App() {
                             {t("or")} <strong>{t("Add to Home screen")}</strong>
                             .
                         </p>
+                    </div>
+                </Modal>
+            )}
+            {modal?.type === "refuse" && (
+                <Modal
+                    title={t("Refuse this request?")}
+                    close={() => setModal(null)}
+                >
+                    <p>
+                        {t(
+                            "{name}'s request will be deleted. They can send a new request later.",
+                            { name: modal.member.name },
+                        )}
+                    </p>
+                    <div className="modal-actions">
+                        <button
+                            className="button secondary"
+                            onClick={() => setModal(null)}
+                        >
+                            {t("Keep request")}
+                        </button>
+                        <button
+                            className="button destructive"
+                            disabled={working}
+                            onClick={() =>
+                                action(async () => {
+                                    await api(
+                                        `admin/users/${modal.member.id}/request`,
+                                        { method: "DELETE" },
+                                    );
+                                    saved(t("Request refused."));
+                                })
+                            }
+                        >
+                            {t("Refuse request")}
+                        </button>
                     </div>
                 </Modal>
             )}

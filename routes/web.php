@@ -29,6 +29,7 @@ Route::prefix('api')->group(function () {
         Route::get('notifications', [Notifications::class, 'index']);
         Route::post('notifications/read', [Notifications::class, 'read']);
         Route::post('push-subscriptions', [Notifications::class, 'subscribe'])->middleware('throttle:20,1');
+        Route::post('notifications/test', [Notifications::class, 'test'])->middleware('throttle:5,1');
         Route::delete('push-subscriptions', [Notifications::class, 'unsubscribe']);
         Route::get('absences', [Absences::class, 'mine']);
         Route::post('absences', [Absences::class, 'justify'])->middleware('throttle:20,1');
@@ -64,6 +65,7 @@ Route::prefix('api')->group(function () {
             Route::patch('norms/{norm}', [Community::class, 'saveNorm']);
             Route::patch('complaints/{complaint}', [Community::class, 'reply']);
             Route::patch('users/{user}', [C::class, 'updateUser']);
+            Route::delete('users/{user}/request', [C::class, 'refuseRequest']);
             Route::post('events', [C::class, 'saveEvent']);
             Route::post('events/{event}', [C::class, 'saveEvent']);
             Route::delete('events/{event}', [C::class, 'deleteEvent']);

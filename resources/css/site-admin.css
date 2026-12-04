@@ -464,7 +464,7 @@ fieldset.site-admin-card {
     overflow: hidden;
     border-radius: 7px;
     background: #e5eefb;
-    color: #7a98c4;
+    color: #5a7091;
 }
 .team-list-thumb img {
     width: 100%;
@@ -498,7 +498,7 @@ fieldset.site-admin-card {
 }
 .site-admin-pill.is-draft {
     background: #f1f3f6;
-    color: #66748a;
+    color: #626f84;
 }
 .team-admin-empty,
 .team-admin-placeholder {
@@ -509,7 +509,7 @@ fieldset.site-admin-card {
 }
 .team-admin-empty svg,
 .team-admin-placeholder svg {
-    color: #8aa7d3;
+    color: #5b6e8b;
 }
 .team-admin-empty h3,
 .team-admin-placeholder h3 {
@@ -548,7 +548,7 @@ fieldset.site-admin-card {
     overflow: hidden;
     border-radius: 10px;
     background: #e8f0fb;
-    color: #7a98c4;
+    color: #5a7091;
 }
 .team-admin-photo img {
     width: 100%;
@@ -643,7 +643,7 @@ fieldset.site-admin-card {
     display: grid;
     place-items: center;
     background: #e8f0fb;
-    color: #8aa7d3;
+    color: #5b6e8b;
 }
 .team-preview-portrait img {
     width: 100%;
