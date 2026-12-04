@@ -142,13 +142,8 @@ export function useNotifications(api, enabled) {
         setFeed((current) => ({
             ...current,
             unread: result.unread,
-            notifications: current.notifications.map((item) =>
-                !id || item.id === id
-                    ? {
-                          ...item,
-                          read_at: item.read_at || new Date().toISOString(),
-                      }
-                    : item,
+            notifications: current.notifications.filter(
+                (item) => id && item.id !== id,
             ),
         }));
     }

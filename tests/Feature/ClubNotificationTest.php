@@ -221,7 +221,7 @@ class ClubNotificationTest extends TestCase
         $this->postJson('/api/notifications/read', ['id' => $other->notifications()->first()->id])->assertOk()->assertJsonPath('unread', 1);
         $this->assertNull($other->notifications()->first()->read_at);
         $this->postJson('/api/notifications/read')->assertOk()->assertJsonPath('unread', 0);
-        $this->getJson('/api/notifications')->assertJsonPath('unread', 0);
+        $this->getJson('/api/notifications')->assertJsonPath('unread', 0)->assertJsonCount(0, 'notifications');
     }
 
     public function test_devices_subscribe_to_push_in_the_members_language_and_unsubscribe(): void

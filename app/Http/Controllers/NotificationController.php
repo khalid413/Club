@@ -10,7 +10,7 @@ use Illuminate\Validation\Rule;
 class NotificationController extends Controller
 {
     /**
-     * The latest notifications, the unread count and the key browsers need to subscribe to push.
+     * The latest unread notifications (read ones disappear), the unread count and the key browsers need to subscribe to push.
      *
      * @return array{notifications: mixed, unread: int, push_key: ?string}
      */
@@ -19,7 +19,7 @@ class NotificationController extends Controller
         $user = $request->user();
 
         return [
-            'notifications' => $user->notifications()->limit(40)->get(['id', 'type', 'data', 'read_at', 'created_at']),
+            'notifications' => $user->unreadNotifications()->limit(40)->get(['id', 'type', 'data', 'read_at', 'created_at']),
             'unread' => $user->unreadNotifications()->count(),
             'push_key' => config('webpush.vapid.public_key'),
         ];
