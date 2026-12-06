@@ -15,6 +15,7 @@ use App\Notifications\PasswordChanged;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -255,6 +256,8 @@ class ClubController extends Controller
         $q = ClubEvent::withCount('bookings')->with('recipients:id,name', 'photos')->withExists(['bookings as booked' => fn ($q) => $q->where('users.id', $r->user()->id)]);
         if ($r->user()->role !== 'admin') {
             $q->visibleTo($r->user());
+        } else {
+            $q->with('coordinators');
         }
 
         return $q->orderByRaw('starts_at IS NULL')->orderBy('starts_at')->get()->map(function ($event) use ($r) {
@@ -269,8 +272,13 @@ class ClubController extends Controller
     public function saveEvent(Request $r, ?ClubEvent $event = null)
     {
         $dateComingSoon = $r->boolean('date_coming_soon');
-        $data = $r->validate(['title' => 'required|string|max:150', 'description' => 'required|string|max:5000', 'location' => 'nullable|string|max:200', 'date_coming_soon' => 'nullable|boolean', 'starts_at' => $dateComingSoon ? 'nullable' : 'required|date', 'capacity' => 'nullable|integer|min:1|max:100000', 'cover' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120', 'translations' => 'nullable|array:ar,en', 'translations.*' => 'nullable|array:title,description', 'translations.*.title' => 'nullable|string|max:150', 'translations.*.description' => 'nullable|string|max:5000', 'album_id' => ['nullable', Rule::exists('site_contents', 'id')->where('kind', 'album')], 'photos' => 'nullable|array|max:20', 'photos.*' => 'image|mimes:jpg,jpeg,png,webp|max:5120', 'remove_photos' => 'nullable|array', 'remove_photos.*' => 'integer', 'recipients' => 'nullable|array', 'recipients.*' => ['integer', Rule::exists('users', 'id')->where('role', 'member')->where('status', 'active')]]);
-        unset($data['date_coming_soon']);
+        $data = $r->validate(['title' => 'required|string|max:150', 'description' => 'required|string|max:5000', 'location' => 'nullable|string|max:200', 'date_coming_soon' => 'nullable|boolean', 'starts_at' => $dateComingSoon ? 'nullable' : 'required|date', 'capacity' => 'nullable|integer|min:1|max:100000', 'cover' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120', 'translations' => 'nullable|array:ar,en', 'translations.*' => 'nullable|array:title,description', 'translations.*.title' => 'nullable|string|max:150', 'translations.*.description' => 'nullable|string|max:5000', 'album_id' => ['nullable', Rule::exists('site_contents', 'id')->where('kind', 'album')], 'photos' => 'nullable|array|max:20', 'photos.*' => 'image|mimes:jpg,jpeg,png,webp|max:5120', 'remove_photos' => 'nullable|array', 'remove_photos.*' => 'integer', 'recipients' => 'nullable|array', 'recipients.*' => ['integer', Rule::exists('users', 'id')->where('role', 'member')->where('status', 'active')],
+            'sync_coordinators' => 'nullable|boolean', 'coordinators' => 'nullable|array|max:12', 'coordinators.*' => 'array:id,name,photo,remove_photo,translations,email,phone', 'coordinators.*.id' => 'nullable|integer', 'coordinators.*.name' => 'required|string|max:120',
+            'coordinators.*.photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120', 'coordinators.*.remove_photo' => 'nullable|boolean', 'coordinators.*.translations' => 'nullable|array:fr,ar,en', 'coordinators.*.translations.*' => 'nullable|array:role,description',
+            'coordinators.*.translations.*.role' => 'nullable|string|max:120', 'coordinators.*.translations.*.description' => 'nullable|string|max:2000',
+            'coordinators.*.email' => ['nullable', 'email:rfc', 'max:150', 'not_regex:/["?&=#%]/'], 'coordinators.*.phone' => ['nullable', 'string', 'regex:/^\+?[0-9 ]{8,18}$/']]);
+        $coordinators = $r->boolean('sync_coordinators') ? ($data['coordinators'] ?? []) : null;
+        unset($data['date_coming_soon'], $data['sync_coordinators'], $data['coordinators']);
         $data['starts_at'] = $dateComingSoon ? null : Carbon::parse($data['starts_at'])->setTimezone(config('app.timezone'));
         $previousDate = $event?->starts_at;
         $recipients = $data['recipients'] ?? [];
@@ -289,7 +297,7 @@ class ClubController extends Controller
         $created = $event === null;
         $previousRecipients = $event ? $event->recipients()->pluck('users.id') : collect();
         $removedFiles = [];
-        $saved = DB::transaction(function () use ($event, $data, $recipients, $newPhotos, $removedPhotos, &$removedFiles) {
+        $saved = DB::transaction(function () use ($event, $data, $recipients, $newPhotos, $removedPhotos, $coordinators, &$removedFiles) {
             if ($event) {
                 $event = ClubEvent::lockForUpdate()->findOrFail($event->id);
                 abort_if(! empty($data['capacity']) && $data['capacity'] < $event->bookings()->count(), 422, 'Capacity cannot be lower than existing bookings.');
@@ -307,6 +315,9 @@ class ClubController extends Controller
             if ($recipients) {
                 $remove = $event->bookings()->whereNotIn('users.id', $recipients)->pluck('users.id');
                 $event->bookings()->detach($remove);
+            }
+            if ($coordinators !== null) {
+                $this->syncCoordinators($event, $coordinators, $removedFiles);
             }
 
             return $event;
@@ -331,9 +342,49 @@ class ClubController extends Controller
         return $saved;
     }
 
+    /**
+     * Makes the event's coordinators match the submitted list, in order: existing ones are
+     * updated, new ones created and missing ones removed together with their photos.
+     *
+     * @param  list<array<string, mixed>>  $items
+     * @param  list<string>  $removedFiles
+     */
+    private function syncCoordinators(ClubEvent $event, array $items, array &$removedFiles): void
+    {
+        $existing = $event->coordinators()->get()->keyBy('id');
+        $kept = [];
+        foreach (array_values($items) as $position => $item) {
+            $coordinator = isset($item['id']) ? $existing->get((int) $item['id']) : null;
+            $texts = collect($item['translations'] ?? [])->map(fn (array $text): array => array_filter(array_map(fn (?string $value): string => trim((string) $value), $text)))->filter()->all();
+            $photo = $coordinator?->photo;
+            if (($item['photo'] ?? null) instanceof UploadedFile) {
+                if ($photo) {
+                    $removedFiles[] = $photo;
+                }
+                $photo = $item['photo']->store('events/coordinators', 'public');
+            } elseif (! empty($item['remove_photo']) && $photo) {
+                $removedFiles[] = $photo;
+                $photo = null;
+            }
+            $attributes = ['name' => trim($item['name']), 'photo' => $photo, 'translations' => $texts ?: null, 'email' => filled($item['email'] ?? null) ? $item['email'] : null, 'phone' => filled($item['phone'] ?? null) ? $item['phone'] : null, 'position' => $position];
+            if ($coordinator) {
+                $coordinator->update($attributes);
+            } else {
+                $coordinator = $event->coordinators()->create($attributes);
+            }
+            $kept[] = $coordinator->id;
+        }
+        foreach ($existing->except($kept) as $removed) {
+            if ($removed->photo) {
+                $removedFiles[] = $removed->photo;
+            }
+        }
+        $event->coordinators()->whereNotIn('id', $kept)->delete();
+    }
+
     public function deleteEvent(ClubEvent $event)
     {
-        $files = $event->photos()->pluck('path')->all();
+        $files = [...$event->photos()->pluck('path')->all(), ...$event->coordinators()->whereNotNull('photo')->pluck('photo')->all()];
         $event->delete();
         Storage::disk('public')->delete($files);
 

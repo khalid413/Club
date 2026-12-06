@@ -60,7 +60,7 @@ class PublicSiteController extends Controller
             return $record;
         });
         $albums = DB::table('site_contents')->where('kind', 'album')->where('published', true)->pluck('slug', 'id');
-        $events = ClubEvent::doesntHave('recipients')->withCount('bookings')->with('photos')->orderByRaw('starts_at IS NULL')->orderBy('starts_at')->get();
+        $events = ClubEvent::doesntHave('recipients')->withCount('bookings')->with('photos', 'coordinators')->orderByRaw('starts_at IS NULL')->orderBy('starts_at')->get();
         foreach ($events as $event) {
             $translations = [];
             foreach (['fr', 'ar', 'en'] as $locale) {
@@ -80,6 +80,17 @@ class PublicSiteController extends Controller
                 'album_slug' => $albums[$event->album_id] ?? null,
                 'translations' => $translations,
                 'photos' => $event->photos->map(fn ($photo): array => ['id' => 'event-photo-'.$photo->id, 'url' => Storage::disk('public')->url($photo->path), 'captions' => ['fr' => '', 'ar' => '', 'en' => '']])->all(),
+                'coordinators' => $event->coordinators->map(fn ($coordinator): array => [
+                    'id' => $coordinator->id,
+                    'cover' => $coordinator->photo ? Storage::disk('public')->url($coordinator->photo) : null,
+                    'contact_email' => $coordinator->email,
+                    'contact_phone' => $coordinator->phone,
+                    'translations' => collect(['fr', 'ar', 'en'])->mapWithKeys(function (string $locale) use ($coordinator): array {
+                        $texts = $coordinator->localized($locale);
+
+                        return [$locale => ['title' => $coordinator->name, 'summary' => $texts['role'], 'body' => $texts['description']]];
+                    })->all(),
+                ])->all(),
                 'published' => true,
             ]);
         }

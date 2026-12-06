@@ -21,6 +21,7 @@ import ReadMore from "../components/ReadMore";
 import SectionHead from "../components/SectionHead";
 import Cards from "../components/Cards";
 import Join from "../components/Join";
+import EventCoordinators from "../components/EventCoordinators";
 
 /** One activity: navy hero with the date, countdown and actions, then details and sharing. */
 export default function ActivityDetail({ record }) {
@@ -182,7 +183,11 @@ export default function ActivityDetail({ record }) {
                             className="activity-visual has-photo"
                             {...reveal(1, "image")}
                         >
-                            <Pic sizes="100vw" src={cover(record)} alt={title} />
+                            <Pic
+                                sizes="100vw"
+                                src={cover(record)}
+                                alt={title}
+                            />
                         </figure>
                     ) : (
                         <div
@@ -296,6 +301,7 @@ export default function ActivityDetail({ record }) {
                     </div>
                 </aside>
             </section>
+            <EventCoordinators coordinators={record.coordinators} />
             {photos.length > 0 && (
                 <section className="site-container album-photos">
                     <h2 className="event-photos-title" {...reveal()}>

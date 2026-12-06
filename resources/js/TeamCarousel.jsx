@@ -17,7 +17,7 @@ const photoOf = (member) => member.cover || member.photos?.[0]?.url;
 /**
  * The details of one team member: photo, role, name, paragraph and how to reach them.
  */
-function TeamDialog({ member, locale, onClose, tr }) {
+export function TeamDialog({ member, locale, onClose, tr }) {
     const panel = useRef(null),
         backdrop = useRef(null),
         closeButton = useRef(null),

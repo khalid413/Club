@@ -1088,4 +1088,26 @@ export const messages = {
         "Le mot de passe actuel est incorrect.",
         "كلمة المرور الحالية غير صحيحة.",
     ],
+    Steps: ["Étapes", "الخطوات"],
+    "Event details": ["Détails de l’événement", "تفاصيل الفعالية"],
+    Coordinators: ["Coordinateurs", "المنسقون"],
+    Next: ["Suivant", "التالي"],
+    Photo: ["Photo", "الصورة"],
+    "Move up": ["Monter", "نقل للأعلى"],
+    "Move down": ["Descendre", "نقل للأسفل"],
+    "Add a coordinator": ["Ajouter un coordinateur", "إضافة منسق"],
+    "Remove this coordinator": ["Retirer ce coordinateur", "إزالة هذا المنسق"],
+    "Each coordinator needs a name.": [
+        "Chaque coordinateur doit avoir un nom.",
+        "يجب أن يكون لكل منسق اسم.",
+    ],
+    "You can add up to 12 coordinators.": [
+        "Vous pouvez ajouter jusqu’à 12 coordinateurs.",
+        "يمكنك إضافة ما يصل إلى 12 منسقاً.",
+    ],
+    "Coordinators appear with their photo on the public event page. Visitors tap a photo to see the details.":
+        [
+            "Les coordinateurs apparaissent avec leur photo sur la page publique de l’événement. Les visiteurs touchent une photo pour voir les détails.",
+            "يظهر المنسقون بصورهم في صفحة الفعالية العامة. يلمس الزوار صورة لرؤية التفاصيل.",
+        ],
 };

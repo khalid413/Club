@@ -51,6 +51,10 @@ import {
 import AuthFlow from "./Auth";
 import Account from "./Account";
 import Avatar from "./Avatar";
+import EventCoordinatorsEditor, {
+    appendCoordinators,
+    coordinatorsFrom,
+} from "./EventCoordinatorsEditor";
 import PasswordInput from "./PasswordInput";
 import Skeleton from "./Skeleton";
 import VisitCalendar from "./VisitCalendar";
@@ -728,6 +732,10 @@ function EventForm({ event, members, close, saved }) {
             },
         }),
         [removedPhotos, setRemovedPhotos] = useState([]),
+        [step, setStep] = useState(1),
+        [coordinators, setCoordinators] = useState(() =>
+            coordinatorsFrom(event),
+        ),
         [albums, setAlbums] = useState([]);
     useEffect(() => {
         api("admin/site")
@@ -749,8 +757,18 @@ function EventForm({ event, members, close, saved }) {
     async function submit(e) {
         e.preventDefault();
         if (!texts.fr.title.trim() || !texts.fr.description.trim()) {
+            setStep(1);
             setTab("fr");
             setError(t("The French title and description are required."));
+            return;
+        }
+        if (step === 1) {
+            setError("");
+            setStep(2);
+            return;
+        }
+        if (coordinators.some((item) => !item.name.trim())) {
+            setError(t("Each coordinator needs a name."));
             return;
         }
         setBusy(true);
@@ -767,6 +785,7 @@ function EventForm({ event, members, close, saved }) {
         }
         selected.forEach((id) => data.append("recipients[]", id));
         removedPhotos.forEach((id) => data.append("remove_photos[]", id));
+        appendCoordinators(data, coordinators);
         data.set("date_coming_soon", dateComingSoon ? "1" : "0");
         if (dateComingSoon) data.delete("starts_at");
         else
@@ -797,6 +816,22 @@ function EventForm({ event, members, close, saved }) {
             wide
         >
             <form onSubmit={submit}>
+                <ol className="event-steps" aria-label={t("Steps")}>
+                    {[t("Event details"), t("Coordinators")].map(
+                        (label, index) => (
+                            <li
+                                key={label}
+                                aria-current={
+                                    step === index + 1 ? "step" : undefined
+                                }
+                                className={step > index ? "is-reached" : ""}
+                            >
+                                <span>{index + 1}</span>
+                                {label}
+                            </li>
+                        ),
+                    )}
+                </ol>
                 <div
                     className="event-languages"
                     role="group"
@@ -828,213 +863,246 @@ function EventForm({ event, members, close, saved }) {
                         "French is required. Arabic and English fall back to French when left empty.",
                     )}
                 </p>
-                <label>
-                    {t("Event title")}
-                    <input
-                        value={texts[tab].title}
-                        onChange={(e) => setText("title", e.target.value)}
-                        dir={tab === "ar" ? "rtl" : "ltr"}
-                        placeholder={t("e.g. Public speaking workshop")}
-                        maxLength={150}
-                    />
-                </label>
-                <label>
-                    {t("Description")}
-                    <textarea
-                        value={texts[tab].description}
-                        onChange={(e) => setText("description", e.target.value)}
-                        dir={tab === "ar" ? "rtl" : "ltr"}
-                        placeholder={t("Tell members what to expect…")}
-                        maxLength={5000}
-                        rows={3}
-                    />
-                </label>
-                <div className="form-row">
-                    <div className="event-date-field">
+                <div hidden={step !== 1}>
+                    <label>
+                        {t("Event title")}
+                        <input
+                            value={texts[tab].title}
+                            onChange={(e) => setText("title", e.target.value)}
+                            dir={tab === "ar" ? "rtl" : "ltr"}
+                            placeholder={t("e.g. Public speaking workshop")}
+                            maxLength={150}
+                        />
+                    </label>
+                    <label>
+                        {t("Description")}
+                        <textarea
+                            value={texts[tab].description}
+                            onChange={(e) =>
+                                setText("description", e.target.value)
+                            }
+                            dir={tab === "ar" ? "rtl" : "ltr"}
+                            placeholder={t("Tell members what to expect…")}
+                            maxLength={5000}
+                            rows={3}
+                        />
+                    </label>
+                    <div className="form-row">
+                        <div className="event-date-field">
+                            <label>
+                                {t("Date & time")}
+                                <input
+                                    name="starts_at"
+                                    type="datetime-local"
+                                    defaultValue={localDate}
+                                    required={!dateComingSoon}
+                                    disabled={dateComingSoon}
+                                />
+                            </label>
+                            <label className="check-option">
+                                <input
+                                    type="checkbox"
+                                    checked={dateComingSoon}
+                                    onChange={(e) =>
+                                        setDateComingSoon(e.target.checked)
+                                    }
+                                />
+                                {t("Date coming soon")}
+                            </label>
+                        </div>
                         <label>
-                            {t("Date & time")}
+                            {t("Location")}
                             <input
-                                name="starts_at"
-                                type="datetime-local"
-                                defaultValue={localDate}
-                                required={!dateComingSoon}
-                                disabled={dateComingSoon}
+                                name="location"
+                                defaultValue={event?.location}
+                                placeholder={t("e.g. The club lounge")}
                             />
-                        </label>
-                        <label className="check-option">
-                            <input
-                                type="checkbox"
-                                checked={dateComingSoon}
-                                onChange={(e) =>
-                                    setDateComingSoon(e.target.checked)
-                                }
-                            />
-                            {t("Date coming soon")}
                         </label>
                     </div>
+                    <div className="form-row">
+                        <label>
+                            {t("Capacity")}
+                            <span className="muted">{t("(optional)")}</span>
+                            <input
+                                name="capacity"
+                                type="number"
+                                min="1"
+                                max="100000"
+                                defaultValue={event?.capacity}
+                                placeholder={t("Unlimited")}
+                            />
+                        </label>
+                        <label>
+                            {t("Cover image")}
+                            <input
+                                name="cover"
+                                type="file"
+                                accept="image/png,image/jpeg,image/webp"
+                            />
+                            <small>{t("JPG, PNG or WebP · max 5 MB")}</small>
+                        </label>
+                    </div>
+                    <fieldset className="event-gallery">
+                        <legend>{t("Photo gallery")}</legend>
+                        {keptPhotos.length > 0 && (
+                            <ul>
+                                {keptPhotos.map((photo) => (
+                                    <li key={photo.id}>
+                                        <img
+                                            src={"/storage/" + photo.path}
+                                            alt=""
+                                        />
+                                        <button
+                                            type="button"
+                                            className="icon-button danger"
+                                            aria-label={t("Remove this photo")}
+                                            onClick={() =>
+                                                setRemovedPhotos([
+                                                    ...removedPhotos,
+                                                    photo.id,
+                                                ])
+                                            }
+                                        >
+                                            <Trash2 size={15} />
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                        <label>
+                            {t("Add photos")}
+                            <input
+                                name="photos[]"
+                                type="file"
+                                multiple
+                                accept="image/png,image/jpeg,image/webp"
+                            />
+                            <small>
+                                {t(
+                                    "JPG, PNG or WebP · max 5 MB each, up to 20 photos",
+                                )}
+                            </small>
+                        </label>
+                    </fieldset>
                     <label>
-                        {t("Location")}
-                        <input
-                            name="location"
-                            defaultValue={event?.location}
-                            placeholder={t("e.g. The club lounge")}
-                        />
-                    </label>
-                </div>
-                <div className="form-row">
-                    <label>
-                        {t("Capacity")}
+                        {t("Photo album")}
                         <span className="muted">{t("(optional)")}</span>
-                        <input
-                            name="capacity"
-                            type="number"
-                            min="1"
-                            max="100000"
-                            defaultValue={event?.capacity}
-                            placeholder={t("Unlimited")}
-                        />
-                    </label>
-                    <label>
-                        {t("Cover image")}
-                        <input
-                            name="cover"
-                            type="file"
-                            accept="image/png,image/jpeg,image/webp"
-                        />
-                        <small>{t("JPG, PNG or WebP · max 5 MB")}</small>
-                    </label>
-                </div>
-                <fieldset className="event-gallery">
-                    <legend>{t("Photo gallery")}</legend>
-                    {keptPhotos.length > 0 && (
-                        <ul>
-                            {keptPhotos.map((photo) => (
-                                <li key={photo.id}>
-                                    <img
-                                        src={"/storage/" + photo.path}
-                                        alt=""
-                                    />
-                                    <button
-                                        type="button"
-                                        className="icon-button danger"
-                                        aria-label={t("Remove this photo")}
-                                        onClick={() =>
-                                            setRemovedPhotos([
-                                                ...removedPhotos,
-                                                photo.id,
-                                            ])
-                                        }
-                                    >
-                                        <Trash2 size={15} />
-                                    </button>
-                                </li>
+                        <select
+                            name="album_id"
+                            defaultValue={event?.album_id || ""}
+                        >
+                            <option value="">{t("No album")}</option>
+                            {albums.map((album) => (
+                                <option key={album.id} value={album.id}>
+                                    {album.translations.fr?.title ||
+                                        album.translations.en?.title}
+                                    {album.published ? "" : " · " + t("Draft")}
+                                </option>
                             ))}
-                        </ul>
-                    )}
-                    <label>
-                        {t("Add photos")}
-                        <input
-                            name="photos[]"
-                            type="file"
-                            multiple
-                            accept="image/png,image/jpeg,image/webp"
-                        />
+                        </select>
                         <small>
                             {t(
-                                "JPG, PNG or WebP · max 5 MB each, up to 20 photos",
+                                "Link a past event to its album: the event page shows “See the photos”.",
                             )}
                         </small>
                     </label>
-                </fieldset>
-                <label>
-                    {t("Photo album")}
-                    <span className="muted">{t("(optional)")}</span>
-                    <select
-                        name="album_id"
-                        defaultValue={event?.album_id || ""}
-                    >
-                        <option value="">{t("No album")}</option>
-                        {albums.map((album) => (
-                            <option key={album.id} value={album.id}>
-                                {album.translations.fr?.title ||
-                                    album.translations.en?.title}
-                                {album.published ? "" : " · " + t("Draft")}
-                            </option>
-                        ))}
-                    </select>
-                    <small>
-                        {t(
-                            "Link a past event to its album: the event page shows “See the photos”.",
-                        )}
-                    </small>
-                </label>
-                <label>
-                    {t("Who’s invited?")}
-                    <small>
-                        {t(
-                            "Leave everyone unselected to make this a general event.",
-                        )}
-                    </small>
-                </label>
-                <div className="recipient-list">
-                    {members
-                        .filter(
-                            (m) => m.status === "active" && m.role === "member",
-                        )
-                        .map((m) => (
-                            <label className="checkbox-label" key={m.id}>
-                                <input
-                                    type="checkbox"
-                                    checked={selected.includes(m.id)}
-                                    onChange={(e) =>
-                                        setSelected(
-                                            e.target.checked
-                                                ? [...selected, m.id]
-                                                : selected.filter(
-                                                      (id) => id !== m.id,
-                                                  ),
-                                        )
-                                    }
-                                />
-                                <Avatar user={m} />
-                                <span>{m.name}</span>
-                            </label>
-                        ))}
-                    {!members.some((m) => m.status === "active") && (
-                        <p>
+                    <label>
+                        {t("Who’s invited?")}
+                        <small>
                             {t(
-                                "No active members yet. This event will be general.",
+                                "Leave everyone unselected to make this a general event.",
                             )}
-                        </p>
-                    )}
+                        </small>
+                    </label>
+                    <div className="recipient-list">
+                        {members
+                            .filter(
+                                (m) =>
+                                    m.status === "active" &&
+                                    m.role === "member",
+                            )
+                            .map((m) => (
+                                <label className="checkbox-label" key={m.id}>
+                                    <input
+                                        type="checkbox"
+                                        checked={selected.includes(m.id)}
+                                        onChange={(e) =>
+                                            setSelected(
+                                                e.target.checked
+                                                    ? [...selected, m.id]
+                                                    : selected.filter(
+                                                          (id) => id !== m.id,
+                                                      ),
+                                            )
+                                        }
+                                    />
+                                    <Avatar user={m} />
+                                    <span>{m.name}</span>
+                                </label>
+                            ))}
+                        {!members.some((m) => m.status === "active") && (
+                            <p>
+                                {t(
+                                    "No active members yet. This event will be general.",
+                                )}
+                            </p>
+                        )}
+                    </div>
+                    <p className="form-help">
+                        <Users size={15} />
+                        {selected.length
+                            ? t("{count} members invited", {
+                                  count: selected.length,
+                              })
+                            : t("Everyone in the club is invited")}
+                    </p>
+                    <p className="form-help event-visibility">
+                        <Globe2 size={15} />
+                        {selected.length
+                            ? t(
+                                  "Private: only the selected members see this event, in their space.",
+                              )
+                            : t(
+                                  "Open: this event also appears on the public website.",
+                              )}
+                    </p>
                 </div>
-                <p className="form-help">
-                    <Users size={15} />
-                    {selected.length
-                        ? t("{count} members invited", {
-                              count: selected.length,
-                          })
-                        : t("Everyone in the club is invited")}
-                </p>
-                <p className="form-help event-visibility">
-                    <Globe2 size={15} />
-                    {selected.length
-                        ? t(
-                              "Private: only the selected members see this event, in their space.",
-                          )
-                        : t(
-                              "Open: this event also appears on the public website.",
-                          )}
-                </p>
+                <div hidden={step !== 2}>
+                    <EventCoordinatorsEditor
+                        list={coordinators}
+                        setList={setCoordinators}
+                        tab={tab}
+                    />
+                </div>
                 {error && <p className="error">{error}</p>}
-                <button className="button primary full" disabled={busy}>
-                    {busy
-                        ? t("Saving…")
-                        : event
-                          ? t("Save event")
-                          : t("Publish event")}
-                    <ArrowUpRight size={18} />
-                </button>
+                {step === 1 ? (
+                    <button className="button primary full">
+                        {t("Next")}
+                        <ArrowRight size={18} />
+                    </button>
+                ) : (
+                    <div className="event-step-actions">
+                        <button
+                            type="button"
+                            className="button secondary"
+                            disabled={busy}
+                            onClick={() => {
+                                setError("");
+                                setStep(1);
+                            }}
+                        >
+                            {t("Back")}
+                        </button>
+                        <button className="button primary" disabled={busy}>
+                            {busy
+                                ? t("Saving…")
+                                : event
+                                  ? t("Save event")
+                                  : t("Publish event")}
+                            <ArrowUpRight size={18} />
+                        </button>
+                    </div>
+                )}
             </form>
         </Modal>
     );

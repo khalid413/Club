@@ -599,6 +599,11 @@ export const siteWords = {
         "La photo ne doit pas dépasser 5 Mo.",
         "يجب ألا يتجاوز حجم الصورة 5 ميغابايت.",
     ],
+    Coordinators: ["Coordinateurs", "المنسقون"],
+    "Tap a photo to see the details.": [
+        "Touchez une photo pour voir les détails.",
+        "المس صورة لرؤية التفاصيل.",
+    ],
 };
 export const siteText = (locale, key) =>
     locale === "en" ? key : (siteWords[key]?.[locale === "ar" ? 1 : 0] ?? key);

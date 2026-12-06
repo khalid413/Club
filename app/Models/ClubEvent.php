@@ -31,6 +31,11 @@ class ClubEvent extends Model
         return $this->hasMany(EventPhoto::class, 'event_id')->orderBy('position')->orderBy('id');
     }
 
+    public function coordinators(): HasMany
+    {
+        return $this->hasMany(EventCoordinator::class, 'event_id')->orderBy('position')->orderBy('id');
+    }
+
     /**
      * The title and description in a language. The French texts are always filled in; Arabic and
      * English fall back to them for whatever has not been translated.
