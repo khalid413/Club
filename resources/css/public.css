@@ -1438,19 +1438,40 @@ button.site-text-link {
     .activity-invitation {
         padding: 22px;
     }
-    .footer-main,
+    .site-footer {
+        padding-top: 40px;
+        padding-bottom: 72px;
+    }
     .site-footer nav {
-        grid-template-columns: 1fr 1fr;
-        gap: 10px 24px;
+        display: none;
     }
     .footer-main {
-        gap: 32px 24px;
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding-bottom: 28px;
+    }
+    .footer-identity {
+        display: grid;
+        gap: 14px;
+    }
+    .footer-identity p {
+        margin-top: 0;
     }
     .footer-account {
-        grid-column: 1 / -1;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 12px;
+        padding-top: 20px;
+        border-top: 1px solid #ffffff1f;
+    }
+    .footer-bottom {
+        gap: 4px 20px;
+        padding: 16px 0 20px;
+        font-size: 13px;
     }
     .footer-bottom span:first-child {
         flex-basis: 100%;
+        margin-inline-end: 0;
     }
     .team-group {
         gap: 14px;
@@ -3891,7 +3912,7 @@ a.next-up:hover {
     .floating-join {
         position: fixed;
         z-index: 24;
-        inset-inline-start: 14px;
+        left: 14px;
         bottom: 14px;
         display: inline-flex;
         align-items: center;
