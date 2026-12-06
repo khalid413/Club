@@ -2373,3 +2373,65 @@ body {
         min-height: 44px;
     }
 }
+
+/* Phones: readable text, thumb-sized targets, and no zoom-on-focus in form fields. */
+@media (max-width: 760px) {
+    .attendance-top .eyebrow,
+    th,
+    .table-tools .badge,
+    .person-cell small,
+    .person-link small,
+    .block.muted,
+    .table-footer,
+    .table-footer span,
+    .page-footer,
+    .event-audience,
+    .capacity > div:first-child {
+        font-size: 12px;
+    }
+    th {
+        letter-spacing: 0.04em;
+    }
+    .icon-button,
+    .topbar .icon-button,
+    .mobile-logout {
+        width: 44px;
+        height: 44px;
+    }
+    .button.small {
+        min-height: 44px;
+    }
+    input:not([type="checkbox"], [type="radio"]),
+    select,
+    textarea,
+    .search-field input {
+        font-size: 16px;
+    }
+    input[type="checkbox"],
+    input[type="radio"] {
+        width: 22px;
+        height: 22px;
+    }
+    .check-option,
+    .bulk-all {
+        min-height: 44px;
+    }
+    .community-list-row {
+        padding-block: 14px;
+    }
+    .community-list-row .button {
+        min-height: 44px;
+    }
+}
+
+@media (max-width: 760px) {
+    .calendar-panel .icon-button {
+        width: 40px;
+        height: 40px;
+    }
+    .tabs button,
+    .role-filter button,
+    .text-button {
+        min-height: 44px;
+    }
+}
