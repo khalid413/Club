@@ -52,6 +52,8 @@ Route::prefix('api')->group(function () {
         Route::prefix('admin')->middleware([ClubStaff::class, Administrator::class])->group(function () {
             Route::get('site', [Site::class, 'manage']);
             Route::put('site/profile', [Site::class, 'saveProfile']);
+            Route::post('site/hero', [Site::class, 'saveHero']);
+            Route::delete('site/hero', [Site::class, 'removeHero']);
             Route::post('site/content', [Site::class, 'save']);
             Route::patch('site/content/{content}', [Site::class, 'save']);
             Route::delete('site/content/{content}', [Site::class, 'destroy']);
@@ -75,6 +77,7 @@ Route::prefix('api')->group(function () {
     });
 });
 Route::get('/space/{path?}', fn () => view('app'))->where('path', '.*')->name('login');
+Route::get('/site-hero', [Site::class, 'heroMedia'])->name('site.hero');
 Route::get('/site-media/{photo}', [Site::class, 'media'])->whereNumber('photo')->name('site.media');
 Route::get('/sitemap.xml', [Site::class, 'sitemap'])->name('site.sitemap');
 Route::get('/robots.txt', [Site::class, 'robots'])->name('site.robots');

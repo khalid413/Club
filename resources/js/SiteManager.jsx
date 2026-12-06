@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import {
     Building2,
     CalendarDays,
+    Clapperboard,
+    History,
     Images,
     LayoutGrid,
     Newspaper,
@@ -10,6 +12,7 @@ import {
 import TeamManager from "./TeamManager";
 import ClubProfileEditor from "./ClubProfileEditor";
 import ContentManager from "./ContentManager";
+import HeroEditor from "./HeroEditor";
 import PublicEvents from "./PublicEvents";
 import { useLocale } from "./i18n";
 import { siteText } from "./siteWords";
@@ -18,6 +21,8 @@ import "../css/site-admin.css";
 /** The tabs of the website manager and the kind of content each one edits. */
 const tabs = [
     ["general", "Club and team", Building2],
+    ["hero", "Home hero", Clapperboard],
+    ["highlights", "What the club has done", History],
     ["program", "Programmes", LayoutGrid],
     ["album", "Albums", Images],
     ["news", "News", Newspaper],
@@ -59,11 +64,21 @@ export default function SiteManager({ api, Modal }) {
         0,
     );
     const badge = (kind) =>
-        kind === "general"
-            ? `${published} / ${team.length} ${tr("published")}`
-            : kind === "news" && unanswered
-              ? `${count(kind)} · ${unanswered} ${tr("awaiting a reply")}`
-              : String(count(kind));
+        kind === "highlights"
+            ? `${data.profile?.highlights?.length ?? 0} / 6`
+            : kind === "hero"
+              ? tr(
+                    data.profile?.hero
+                        ? data.profile.hero.type === "video"
+                            ? "Video"
+                            : "Photo"
+                        : "Default",
+                )
+              : kind === "general"
+                ? `${published} / ${team.length} ${tr("published")}`
+                : kind === "news" && unanswered
+                  ? `${count(kind)} · ${unanswered} ${tr("awaiting a reply")}`
+                  : String(count(kind));
     return (
         <div className="site-manager">
             <div
@@ -118,14 +133,39 @@ export default function SiteManager({ api, Modal }) {
                         <TeamManager {...{ api, data, load, Modal }} />
                     </>
                 )}
-                {tab === "events" && <PublicEvents events={events} />}
-                {tab !== "general" && tab !== "events" && loaded && (
-                    <ContentManager
-                        key={tab}
-                        kind={tab}
-                        {...{ api, data, load, Modal }}
+                {tab === "hero" && loaded && (
+                    <HeroEditor
+                        api={api}
+                        hero={data.profile?.hero}
+                        onSaved={(hero) =>
+                            setData({
+                                ...data,
+                                profile: { ...data.profile, hero },
+                            })
+                        }
                     />
                 )}
+                {tab === "highlights" && loaded && (
+                    <ClubProfileEditor
+                        part="highlights"
+                        api={api}
+                        profile={data.profile}
+                        activeMembers={data.active_members}
+                        onSaved={(profile) => setData({ ...data, profile })}
+                    />
+                )}
+                {tab === "events" && <PublicEvents events={events} />}
+                {tab !== "general" &&
+                    tab !== "events" &&
+                    tab !== "hero" &&
+                    tab !== "highlights" &&
+                    loaded && (
+                        <ContentManager
+                            key={tab}
+                            kind={tab}
+                            {...{ api, data, load, Modal }}
+                        />
+                    )}
             </div>
         </div>
     );

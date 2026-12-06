@@ -5,7 +5,7 @@ import { useSite } from "../context";
 import { contentUrl } from "../../siteWords";
 import { clubName, reveal } from "../lib";
 import SectionHead from "../components/SectionHead";
-import Facts from "../components/Facts";
+import HeroBackground from "../components/HeroBackground";
 import Highlights from "../components/Highlights";
 import Agenda from "../components/Agenda";
 import Cards from "../components/Cards";
@@ -24,6 +24,7 @@ export default function Home() {
         list,
         page,
         city,
+        profile,
         locale,
         joinLink,
         joinLabel,
@@ -40,7 +41,8 @@ export default function Home() {
     return (
         <>
             <section className="site-hero">
-                <div className="site-container hero-grid">
+                <HeroBackground hero={profile.hero} fallback={cover(home)} />
+                <div className="site-container hero-content">
                     <div className="hero-wording">
                         <p className="hero-kicker" {...reveal(0)}>
                             {clubName}
@@ -59,18 +61,6 @@ export default function Home() {
                                 {tr("About the club")}
                             </a>
                         </div>
-                    </div>
-                    <figure className="hero-figure" {...reveal(1, "image")}>
-                        <Pic sizes="100vw"
-                            src={cover(home)}
-                            alt={tr("Members of the club during a meeting")}
-                            fetchPriority="high"
-                        />
-                    </figure>
-                </div>
-                <div className="hero-facts">
-                    <div className="site-container">
-                        <Facts />
                     </div>
                 </div>
             </section>

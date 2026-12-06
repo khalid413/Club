@@ -1002,3 +1002,51 @@ fieldset.site-admin-card {
         font-size: 16px;
     }
 }
+
+/* Home hero background chooser. */
+.hero-editor {
+    display: grid;
+    gap: 14px;
+    max-width: 760px;
+}
+.hero-editor-note,
+.hero-editor-hint {
+    margin: 0;
+    color: var(--admin-soft);
+    font-size: 13px;
+    line-height: 1.6;
+}
+.hero-editor-preview {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border: 1px dashed var(--admin-line);
+    border-radius: 12px;
+    background: var(--admin-tint);
+}
+.hero-editor-preview video,
+.hero-editor-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.hero-editor-preview p {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 20px;
+    color: var(--admin-soft);
+    text-align: center;
+}
+.hero-editor-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.hero-editor-done {
+    margin: 0;
+    color: #17603a;
+    font-weight: 600;
+}

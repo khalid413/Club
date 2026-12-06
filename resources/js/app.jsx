@@ -2224,6 +2224,28 @@ function App() {
         return () => window.removeEventListener("beforeinstallprompt", capture);
     }, []);
     /**
+     * Keeps the open page in the address (?page=members) so a refresh stays on it and the
+     * browser's back and forward buttons move between pages.
+     */
+    useEffect(() => {
+        if (!session) return;
+        const url = new URL(location.href);
+        const current = url.searchParams.get("page");
+        if (current === page) return;
+        url.searchParams.set("page", page);
+        history[current ? "pushState" : "replaceState"](null, "", url);
+    }, [page, session]);
+    useEffect(() => {
+        if (!session) return;
+        const follow = () => {
+            const requested = new URLSearchParams(location.search).get("page");
+            const pages = pagesFor(session.user);
+            setPage(pages.includes(requested) ? requested : pages[0]);
+        };
+        window.addEventListener("popstate", follow);
+        return () => window.removeEventListener("popstate", follow);
+    }, [session]);
+    /**
      * Reloads the page data. A silent refresh (live updates) keeps the screen as it is
      * and ignores a temporary network error instead of showing it.
      */

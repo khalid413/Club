@@ -1,4 +1,56 @@
 export const siteWords = {
+    "Moments shown in the timeline on the home and About pages. Leave the list empty to hide the section.":
+        [
+            "Moments affichés dans la frise des pages Accueil et À propos. Laissez la liste vide pour masquer la section.",
+            "لحظات تظهر في الخط الزمني بالصفحة الرئيسية وصفحة «من نحن». اترك القائمة فارغة لإخفاء القسم.",
+        ],
+    Video: ["Vidéo", "فيديو"],
+    Photo: ["Photo", "صورة"],
+    Default: ["Par défaut", "افتراضي"],
+    "Home hero": ["Bandeau d’accueil", "واجهة الصفحة الرئيسية"],
+    "Choose an MP4 or WebM video, or a JPG, PNG or WebP photo.": [
+        "Choisissez une vidéo MP4 ou WebM, ou une photo JPG, PNG ou WebP.",
+        "اختر فيديو MP4 أو WebM، أو صورة JPG أو PNG أو WebP.",
+    ],
+    "The video must be 25 MB or smaller.": [
+        "La vidéo doit faire 25 Mo au maximum.",
+        "يجب ألا يتجاوز الفيديو 25 ميغابايت.",
+    ],
+    "The photo must be 8 MB or smaller.": [
+        "La photo doit faire 8 Mo au maximum.",
+        "يجب ألا تتجاوز الصورة 8 ميغابايت.",
+    ],
+    "Hero saved. It is live on the home page.": [
+        "Bandeau enregistré. Il est en ligne sur la page d’accueil.",
+        "تم حفظ الواجهة وهي ظاهرة الآن في الصفحة الرئيسية.",
+    ],
+    "Remove the hero background?": [
+        "Supprimer l’arrière-plan du bandeau ?",
+        "حذف خلفية الواجهة؟",
+    ],
+    "Hero background removed.": ["Arrière-plan supprimé.", "تم حذف الخلفية."],
+    "The background of the first screen of the home page. A short silent video loops behind the title; on phones with data saving it falls back to a still picture.":
+        [
+            "L’arrière-plan du premier écran de la page d’accueil. Une courte vidéo sans son tourne en boucle derrière le titre ; avec l’économiseur de données, une image fixe s’affiche à la place.",
+            "خلفية الشاشة الأولى من الصفحة الرئيسية. يتكرر فيديو قصير صامت خلف العنوان، وعند تفعيل توفير البيانات تظهر صورة ثابتة بدلاً منه.",
+        ],
+    "Hero background preview": ["Aperçu de l’arrière-plan", "معاينة الخلفية"],
+    "No hero background yet. The club slideshow photo is shown.": [
+        "Pas encore d’arrière-plan. La photo du diaporama du club est affichée.",
+        "لا توجد خلفية بعد. تظهر صورة العرض الخاصة بالنادي.",
+    ],
+    "Replace the background": ["Remplacer l’arrière-plan", "استبدال الخلفية"],
+    "Add a video or photo": [
+        "Ajouter une vidéo ou une photo",
+        "إضافة فيديو أو صورة",
+    ],
+    Remove: ["Supprimer", "حذف"],
+    "Video: MP4 or WebM, 5 to 15 seconds, up to 25 MB, no sound needed. Photo: JPG, PNG or WebP, up to 8 MB, wide format.":
+        [
+            "Vidéo : MP4 ou WebM, de 5 à 15 secondes, 25 Mo maximum, sans son. Photo : JPG, PNG ou WebP, 8 Mo maximum, format large.",
+            "فيديو: MP4 أو WebM، من 5 إلى 15 ثانية، حتى 25 ميغابايت، بدون صوت. صورة: JPG أو PNG أو WebP، حتى 8 ميغابايت، بالعرض.",
+        ],
+    "Uploading…": ["Envoi en cours…", "جارٍ الرفع…"],
     Events: ["Événements", "الفعاليات"],
     Teams: ["Équipe", "الفريق"],
     Join: ["Adhérer", "انضم"],

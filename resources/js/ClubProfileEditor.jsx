@@ -68,6 +68,7 @@ export default function ClubProfileEditor({
     profile,
     activeMembers,
     onSaved,
+    part = "general",
 }) {
     const locale = useLocale(),
         tr = (key) => siteText(locale, key);
@@ -165,393 +166,438 @@ export default function ClubProfileEditor({
                     01
                 </span>
                 <div>
-                    <h2>{tr("Club information")}</h2>
+                    <h2>
+                        {tr(
+                            part === "highlights"
+                                ? "What the club has done"
+                                : "Club information",
+                        )}
+                    </h2>
                     <p>
                         {tr(
-                            "These facts appear on the home page and the About page. Leave a field empty to hide it.",
+                            part === "highlights"
+                                ? "Moments shown in the timeline on the home and About pages. Leave the list empty to hide the section."
+                                : "These facts appear on the home page and the About page. Leave a field empty to hide it.",
                         )}
                     </p>
                 </div>
             </header>
             <form className="club-profile" onSubmit={save} noValidate>
                 <div className="club-profile-main">
-                    <fieldset className="site-admin-card">
-                        <legend>{tr("Key facts")}</legend>
-                        <div className="club-facts-grid">
-                            <label>
-                                {tr("Founding year")}
-                                <input
-                                    type="number"
-                                    inputMode="numeric"
-                                    min={1900}
-                                    max={new Date().getFullYear()}
-                                    placeholder="2019"
-                                    value={form.founded_year}
-                                    onChange={(e) =>
-                                        change({
-                                            ...form,
-                                            founded_year: e.target.value,
-                                        })
-                                    }
-                                />
-                            </label>
-                            <label>
-                                {tr("Number of members")}
-                                <input
-                                    type="number"
-                                    inputMode="numeric"
-                                    min={0}
-                                    placeholder="120"
-                                    value={form.members_count}
-                                    onChange={(e) =>
-                                        change({
-                                            ...form,
-                                            members_count: e.target.value,
-                                        })
-                                    }
-                                />
-                            </label>
-                        </div>
-                        {activeMembers !== undefined && (
-                            <p className="club-facts-hint">
-                                <Users size={15} aria-hidden="true" />
-                                <span>
-                                    {tr("Active accounts in the member space:")}{" "}
-                                    <strong>{activeMembers}</strong>
-                                </span>
-                                <button
-                                    type="button"
-                                    className="site-admin-link"
-                                    onClick={() =>
-                                        change({
-                                            ...form,
-                                            members_count: activeMembers,
-                                        })
-                                    }
-                                >
-                                    {tr("Use this number")}
-                                </button>
-                            </p>
-                        )}
-                        <div className="club-city-grid">
-                            {langs.map((l) => (
-                                <label key={l}>
-                                    <span>
-                                        {tr("City or neighbourhood")}{" "}
-                                        <small>{languageNames[l]}</small>
-                                    </span>
-                                    <input
-                                        maxLength={120}
-                                        dir={l === "ar" ? "rtl" : "ltr"}
-                                        placeholder={
-                                            {
-                                                fr: "Tanger",
-                                                ar: "طنجة",
-                                                en: "Tangier",
-                                            }[l]
-                                        }
-                                        value={form.city[l]}
-                                        onChange={(e) =>
-                                            change({
-                                                ...form,
-                                                city: {
-                                                    ...form.city,
-                                                    [l]: e.target.value,
-                                                },
-                                            })
-                                        }
-                                    />
-                                </label>
-                            ))}
-                        </div>
-                    </fieldset>
-                    <fieldset className="site-admin-card">
-                        <legend>{tr("Location")}</legend>
-                        <p className="site-admin-help">
-                            {tr(
-                                "Shown on the Contact page in the “Come see us” card. Leave a field empty to hide it.",
-                            )}
-                        </p>
-                        <div className="club-city-grid">
-                            {langs.map((l) => (
-                                <label key={l}>
-                                    <span>
-                                        {tr("Address or directions")}{" "}
-                                        <small>{languageNames[l]}</small>
-                                    </span>
-                                    <input
-                                        maxLength={200}
-                                        dir={l === "ar" ? "rtl" : "ltr"}
-                                        placeholder={
-                                            {
-                                                fr: "Maison des jeunes, Dakhla",
-                                                ar: "دار الشباب، الداخلة",
-                                                en: "Youth house, Dakhla",
-                                            }[l]
-                                        }
-                                        value={form.address[l]}
-                                        onChange={(e) =>
-                                            change({
-                                                ...form,
-                                                address: {
-                                                    ...form.address,
-                                                    [l]: e.target.value,
-                                                },
-                                            })
-                                        }
-                                    />
-                                </label>
-                            ))}
-                        </div>
-                        <label className="club-map-link">
-                            {tr("Map link")}
-                            <input
-                                type="url"
-                                dir="ltr"
-                                inputMode="url"
-                                maxLength={500}
-                                placeholder="https://maps.app.goo.gl/…"
-                                value={form.map_url}
-                                onChange={(e) =>
-                                    change({ ...form, map_url: e.target.value })
-                                }
-                            />
-                            <small>
-                                {tr(
-                                    "Paste a Google Maps link to add a “View on the map” button.",
-                                )}
-                            </small>
-                        </label>
-                    </fieldset>
-                    <fieldset className="site-admin-card">
-                        <legend>{tr("Social networks")}</legend>
-                        <p className="site-admin-help">
-                            {tr(
-                                "Shown on the side of every public page with a QR code, on the Contact page and in the footer. Leave a field empty to hide it.",
-                            )}
-                        </p>
-                        <div className="club-social-grid">
-                            {[
-                                ["whatsapp", "WhatsApp", "tel", "0788726159"],
-                                [
-                                    "instagram",
-                                    "Instagram",
-                                    "url",
-                                    "https://www.instagram.com/…",
-                                ],
-                                [
-                                    "facebook",
-                                    "Facebook",
-                                    "url",
-                                    "https://www.facebook.com/…",
-                                ],
-                            ].map(([key, label, type, placeholder]) => (
-                                <label key={key}>
-                                    {label}
-                                    <input
-                                        type={type}
-                                        dir="ltr"
-                                        inputMode={
-                                            type === "tel" ? "tel" : "url"
-                                        }
-                                        placeholder={placeholder}
-                                        maxLength={300}
-                                        value={form.socials[key]}
-                                        onChange={(e) =>
-                                            change({
-                                                ...form,
-                                                socials: {
-                                                    ...form.socials,
-                                                    [key]: e.target.value,
-                                                },
-                                            })
-                                        }
-                                    />
-                                </label>
-                            ))}
-                        </div>
-                    </fieldset>
-                    <fieldset className="site-admin-card">
-                        <legend>{tr("Past highlights")}</legend>
-                        <p className="site-admin-help">
-                            {tr(
-                                "Up to six moments the club is proud of. They are shown in this order.",
-                            )}
-                        </p>
-                        {form.highlights.length > 0 && (
-                            <div
-                                className="site-admin-languages"
-                                role="group"
-                                aria-label={tr("Language")}
-                            >
-                                {langs.map((l) => (
-                                    <button
-                                        type="button"
-                                        key={l}
-                                        aria-pressed={lang === l}
-                                        onClick={() => setLang(l)}
-                                    >
-                                        {languageNames[l]}
-                                        <span
-                                            className={
-                                                "language-state " +
-                                                (missingIn(l)
-                                                    ? "is-missing"
-                                                    : "is-complete")
+                    {part !== "highlights" && (
+                        <>
+                            <fieldset className="site-admin-card">
+                                <legend>{tr("Key facts")}</legend>
+                                <div className="club-facts-grid">
+                                    <label>
+                                        {tr("Founding year")}
+                                        <input
+                                            type="number"
+                                            inputMode="numeric"
+                                            min={1900}
+                                            max={new Date().getFullYear()}
+                                            placeholder="2019"
+                                            value={form.founded_year}
+                                            onChange={(e) =>
+                                                change({
+                                                    ...form,
+                                                    founded_year:
+                                                        e.target.value,
+                                                })
                                             }
-                                            aria-hidden="true"
                                         />
-                                    </button>
-                                ))}
-                            </div>
-                        )}
-                        <ol className="highlight-editor-list">
-                            {form.highlights.map((item, index) => (
-                                <li className="highlight-editor" key={item.key}>
-                                    <div className="highlight-editor-bar">
-                                        <span className="highlight-number">
-                                            {String(index + 1).padStart(2, "0")}
+                                    </label>
+                                    <label>
+                                        {tr("Number of members")}
+                                        <input
+                                            type="number"
+                                            inputMode="numeric"
+                                            min={0}
+                                            placeholder="120"
+                                            value={form.members_count}
+                                            onChange={(e) =>
+                                                change({
+                                                    ...form,
+                                                    members_count:
+                                                        e.target.value,
+                                                })
+                                            }
+                                        />
+                                    </label>
+                                </div>
+                                {activeMembers !== undefined && (
+                                    <p className="club-facts-hint">
+                                        <Users size={15} aria-hidden="true" />
+                                        <span>
+                                            {tr(
+                                                "Active accounts in the member space:",
+                                            )}{" "}
+                                            <strong>{activeMembers}</strong>
                                         </span>
-                                        <div className="highlight-editor-tools">
-                                            <button
-                                                type="button"
-                                                disabled={index === 0}
-                                                onClick={() =>
-                                                    moveHighlight(index, -1)
+                                        <button
+                                            type="button"
+                                            className="site-admin-link"
+                                            onClick={() =>
+                                                change({
+                                                    ...form,
+                                                    members_count:
+                                                        activeMembers,
+                                                })
+                                            }
+                                        >
+                                            {tr("Use this number")}
+                                        </button>
+                                    </p>
+                                )}
+                                <div className="club-city-grid">
+                                    {langs.map((l) => (
+                                        <label key={l}>
+                                            <span>
+                                                {tr("City or neighbourhood")}{" "}
+                                                <small>
+                                                    {languageNames[l]}
+                                                </small>
+                                            </span>
+                                            <input
+                                                maxLength={120}
+                                                dir={l === "ar" ? "rtl" : "ltr"}
+                                                placeholder={
+                                                    {
+                                                        fr: "Tanger",
+                                                        ar: "طنجة",
+                                                        en: "Tangier",
+                                                    }[l]
                                                 }
-                                                aria-label={tr("Move up")}
-                                            >
-                                                <ArrowUp size={16} />
-                                            </button>
-                                            <button
-                                                type="button"
-                                                disabled={
-                                                    index ===
-                                                    form.highlights.length - 1
-                                                }
-                                                onClick={() =>
-                                                    moveHighlight(index, 1)
-                                                }
-                                                aria-label={tr("Move down")}
-                                            >
-                                                <ArrowDown size={16} />
-                                            </button>
-                                            <button
-                                                type="button"
-                                                className="is-danger"
-                                                onClick={() =>
+                                                value={form.city[l]}
+                                                onChange={(e) =>
                                                     change({
                                                         ...form,
-                                                        highlights:
-                                                            form.highlights.filter(
-                                                                (_, i) =>
-                                                                    i !== index,
-                                                            ),
-                                                    })
-                                                }
-                                                aria-label={tr(
-                                                    "Remove this highlight",
-                                                )}
-                                            >
-                                                <Trash2 size={16} />
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div className="highlight-editor-fields">
-                                        <label className="highlight-date">
-                                            {tr("Date")}
-                                            <input
-                                                type="date"
-                                                max={new Date()
-                                                    .toISOString()
-                                                    .slice(0, 10)}
-                                                value={item.date}
-                                                onChange={(e) =>
-                                                    setHighlight(index, {
-                                                        date: e.target.value,
+                                                        city: {
+                                                            ...form.city,
+                                                            [l]: e.target.value,
+                                                        },
                                                     })
                                                 }
                                             />
                                         </label>
-                                        <label>
-                                            {tr("Title")}
+                                    ))}
+                                </div>
+                            </fieldset>
+                            <fieldset className="site-admin-card">
+                                <legend>{tr("Location")}</legend>
+                                <p className="site-admin-help">
+                                    {tr(
+                                        "Shown on the Contact page in the “Come see us” card. Leave a field empty to hide it.",
+                                    )}
+                                </p>
+                                <div className="club-city-grid">
+                                    {langs.map((l) => (
+                                        <label key={l}>
+                                            <span>
+                                                {tr("Address or directions")}{" "}
+                                                <small>
+                                                    {languageNames[l]}
+                                                </small>
+                                            </span>
                                             <input
-                                                maxLength={160}
-                                                dir={
-                                                    lang === "ar"
-                                                        ? "rtl"
-                                                        : "ltr"
+                                                maxLength={200}
+                                                dir={l === "ar" ? "rtl" : "ltr"}
+                                                placeholder={
+                                                    {
+                                                        fr: "Maison des jeunes, Dakhla",
+                                                        ar: "دار الشباب، الداخلة",
+                                                        en: "Youth house, Dakhla",
+                                                    }[l]
                                                 }
-                                                value={item.title[lang]}
+                                                value={form.address[l]}
                                                 onChange={(e) =>
-                                                    setHighlight(index, {
-                                                        title: {
-                                                            ...item.title,
-                                                            [lang]: e.target
+                                                    change({
+                                                        ...form,
+                                                        address: {
+                                                            ...form.address,
+                                                            [l]: e.target.value,
+                                                        },
+                                                    })
+                                                }
+                                            />
+                                        </label>
+                                    ))}
+                                </div>
+                                <label className="club-map-link">
+                                    {tr("Map link")}
+                                    <input
+                                        type="url"
+                                        dir="ltr"
+                                        inputMode="url"
+                                        maxLength={500}
+                                        placeholder="https://maps.app.goo.gl/…"
+                                        value={form.map_url}
+                                        onChange={(e) =>
+                                            change({
+                                                ...form,
+                                                map_url: e.target.value,
+                                            })
+                                        }
+                                    />
+                                    <small>
+                                        {tr(
+                                            "Paste a Google Maps link to add a “View on the map” button.",
+                                        )}
+                                    </small>
+                                </label>
+                            </fieldset>
+                            <fieldset className="site-admin-card">
+                                <legend>{tr("Social networks")}</legend>
+                                <p className="site-admin-help">
+                                    {tr(
+                                        "Shown on the side of every public page with a QR code, on the Contact page and in the footer. Leave a field empty to hide it.",
+                                    )}
+                                </p>
+                                <div className="club-social-grid">
+                                    {[
+                                        [
+                                            "whatsapp",
+                                            "WhatsApp",
+                                            "tel",
+                                            "0788726159",
+                                        ],
+                                        [
+                                            "instagram",
+                                            "Instagram",
+                                            "url",
+                                            "https://www.instagram.com/…",
+                                        ],
+                                        [
+                                            "facebook",
+                                            "Facebook",
+                                            "url",
+                                            "https://www.facebook.com/…",
+                                        ],
+                                    ].map(([key, label, type, placeholder]) => (
+                                        <label key={key}>
+                                            {label}
+                                            <input
+                                                type={type}
+                                                dir="ltr"
+                                                inputMode={
+                                                    type === "tel"
+                                                        ? "tel"
+                                                        : "url"
+                                                }
+                                                placeholder={placeholder}
+                                                maxLength={300}
+                                                value={form.socials[key]}
+                                                onChange={(e) =>
+                                                    change({
+                                                        ...form,
+                                                        socials: {
+                                                            ...form.socials,
+                                                            [key]: e.target
                                                                 .value,
                                                         },
                                                     })
                                                 }
                                             />
                                         </label>
-                                        <label className="highlight-summary">
-                                            {tr("What happened")}
-                                            <textarea
-                                                rows={2}
-                                                maxLength={400}
-                                                dir={
-                                                    lang === "ar"
-                                                        ? "rtl"
-                                                        : "ltr"
-                                                }
-                                                value={item.summary[lang]}
-                                                onChange={(e) =>
-                                                    setHighlight(index, {
-                                                        summary: {
-                                                            ...item.summary,
-                                                            [lang]: e.target
-                                                                .value,
-                                                        },
-                                                    })
-                                                }
-                                            />
-                                        </label>
-                                    </div>
-                                </li>
-                            ))}
-                        </ol>
-                        {!form.highlights.length && (
-                            <p className="site-admin-empty">
+                                    ))}
+                                </div>
+                            </fieldset>
+                        </>
+                    )}
+                    {part === "highlights" && (
+                        <fieldset className="site-admin-card">
+                            <legend>{tr("Past highlights")}</legend>
+                            <p className="site-admin-help">
                                 {tr(
-                                    "No highlights yet. Add a workshop, a forum or a trip the club has organised.",
+                                    "Up to six moments the club is proud of. They are shown in this order.",
                                 )}
                             </p>
-                        )}
-                        <button
-                            type="button"
-                            className="site-admin-add"
-                            disabled={form.highlights.length >= maxHighlights}
-                            onClick={() =>
-                                change({
-                                    ...form,
-                                    highlights: [
-                                        ...form.highlights,
-                                        {
-                                            key: crypto.randomUUID(),
-                                            date: "",
-                                            title: blankTexts(),
-                                            summary: blankTexts(),
-                                        },
-                                    ],
-                                })
-                            }
-                        >
-                            <Plus size={17} />
-                            {form.highlights.length >= maxHighlights
-                                ? tr("Six highlights maximum")
-                                : tr("Add a highlight")}
-                        </button>
-                    </fieldset>
+                            {form.highlights.length > 0 && (
+                                <div
+                                    className="site-admin-languages"
+                                    role="group"
+                                    aria-label={tr("Language")}
+                                >
+                                    {langs.map((l) => (
+                                        <button
+                                            type="button"
+                                            key={l}
+                                            aria-pressed={lang === l}
+                                            onClick={() => setLang(l)}
+                                        >
+                                            {languageNames[l]}
+                                            <span
+                                                className={
+                                                    "language-state " +
+                                                    (missingIn(l)
+                                                        ? "is-missing"
+                                                        : "is-complete")
+                                                }
+                                                aria-hidden="true"
+                                            />
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                            <ol className="highlight-editor-list">
+                                {form.highlights.map((item, index) => (
+                                    <li
+                                        className="highlight-editor"
+                                        key={item.key}
+                                    >
+                                        <div className="highlight-editor-bar">
+                                            <span className="highlight-number">
+                                                {String(index + 1).padStart(
+                                                    2,
+                                                    "0",
+                                                )}
+                                            </span>
+                                            <div className="highlight-editor-tools">
+                                                <button
+                                                    type="button"
+                                                    disabled={index === 0}
+                                                    onClick={() =>
+                                                        moveHighlight(index, -1)
+                                                    }
+                                                    aria-label={tr("Move up")}
+                                                >
+                                                    <ArrowUp size={16} />
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    disabled={
+                                                        index ===
+                                                        form.highlights.length -
+                                                            1
+                                                    }
+                                                    onClick={() =>
+                                                        moveHighlight(index, 1)
+                                                    }
+                                                    aria-label={tr("Move down")}
+                                                >
+                                                    <ArrowDown size={16} />
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="is-danger"
+                                                    onClick={() =>
+                                                        change({
+                                                            ...form,
+                                                            highlights:
+                                                                form.highlights.filter(
+                                                                    (_, i) =>
+                                                                        i !==
+                                                                        index,
+                                                                ),
+                                                        })
+                                                    }
+                                                    aria-label={tr(
+                                                        "Remove this highlight",
+                                                    )}
+                                                >
+                                                    <Trash2 size={16} />
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div className="highlight-editor-fields">
+                                            <label className="highlight-date">
+                                                {tr("Date")}
+                                                <input
+                                                    type="date"
+                                                    max={new Date()
+                                                        .toISOString()
+                                                        .slice(0, 10)}
+                                                    value={item.date}
+                                                    onChange={(e) =>
+                                                        setHighlight(index, {
+                                                            date: e.target
+                                                                .value,
+                                                        })
+                                                    }
+                                                />
+                                            </label>
+                                            <label>
+                                                {tr("Title")}
+                                                <input
+                                                    maxLength={160}
+                                                    dir={
+                                                        lang === "ar"
+                                                            ? "rtl"
+                                                            : "ltr"
+                                                    }
+                                                    value={item.title[lang]}
+                                                    onChange={(e) =>
+                                                        setHighlight(index, {
+                                                            title: {
+                                                                ...item.title,
+                                                                [lang]: e.target
+                                                                    .value,
+                                                            },
+                                                        })
+                                                    }
+                                                />
+                                            </label>
+                                            <label className="highlight-summary">
+                                                {tr("What happened")}
+                                                <textarea
+                                                    rows={2}
+                                                    maxLength={400}
+                                                    dir={
+                                                        lang === "ar"
+                                                            ? "rtl"
+                                                            : "ltr"
+                                                    }
+                                                    value={item.summary[lang]}
+                                                    onChange={(e) =>
+                                                        setHighlight(index, {
+                                                            summary: {
+                                                                ...item.summary,
+                                                                [lang]: e.target
+                                                                    .value,
+                                                            },
+                                                        })
+                                                    }
+                                                />
+                                            </label>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ol>
+                            {!form.highlights.length && (
+                                <p className="site-admin-empty">
+                                    {tr(
+                                        "No highlights yet. Add a workshop, a forum or a trip the club has organised.",
+                                    )}
+                                </p>
+                            )}
+                            <button
+                                type="button"
+                                className="site-admin-add"
+                                disabled={
+                                    form.highlights.length >= maxHighlights
+                                }
+                                onClick={() =>
+                                    change({
+                                        ...form,
+                                        highlights: [
+                                            ...form.highlights,
+                                            {
+                                                key: crypto.randomUUID(),
+                                                date: "",
+                                                title: blankTexts(),
+                                                summary: blankTexts(),
+                                            },
+                                        ],
+                                    })
+                                }
+                            >
+                                <Plus size={17} />
+                                {form.highlights.length >= maxHighlights
+                                    ? tr("Six highlights maximum")
+                                    : tr("Add a highlight")}
+                            </button>
+                        </fieldset>
+                    )}
                 </div>
                 <aside
                     className="club-profile-preview"
@@ -560,55 +606,63 @@ export default function ClubProfileEditor({
                     <p className="site-admin-overline">
                         {tr("Website preview")}
                     </p>
-                    <div className="club-preview-band">
-                        <div>
-                            <MapPin size={16} aria-hidden="true" />
-                            <span>
-                                <small>{tr("City")}</small>
-                                {previewCity}
-                            </span>
+                    {part !== "highlights" && (
+                        <div className="club-preview-band">
+                            <div>
+                                <MapPin size={16} aria-hidden="true" />
+                                <span>
+                                    <small>{tr("City")}</small>
+                                    {previewCity}
+                                </span>
+                            </div>
+                            <div>
+                                <CalendarDays size={16} aria-hidden="true" />
+                                <span>
+                                    <small>{tr("Since")}</small>
+                                    {form.founded_year || "—"}
+                                </span>
+                            </div>
+                            <div>
+                                <Users size={16} aria-hidden="true" />
+                                <span>
+                                    <small>{tr("Members")}</small>
+                                    {form.members_count === ""
+                                        ? "—"
+                                        : Number(
+                                              form.members_count,
+                                          ).toLocaleString(
+                                              {
+                                                  fr: "fr-FR",
+                                                  ar: "ar-MA",
+                                                  en: "en-GB",
+                                              }[locale],
+                                          )}
+                                </span>
+                            </div>
                         </div>
-                        <div>
-                            <CalendarDays size={16} aria-hidden="true" />
-                            <span>
-                                <small>{tr("Since")}</small>
-                                {form.founded_year || "—"}
-                            </span>
-                        </div>
-                        <div>
-                            <Users size={16} aria-hidden="true" />
-                            <span>
-                                <small>{tr("Members")}</small>
-                                {form.members_count === ""
-                                    ? "—"
-                                    : Number(form.members_count).toLocaleString(
-                                          {
-                                              fr: "fr-FR",
-                                              ar: "ar-MA",
-                                              en: "en-GB",
-                                          }[locale],
-                                      )}
-                            </span>
-                        </div>
-                    </div>
-                    <ol className="club-preview-timeline">
-                        {form.highlights.slice(0, 3).map((item) => (
-                            <li key={item.key}>
-                                <small>{formatDate(item.date)}</small>
-                                <strong>
-                                    {item.title[locale] ||
-                                        item.title.fr ||
-                                        tr("Title")}
-                                </strong>
-                            </li>
-                        ))}
-                        {!form.highlights.length && (
-                            <li className="is-placeholder">
-                                <small>{tr("No date")}</small>
-                                <strong>{tr("Your first highlight")}</strong>
-                            </li>
-                        )}
-                    </ol>
+                    )}
+                    {part === "highlights" && (
+                        <ol className="club-preview-timeline">
+                            {form.highlights.slice(0, 3).map((item) => (
+                                <li key={item.key}>
+                                    <small>{formatDate(item.date)}</small>
+                                    <strong>
+                                        {item.title[locale] ||
+                                            item.title.fr ||
+                                            tr("Title")}
+                                    </strong>
+                                </li>
+                            ))}
+                            {!form.highlights.length && (
+                                <li className="is-placeholder">
+                                    <small>{tr("No date")}</small>
+                                    <strong>
+                                        {tr("Your first highlight")}
+                                    </strong>
+                                </li>
+                            )}
+                        </ol>
+                    )}
                 </aside>
                 <div className="site-admin-savebar">
                     <div aria-live="polite">

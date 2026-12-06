@@ -19,6 +19,7 @@ export const emptyProfile = {
     founded_year: null,
     members_count: null,
     highlights: [],
+    hero: null,
 };
 
 /** Content kind shown by each listing section. */

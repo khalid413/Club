@@ -103,10 +103,77 @@ class PublicSiteController extends Controller
             'founded_year' => $profile['founded_year'] ?? null,
             'members_count' => $profile['members_count'] ?? null,
             'highlights' => $profile['highlights'] ?? [],
+            'hero' => $this->hero(),
             'socials' => array_key_exists('socials', $profile)
                 ? ['whatsapp' => null, 'instagram' => null, 'facebook' => null, ...$profile['socials']]
                 : self::DEFAULT_SOCIALS,
         ];
+    }
+
+    /**
+     * The background of the home hero, a short video or a photo chosen by an administrator.
+     *
+     * @return array{type: string, url: string}|null
+     */
+    private function hero(): ?array
+    {
+        $stored = DB::table('site_settings')->where('key', 'hero')->value('value');
+        $hero = $stored ? json_decode($stored, true) : null;
+        if (! is_array($hero) || ! isset($hero['path'], $hero['type'])) {
+            return null;
+        }
+
+        return ['type' => $hero['type'], 'url' => route('site.hero', ['v' => $hero['version'] ?? 1], false)];
+    }
+
+    /**
+     * Replaces the hero background with an uploaded MP4/WebM video (up to 25 MB) or a photo (up to 8 MB).
+     *
+     * @return array{type: string, url: string}|null
+     */
+    public function saveHero(Request $request): ?array
+    {
+        $data = $request->validate(['media' => 'required|file|mimes:mp4,webm,jpg,jpeg,png,webp|max:25600']);
+        $file = $data['media'];
+        $isVideo = str_starts_with((string) $file->getMimeType(), 'video/');
+        if (! $isVideo && $file->getSize() > 8 * 1024 * 1024) {
+            throw ValidationException::withMessages(['media' => 'A photo must be 8 MB or smaller.']);
+        }
+        $previous = DB::table('site_settings')->where('key', 'hero')->value('value');
+        $path = $file->store('site/hero', 'local');
+        DB::table('site_settings')->updateOrInsert(['key' => 'hero'], ['value' => json_encode(['type' => $isVideo ? 'video' : 'image', 'path' => $path, 'version' => time()])]);
+        $this->deleteHeroFile($previous);
+
+        return $this->hero();
+    }
+
+    public function removeHero(): array
+    {
+        $previous = DB::table('site_settings')->where('key', 'hero')->value('value');
+        DB::table('site_settings')->where('key', 'hero')->delete();
+        $this->deleteHeroFile($previous);
+
+        return ['ok' => true];
+    }
+
+    private function deleteHeroFile(?string $stored): void
+    {
+        $old = $stored ? (json_decode($stored, true)['path'] ?? null) : null;
+        if (is_string($old) && str_starts_with($old, 'site/hero/')) {
+            Storage::disk('local')->delete($old);
+        }
+    }
+
+    /**
+     * Streams the hero background; the address carries a version, so browsers can keep it for a day.
+     */
+    public function heroMedia(): BinaryFileResponse
+    {
+        $stored = DB::table('site_settings')->where('key', 'hero')->value('value');
+        $path = $stored ? (json_decode($stored, true)['path'] ?? null) : null;
+        abort_unless(is_string($path) && Storage::disk('local')->exists($path), 404);
+
+        return response()->file(Storage::disk('local')->path($path), ['X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'public, max-age=86400']);
     }
 
     /**

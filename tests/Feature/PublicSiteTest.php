@@ -36,6 +36,36 @@ class PublicSiteTest extends TestCase
         $this->get('/news/missing')->assertNotFound();
     }
 
+    public function test_the_admin_sets_a_hero_video_or_photo_that_visitors_can_load(): void
+    {
+        Storage::fake('local');
+        $this->getJson('/api/public/site')->assertOk()->assertJsonPath('profile.hero', null);
+        $this->get('/site-hero')->assertNotFound();
+
+        $this->actingAs(User::factory()->create(['role' => 'member', 'status' => 'active']))
+            ->post('/api/admin/site/hero', ['media' => UploadedFile::fake()->image('hero.jpg')], ['Accept' => 'application/json'])
+            ->assertForbidden();
+
+        $admin = $this->admin();
+        $this->actingAs($admin);
+        $this->postJson('/api/admin/site/hero', ['media' => UploadedFile::fake()->create('notes.pdf', 10, 'application/pdf')])->assertUnprocessable()->assertJsonValidationErrors('media');
+
+        $this->postJson('/api/admin/site/hero', ['media' => UploadedFile::fake()->create('intro.mp4', 500, 'video/mp4')])->assertOk()->assertJsonPath('type', 'video');
+        $video = $this->getJson('/api/public/site')->json('profile.hero');
+        $this->assertSame('video', $video['type']);
+        $this->assertStringStartsWith('/site-hero?v=', $video['url']);
+        $this->get($video['url'])->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->assertCount(1, Storage::disk('local')->files('site/hero'));
+
+        $this->postJson('/api/admin/site/hero', ['media' => UploadedFile::fake()->image('hero.jpg', 1600, 900)])->assertOk()->assertJsonPath('type', 'image');
+        $this->assertCount(1, Storage::disk('local')->files('site/hero'));
+        $this->getJson('/api/admin/site')->assertJsonPath('profile.hero.type', 'image');
+
+        $this->deleteJson('/api/admin/site/hero')->assertOk();
+        $this->assertCount(0, Storage::disk('local')->files('site/hero'));
+        $this->getJson('/api/public/site')->assertJsonPath('profile.hero', null);
+    }
+
     public function test_drafts_are_hidden_and_publishing_requires_three_translations(): void
     {
         $admin = $this->admin();
@@ -183,9 +213,81 @@ class PublicSiteTest extends TestCase
         return ['city' => ['fr' => ' Tanger ', 'ar' => 'طنجة', 'en' => ''], 'founded_year' => 2019, 'members_count' => 120, 'highlights' => [['date' => '2025-06-14', 'title' => ['fr' => 'Forum des idées', 'ar' => 'منتدى الأفكار', 'en' => 'Ideas forum'], 'summary' => ['fr' => 'Douze projets présentés.']]], ...$attributes];
     }
 
+    /**
+     * @return array{date: ?string, title: array{fr: string, ar: string, en: string}}
+     */
+    private function highlight(string $name, ?string $date = null): array
+    {
+        return ['date' => $date, 'title' => ['fr' => $name.' FR', 'ar' => $name.' AR', 'en' => $name.' EN']];
+    }
+
+    public function test_highlights_reach_the_public_feed_in_the_order_the_admin_chose(): void
+    {
+        $this->actingAs($this->admin());
+        $this->putJson('/api/admin/site/profile', $this->profilePayload(['highlights' => [$this->highlight('Forum', '2025-06-14'), $this->highlight('Voyage', '2025-09-02'), $this->highlight('Atelier', '2025-01-20')]]))->assertOk();
+
+        $titles = $this->getJson('/api/public/site')->assertOk()->json('profile.highlights.*.title.en');
+        $this->assertSame(['Forum EN', 'Voyage EN', 'Atelier EN'], $titles);
+        $this->getJson('/api/public/site')->assertJsonPath('profile.highlights.1.date', '2025-09-02');
+    }
+
+    public function test_reordering_and_removing_highlights_replaces_the_whole_list(): void
+    {
+        $this->actingAs($this->admin());
+        $this->putJson('/api/admin/site/profile', $this->profilePayload(['highlights' => [$this->highlight('A'), $this->highlight('B'), $this->highlight('C')]]))->assertOk();
+        $this->putJson('/api/admin/site/profile', $this->profilePayload(['highlights' => [$this->highlight('C'), $this->highlight('A')]]))->assertOk();
+
+        $titles = $this->getJson('/api/public/site')->json('profile.highlights.*.title.fr');
+        $this->assertSame(['C FR', 'A FR'], $titles);
+        $this->assertNotContains('B FR', $titles);
+    }
+
+    public function test_a_highlight_without_a_date_or_summary_is_accepted_and_kept_as_is(): void
+    {
+        $this->actingAs($this->admin());
+        $this->putJson('/api/admin/site/profile', $this->profilePayload(['highlights' => [$this->highlight('Sans date')]]))->assertOk();
+
+        $this->getJson('/api/public/site')
+            ->assertJsonPath('profile.highlights.0.date', null)
+            ->assertJsonPath('profile.highlights.0.summary', ['fr' => null, 'ar' => null, 'en' => null])
+            ->assertJsonPath('profile.highlights.0.title.ar', 'Sans date AR');
+    }
+
+    public function test_the_list_holds_six_highlights_and_a_seventh_leaves_the_saved_list_untouched(): void
+    {
+        $this->actingAs($this->admin());
+        $six = array_map(fn (int $number): array => $this->highlight('Moment '.$number), range(1, 6));
+        $this->putJson('/api/admin/site/profile', $this->profilePayload(['highlights' => $six]))->assertOk();
+        $this->getJson('/api/public/site')->assertJsonCount(6, 'profile.highlights');
+
+        $this->putJson('/api/admin/site/profile', $this->profilePayload(['highlights' => [...$six, $this->highlight('Moment 7')]]))->assertUnprocessable()->assertJsonValidationErrors('highlights');
+        $this->getJson('/api/public/site')->assertJsonCount(6, 'profile.highlights')->assertJsonPath('profile.highlights.5.title.en', 'Moment 6 EN');
+    }
+
+    public function test_only_an_admin_can_change_highlights_and_saving_them_keeps_the_other_club_facts(): void
+    {
+        $admin = $this->admin();
+        $this->actingAs($admin)->putJson('/api/admin/site/profile', $this->profilePayload([
+            'address' => ['fr' => 'Maison des jeunes', 'ar' => '', 'en' => ''],
+            'socials' => ['whatsapp' => '0612345678', 'instagram' => null, 'facebook' => null],
+            'highlights' => [$this->highlight('Premier')],
+        ]))->assertOk();
+
+        $this->actingAs(User::factory()->create(['role' => 'member', 'status' => 'active']))
+            ->putJson('/api/admin/site/profile', $this->profilePayload(['highlights' => [$this->highlight('Pirate')]]))
+            ->assertForbidden();
+        $this->getJson('/api/public/site')->assertJsonPath('profile.highlights.0.title.en', 'Premier EN');
+
+        $this->actingAs($admin)->putJson('/api/admin/site/profile', $this->profilePayload(['highlights' => [$this->highlight('Second')]]))->assertOk();
+        $this->getJson('/api/public/site')
+            ->assertJsonPath('profile.highlights.0.title.en', 'Second EN')
+            ->assertJsonPath('profile.address.fr', 'Maison des jeunes')
+            ->assertJsonPath('profile.socials.whatsapp', '212612345678');
+    }
+
     public function test_public_feed_has_an_empty_club_profile_until_an_admin_fills_it(): void
     {
-        $this->getJson('/api/public/site')->assertOk()->assertJsonPath('profile', ['city' => ['fr' => null, 'ar' => null, 'en' => null], 'address' => ['fr' => null, 'ar' => null, 'en' => null], 'map_url' => null, 'founded_year' => null, 'members_count' => null, 'highlights' => [], 'socials' => ['whatsapp' => '212788726159', 'instagram' => 'https://www.instagram.com/club_elite_des_jeunes', 'facebook' => 'https://www.facebook.com/share/1FtNRtS2kW/']]);
+        $this->getJson('/api/public/site')->assertOk()->assertJsonPath('profile', ['city' => ['fr' => null, 'ar' => null, 'en' => null], 'address' => ['fr' => null, 'ar' => null, 'en' => null], 'map_url' => null, 'founded_year' => null, 'members_count' => null, 'highlights' => [], 'hero' => null, 'socials' => ['whatsapp' => '212788726159', 'instagram' => 'https://www.instagram.com/club_elite_des_jeunes', 'facebook' => 'https://www.facebook.com/share/1FtNRtS2kW/']]);
     }
 
     public function test_admin_saves_the_club_profile_and_the_public_feed_shows_it(): void
