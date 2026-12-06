@@ -104,7 +104,9 @@ export default function ProgramShowcase({ programs }) {
                 >
                     <figure className="showcase-figure">
                         <Pic
-                            src={cover(program) || "/images/club/club-logo.webp"}
+                            src={
+                                cover(program) || "/images/club/club-logo.webp"
+                            }
                             alt=""
                             loading="lazy"
                         />

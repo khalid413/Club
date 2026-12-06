@@ -766,6 +766,46 @@ export const messages = {
             "Affiché une seule fois, uniquement sur cet appareil. Vous pourrez changer le mot de passe après connexion.",
             "تظهر مرة واحدة فقط على هذا الجهاز. يمكنك تغيير كلمة المرور بعد تسجيل الدخول.",
         ],
+    "{count} pending": ["{count} en attente", "{count} قيد الانتظار"],
+    "{count} selected": ["{count} sélectionné(s)", "{count} محدد"],
+    "Select all": ["Tout sélectionner", "تحديد الكل"],
+    "Approve selected": ["Approuver la sélection", "قبول المحدد"],
+    "Refuse selected": ["Refuser la sélection", "رفض المحدد"],
+    "Refuse {count} requests?": [
+        "Refuser {count} demandes ?",
+        "رفض {count} طلبات؟",
+    ],
+    "These requests will be deleted. The people can send a new request later.":
+        [
+            "Ces demandes seront supprimées. Les personnes pourront en envoyer une nouvelle plus tard.",
+            "سيتم حذف هذه الطلبات. يمكن لأصحابها إرسال طلب جديد لاحقاً.",
+        ],
+    "Refuse requests": ["Refuser les demandes", "رفض الطلبات"],
+    "Requests refused.": ["Demandes refusées.", "تم رفض الطلبات."],
+    "{count} accounts activated": [
+        "{count} comptes activés",
+        "تم تفعيل {count} حسابات",
+    ],
+    "Each member also received these details by email. Copy them if you want to send them yourself.":
+        [
+            "Chaque membre a aussi reçu ces informations par e-mail. Copiez-les si vous voulez les envoyer vous-même.",
+            "تلقى كل عضو هذه المعلومات أيضاً بالبريد. انسخها إن أردت إرسالها بنفسك.",
+        ],
+    "Copy all": ["Tout copier", "نسخ الكل"],
+    "Recently approved": ["Récemment approuvés", "تمت الموافقة مؤخراً"],
+    "Approved in the last 7 days.": [
+        "Approuvés ces 7 derniers jours.",
+        "تمت الموافقة خلال آخر 7 أيام.",
+    ],
+    "Chose their own password": [
+        "A choisi son mot de passe",
+        "اختار كلمة مروره بنفسه",
+    ],
+    "Has not signed in with a new password yet": [
+        "N’a pas encore changé son mot de passe",
+        "لم يغيّر كلمة المرور بعد",
+    ],
+    "Resend login": ["Renvoyer l’accès", "إعادة إرسال بيانات الدخول"],
     "Search events…": ["Rechercher un événement…", "ابحث عن فعالية…"],
     "Search members…": ["Rechercher un membre…", "ابحث عن عضو…"],
     "Search members": ["Rechercher des membres", "البحث عن الأعضاء"],

@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { useSite } from "../context";
 import { contentUrl } from "../../siteWords";
 import { reveal } from "../lib";
+import Availability from "./Availability";
 
 /** Dated list of activities. */
 export default function Agenda({ records }) {
@@ -41,6 +42,7 @@ export default function Agenda({ records }) {
                                 {item.location && ` · ${item.location}`}
                             </span>
                             <strong>{text(item).title}</strong>
+                            <Availability item={item} />
                             {text(item).summary && (
                                 <span className="agenda-summary">
                                     {text(item).summary}

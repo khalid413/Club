@@ -471,7 +471,7 @@ export function Leaderboard({
                 />
             </div>
             <div className="table-scroll">
-                <table>
+                <table className="ranking-table">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -601,7 +601,7 @@ export function UsersPage({ members, changeRole, edit, busy }) {
                 </div>
             </div>
             <div className="table-scroll">
-                <table>
+                <table className="users-table">
                     <thead>
                         <tr>
                             <th>{t("Full name")}</th>

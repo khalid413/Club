@@ -1,3 +1,4 @@
+import Availability from "./Availability";
 import React from "react";
 import Pic from "./Pic";
 import { useSite } from "../context";
@@ -63,6 +64,7 @@ export default function Cards({ records }) {
                                 {text(item).title}
                             </a>
                         </h3>
+                        <Availability item={item} />
                         <p>{text(item).summary}</p>
                     </div>
                 </article>

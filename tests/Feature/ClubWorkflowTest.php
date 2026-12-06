@@ -90,6 +90,27 @@ class ClubWorkflowTest extends TestCase
         $this->postJson('/api/ticket-status', ['token' => $second->json('ticket.token'), 'claim' => $second->json('claim')])->assertOk()->assertJsonMissingPath('password');
     }
 
+    public function test_the_admin_can_resend_a_login_only_until_the_member_chooses_their_own_password(): void
+    {
+        Mail::fake();
+        $this->withoutDefer();
+        $admin = $this->member(['role' => 'admin']);
+        $member = $this->member(['status' => 'active', 'password' => 'first-password', 'password_changed_at' => null]);
+
+        $this->actingAs($this->member())->postJson('/api/admin/users/'.$member->id.'/resend-login')->assertForbidden();
+
+        $password = $this->actingAs($admin)->postJson('/api/admin/users/'.$member->id.'/resend-login')->assertOk()->json('temporary_password');
+        $this->assertSame(10, strlen($password));
+        Mail::assertSent(MembershipApproved::class, fn (MembershipApproved $mail): bool => $mail->hasTo($member->email) && $mail->temporaryPassword === $password);
+        $this->app['auth']->forgetGuards();
+        $this->postJson('/api/login', ['login' => $member->email, 'password' => 'first-password'])->assertUnprocessable();
+        $this->postJson('/api/login', ['login' => $member->email, 'password' => $password])->assertOk();
+
+        $member->update(['password_changed_at' => now()]);
+        $this->actingAs($admin)->postJson('/api/admin/users/'.$member->id.'/resend-login')->assertUnprocessable();
+        $this->actingAs($admin)->postJson('/api/admin/users/'.$admin->id.'/resend-login')->assertUnprocessable();
+    }
+
     public function test_a_membership_request_can_be_refused_and_the_person_can_apply_again(): void
     {
         Storage::fake('public');

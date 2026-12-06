@@ -116,7 +116,8 @@ export default function PhotoSlideshow({ photos }) {
                         aria-roledescription="slide"
                         aria-label={`${index + 1} / ${count}`}
                     >
-                        <Pic sizes="100vw"
+                        <Pic
+                            sizes="100vw"
                             src={photo.url}
                             alt={photo.captions[locale] || ""}
                             loading={index < 2 ? "eager" : "lazy"}

@@ -110,6 +110,14 @@ export default function Auth({ onLogin, api, Brand, TicketCard }) {
         };
     }, [ticket, approved]);
 
+    /* The password is shown once: warn before the page is closed while it is still on screen. */
+    useEffect(() => {
+        if (!credentials || welcome) return;
+        const warn = (event) => event.preventDefault();
+        window.addEventListener("beforeunload", warn);
+        return () => window.removeEventListener("beforeunload", warn);
+    }, [credentials, welcome]);
+
     /* Each step starts with its first field ready to type in. */
     useEffect(() => {
         const field = form.current?.querySelector(
@@ -167,6 +175,35 @@ export default function Auth({ onLogin, api, Brand, TicketCard }) {
     function back() {
         setError("");
         setStep((value) => Math.max(0, value - 1));
+    }
+
+    /* From the approval screen: sign in with the details just received, no typing. */
+    async function signInNow() {
+        if (busy) return;
+        setBusy(true);
+        try {
+            const data = await api("login", {
+                method: "POST",
+                body: {
+                    login: credentials.email,
+                    password: credentials.password,
+                },
+            });
+            localStorage.removeItem("gather-pending-ticket");
+            setWelcome(data.user);
+            setTimeout(() => onLogin(data), reducedMotion() ? 0 : 1300);
+        } catch {
+            leave(() => {
+                localStorage.removeItem("gather-pending-ticket");
+                setLogin(credentials.email);
+                setApproved(false);
+                setTicket(null);
+                setRegister(false);
+                setStep(1);
+            });
+        } finally {
+            setBusy(false);
+        }
     }
 
     function switchMode() {
@@ -388,19 +425,22 @@ export default function Auth({ onLogin, api, Brand, TicketCard }) {
                                         ? "button primary full"
                                         : "text-button full"
                                 }
+                                disabled={busy}
                                 onClick={() =>
-                                    leave(() => {
-                                        if (approved) {
-                                            localStorage.removeItem(
-                                                "gather-pending-ticket",
-                                            );
-                                            setLogin(ticket.email);
-                                            setApproved(false);
-                                        }
-                                        setTicket(null);
-                                        setRegister(false);
-                                        setStep(approved ? 1 : 0);
-                                    })
+                                    credentials
+                                        ? signInNow()
+                                        : leave(() => {
+                                              if (approved) {
+                                                  localStorage.removeItem(
+                                                      "gather-pending-ticket",
+                                                  );
+                                                  setLogin(ticket.email);
+                                                  setApproved(false);
+                                              }
+                                              setTicket(null);
+                                              setRegister(false);
+                                              setStep(approved ? 1 : 0);
+                                          })
                                 }
                             >
                                 {approved

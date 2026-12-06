@@ -4134,3 +4134,154 @@ a.next-up:hover {
         height: 44px;
     }
 }
+
+/* Social bar: on a phone, one round button that opens the three networks. */
+.social-toggle {
+    display: none;
+}
+@media (max-width: 900px) {
+    .social-bar {
+        width: 48px;
+        height: 48px;
+        padding: 0;
+        flex-direction: column-reverse;
+        align-items: center;
+        justify-content: flex-start;
+        overflow: visible;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+    }
+    .social-toggle {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        background: var(--white);
+        color: var(--blue-700);
+        box-shadow: 0 6px 18px #0a214726;
+        cursor: pointer;
+    }
+    .social-bar .social-link {
+        position: absolute;
+        right: 5px;
+        bottom: 5px;
+        background: var(--white);
+        border: 1px solid var(--line);
+        box-shadow: 0 6px 18px #0a214726;
+        opacity: 0;
+        pointer-events: none;
+        transform: scale(0.6);
+        transition:
+            opacity 0.2s,
+            transform 0.25s;
+    }
+    .social-bar.is-open .social-link {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(calc(var(--i, 1) * -50px));
+    }
+    .social-bar.is-open .social-link:nth-of-type(1) {
+        --i: 1;
+    }
+    .social-bar.is-open .social-link:nth-of-type(2) {
+        --i: 2;
+    }
+    .social-bar.is-open .social-link:nth-of-type(3) {
+        --i: 3;
+    }
+}
+
+/* Phones: the programmes become a swipeable row instead of four tall blocks. */
+@media (max-width: 640px) {
+    .program-list {
+        display: flex;
+        gap: 14px;
+        margin-inline: -20px;
+        padding: 0 20px 6px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: 20px;
+        scrollbar-width: none;
+    }
+    .program-list::-webkit-scrollbar {
+        display: none;
+    }
+    .program-list li,
+    .program-list li + li {
+        flex: 0 0 78%;
+        border: 0;
+        scroll-snap-align: start;
+    }
+    .program-list li a,
+    .program-list li:first-child a {
+        padding: 0 0 8px;
+    }
+    .program-list li:first-child a:hover {
+        box-shadow: none;
+    }
+}
+
+/* Floating "join" button on phones, away from the social button. */
+.floating-join {
+    display: none;
+}
+@media (max-width: 900px) {
+    .floating-join {
+        position: fixed;
+        z-index: 24;
+        inset-inline-start: 14px;
+        bottom: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 48px;
+        padding: 0 18px;
+        border-radius: 999px;
+        background: var(--blue-700);
+        color: #fff;
+        font-weight: 700;
+        box-shadow: 0 8px 22px #0a214740;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(12px);
+        transition:
+            opacity 0.25s,
+            transform 0.25s;
+    }
+    .floating-join.is-visible {
+        opacity: 1;
+        pointer-events: auto;
+        transform: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .floating-join {
+        transition: none;
+    }
+}
+
+/* Places left in event lists. */
+.availability {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    margin-top: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #e6f6ed;
+    color: #17603a;
+    font-size: 13px;
+    font-weight: 600;
+}
+.availability.is-low {
+    background: #fff3dc;
+    color: #8a5a00;
+}
+.availability.is-full {
+    background: #fbe6e6;
+    color: #a12a2a;
+}

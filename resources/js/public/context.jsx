@@ -189,7 +189,7 @@ export function SiteProvider({ children }) {
             ),
             groupedNumber: (number) =>
                 number.toLocaleString(localeTags[locale]),
-            pageTitle: `${tr(routes.find((r) => r[0] === section)?.[1] || "Home")} · ${clubName}`,
+            pageTitle: `${tr(section === "privacy" ? "Privacy" : routes.find((r) => r[0] === section)?.[1] || "Home")} · ${clubName}`,
         };
     }, [data, locale, section, slug, path]);
 

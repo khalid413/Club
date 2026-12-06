@@ -67,6 +67,7 @@ Route::prefix('api')->group(function () {
             Route::patch('norms/{norm}', [Community::class, 'saveNorm']);
             Route::patch('users/{user}', [C::class, 'updateUser']);
             Route::delete('users/{user}/request', [C::class, 'refuseRequest']);
+            Route::post('users/{user}/resend-login', [C::class, 'resendLogin']);
             Route::post('events', [C::class, 'saveEvent']);
             Route::post('events/{event}', [C::class, 'saveEvent']);
             Route::delete('events/{event}', [C::class, 'deleteEvent']);

@@ -132,12 +132,29 @@ class ClubController extends Controller
         if ($approving) {
             $data['welcome_password'] = Crypt::encryptString($temporaryPassword);
             $data['welcome_password_expires_at'] = now()->addDay();
+            $data['approved_at'] = now();
         }
         $user->update($data);
         if ($approving) {
             $this->sendWelcome($user, $temporaryPassword);
             $user->setAttribute('temporary_password', $temporaryPassword);
         }
+
+        return $user;
+    }
+
+    /**
+     * Gives a member who never changed their first password a new one and emails it, for when the
+     * welcome email and the one-time ticket screen were both missed. The old password stops working.
+     */
+    public function resendLogin(User $user): User
+    {
+        abort_unless($user->role === 'member' && $user->status === 'active' && ! $user->banned_at, 422, 'Only an active member can receive a new login.');
+        abort_if($user->password_changed_at, 422, 'This member already chose their own password.');
+        $temporaryPassword = Str::password(10, symbols: false);
+        $user->forceFill(['password' => $temporaryPassword, 'welcome_password' => null, 'welcome_password_expires_at' => null, 'claim_hash' => null])->save();
+        $this->sendWelcome($user, $temporaryPassword);
+        $user->setAttribute('temporary_password', $temporaryPassword);
 
         return $user;
     }

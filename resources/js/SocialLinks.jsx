@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 
 const icons = {
@@ -22,6 +22,15 @@ const icons = {
     facebook: (
         <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
     ),
+    share: (
+        <>
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" />
+        </>
+    ),
+    close: <path d="M18 6 6 18M6 6l12 12" />,
 };
 
 export function Icon({ name }) {
@@ -89,12 +98,45 @@ export function socialLinks(socials = {}) {
  */
 export function SocialBar({ socials, tr, className = "" }) {
     const links = socialLinks(socials);
+    const [open, setOpen] = useState(false);
+    const bar = useRef(null);
+    /* On a phone the bar is one round button; it closes on a tap elsewhere, on Escape or on scroll. */
+    useEffect(() => {
+        if (!open) return;
+        const close = (event) => {
+            if (event.type === "keydown" && event.key !== "Escape") return;
+            if (
+                event.type === "pointerdown" &&
+                bar.current?.contains(event.target)
+            )
+                return;
+            setOpen(false);
+        };
+        document.addEventListener("pointerdown", close);
+        document.addEventListener("keydown", close);
+        window.addEventListener("scroll", close, { passive: true });
+        return () => {
+            document.removeEventListener("pointerdown", close);
+            document.removeEventListener("keydown", close);
+            window.removeEventListener("scroll", close);
+        };
+    }, [open]);
     if (!links.length) return null;
     return (
         <nav
-            className={"social-bar " + className}
+            ref={bar}
+            className={"social-bar " + (open ? "is-open " : "") + className}
             aria-label={tr("Follow the club")}
         >
+            <button
+                type="button"
+                className="social-toggle"
+                aria-expanded={open}
+                aria-label={tr("Follow the club")}
+                onClick={() => setOpen((value) => !value)}
+            >
+                <Icon name={open ? "close" : "share"} />
+            </button>
             {links.map((link) => (
                 <a
                     key={link.key}

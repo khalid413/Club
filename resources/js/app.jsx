@@ -25,6 +25,7 @@ import {
     Plus,
     QrCode,
     ScanLine,
+    Send,
     Search,
     ShieldCheck,
     Ticket,
@@ -496,6 +497,62 @@ function CredentialsDialog({ member, password, close }) {
                         {copied ? t("Copied") : t("Copy login and password")}
                     </button>
                 </div>
+            </div>
+        </Modal>
+    );
+}
+/** Several approvals at once: one line per member and a single button to copy them all. */
+function CredentialsList({ done, close }) {
+    const [copied, setCopied] = useState(false);
+    const text = done
+        .map(
+            ({ member, password }) =>
+                member.name + "\n" + member.email + "\n" + password,
+        )
+        .join("\n\n");
+    async function copy() {
+        try {
+            await navigator.clipboard.writeText(text);
+        } catch {
+            const area = document.createElement("textarea");
+            area.value = text;
+            document.body.appendChild(area);
+            area.select();
+            document.execCommand("copy");
+            area.remove();
+        }
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2500);
+    }
+    return (
+        <Modal
+            title={
+                done.length === 1
+                    ? t("Account activated")
+                    : t("{count} accounts activated", { count: done.length })
+            }
+            subtitle={t(
+                "Each member also received these details by email. Copy them if you want to send them yourself.",
+            )}
+            close={close}
+        >
+            <ul className="credentials-list">
+                {done.map(({ member, password }) => (
+                    <li key={member.id}>
+                        <strong>{member.name}</strong>
+                        <span dir="ltr">{member.email}</span>
+                        <code dir="ltr">{password}</code>
+                    </li>
+                ))}
+            </ul>
+            <div className="modal-actions">
+                <button className="button secondary" onClick={close}>
+                    {t("Close")}
+                </button>
+                <button className="button primary" onClick={copy}>
+                    {copied ? <Check size={16} /> : <Copy size={16} />}
+                    {copied ? t("Copied") : t("Copy all")}
+                </button>
             </div>
         </Modal>
     );
@@ -1092,6 +1149,7 @@ function Attendance({
     api,
     reload,
     reviewAbsence,
+    openRequests,
 }) {
     const [tab, setTab] = useState("present");
     const absences = data.absences || [],
@@ -1181,6 +1239,7 @@ function Attendance({
                     value={data.pending ?? "—"}
                     note={t("Waiting for approval")}
                     tone="blue"
+                    onClick={openRequests}
                 />
             </div>
             <div className="attendance-layout">
@@ -1443,23 +1502,47 @@ function Attendance({
         </>
     );
 }
-function Stat({ icon: Icon, label, value, note, tone }) {
+function Stat({ icon: Icon, label, value, note, tone, onClick }) {
+    const Tag = onClick ? "button" : "div";
     return (
-        <div className="stat">
+        <Tag
+            className={"stat" + (onClick ? " is-link" : "")}
+            onClick={onClick}
+            type={onClick ? "button" : undefined}
+        >
             <div className="stat-top">
                 <span>{label}</span>
                 <span className={"stat-icon " + tone}>
                     <Icon size={19} />
                 </span>
             </div>
-            <strong>{value}</strong>
+            {value === "—" || value == null ? (
+                <strong
+                    className="stat-loading"
+                    role="status"
+                    aria-label={t("Loading…")}
+                />
+            ) : (
+                <strong>{value}</strong>
+            )}
             <small>{note}</small>
-        </div>
+        </Tag>
     );
 }
-function Members({ members, requests, edit, scan, refuse }) {
+function Members({
+    members,
+    requests,
+    edit,
+    scan,
+    refuse,
+    approveMany,
+    refuseMany,
+    resend,
+    busy,
+}) {
     const [query, setQuery] = useState(""),
-        [status, setStatus] = useState("all");
+        [status, setStatus] = useState("all"),
+        [selected, setSelected] = useState([]);
     const filtered = members.filter(
         (m) =>
             (requests
@@ -1470,147 +1553,271 @@ function Members({ members, requests, edit, scan, refuse }) {
                 .toLowerCase()
                 .includes(query.toLowerCase()),
     );
+    const chosen = filtered.filter((m) => selected.includes(m.id));
+    const allChosen = filtered.length > 0 && chosen.length === filtered.length;
+    const toggle = (id) =>
+        setSelected((list) =>
+            list.includes(id) ? list.filter((x) => x !== id) : [...list, id],
+        );
+    const weekAgo = Date.now() - 7 * 86400000;
+    const recentlyApproved = requests
+        ? members
+              .filter(
+                  (m) =>
+                      m.status === "active" &&
+                      m.approved_at &&
+                      new Date(m.approved_at).getTime() > weekAgo,
+              )
+              .sort((x, y) => new Date(y.approved_at) - new Date(x.approved_at))
+        : [];
     return (
-        <section className="panel">
-            <div className="attendance-top">
-                <div>
-                    <h2>
-                        {requests
-                            ? t("Membership requests")
-                            : t("Your community")}{" "}
-                        <span className="count-pill">{filtered.length}</span>
-                    </h2>
-                    <p>
-                        {requests
-                            ? t(
-                                  "Approve a request to create the member's account with a first password, or refuse it.",
-                              )
-                            : t("All member accounts and their status.")}
-                    </p>
+        <>
+            <section className="panel">
+                <div className="attendance-top">
+                    <div>
+                        <h2>
+                            {requests
+                                ? t("Membership requests")
+                                : t("Your community")}{" "}
+                            <span className="count-pill">
+                                {filtered.length}
+                            </span>
+                        </h2>
+                        <p>
+                            {requests
+                                ? t(
+                                      "Approve a request to create the member's account with a first password, or refuse it.",
+                                  )
+                                : t("All member accounts and their status.")}
+                        </p>
+                    </div>
+                    {requests && (
+                        <button className="button primary" onClick={scan}>
+                            <ScanLine size={18} />
+                            {t("Scan ticket")}
+                        </button>
+                    )}
                 </div>
-                {requests && (
-                    <button className="button primary" onClick={scan}>
-                        <ScanLine size={18} />
-                        {t("Scan ticket")}
-                    </button>
-                )}
-            </div>
-            <div className="table-tools">
-                <div className="search-field">
-                    <Search size={17} />
-                    <input
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        placeholder={t("Search members…")}
-                        aria-label={t("Search members")}
-                    />
+                <div className="table-tools">
+                    <div className="search-field">
+                        <Search size={17} />
+                        <input
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                            placeholder={t("Search members…")}
+                            aria-label={t("Search members")}
+                        />
+                    </div>
+                    {!requests && (
+                        <select
+                            aria-label={t("Filter account status")}
+                            value={status}
+                            onChange={(e) => setStatus(e.target.value)}
+                        >
+                            <option value="all">{t("All statuses")}</option>
+                            <option value="active">{t("Active")}</option>
+                            <option value="suspended">{t("Suspended")}</option>
+                        </select>
+                    )}
                 </div>
-                {!requests && (
-                    <select
-                        aria-label={t("Filter account status")}
-                        value={status}
-                        onChange={(e) => setStatus(e.target.value)}
-                    >
-                        <option value="all">{t("All statuses")}</option>
-                        <option value="active">{t("Active")}</option>
-                        <option value="suspended">{t("Suspended")}</option>
-                    </select>
+                {requests && filtered.length > 0 && (
+                    <div className="bulk-bar">
+                        <label className="bulk-all">
+                            <input
+                                type="checkbox"
+                                checked={allChosen}
+                                onChange={() =>
+                                    setSelected(
+                                        allChosen
+                                            ? []
+                                            : filtered.map((m) => m.id),
+                                    )
+                                }
+                            />
+                            {chosen.length
+                                ? t("{count} selected", {
+                                      count: chosen.length,
+                                  })
+                                : t("Select all")}
+                        </label>
+                        {chosen.length > 0 && (
+                            <div className="bulk-actions">
+                                <button
+                                    className="button destructive small"
+                                    disabled={busy}
+                                    onClick={() => refuseMany(chosen)}
+                                >
+                                    {t("Refuse selected")}
+                                </button>
+                                <button
+                                    className="button primary small"
+                                    disabled={busy}
+                                    onClick={() => {
+                                        approveMany(chosen);
+                                        setSelected([]);
+                                    }}
+                                >
+                                    {t("Approve selected")}
+                                </button>
+                            </div>
+                        )}
+                    </div>
                 )}
-            </div>
-            {filtered.length ? (
-                <div className="table-scroll">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>{t("MEMBER")}</th>
-                                <th>{t("PHONE")}</th>
-                                <th>{t("JOINED")}</th>
-                                <th>{t("STATUS")}</th>
-                                <th />
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {filtered.map((m) => (
-                                <tr key={m.id}>
-                                    <td>
-                                        <div className="person-cell">
-                                            <Avatar user={m} />
-                                            <div>
-                                                <strong>{m.name}</strong>
-                                                <small>
-                                                    <bdi dir="ltr">
-                                                        {m.email}
-                                                    </bdi>
-                                                </small>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td className="nowrap">
-                                        <bdi dir="ltr">{m.phone}</bdi>
-                                    </td>
-                                    <td className="nowrap">
-                                        {dateLabel(m.created_at)}
-                                    </td>
-                                    <td>
-                                        <span
-                                            className={
-                                                "badge " +
-                                                (m.status === "active"
-                                                    ? "green"
-                                                    : "amber")
-                                            }
-                                        >
-                                            {t(m.status)}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <div className="row-actions">
-                                            {requests && (
-                                                <button
-                                                    className="button destructive small"
-                                                    onClick={() => refuse(m)}
-                                                >
-                                                    {t("Refuse")}
-                                                </button>
-                                            )}
-                                            <button
-                                                className={
-                                                    "button small " +
-                                                    (requests
-                                                        ? "primary"
-                                                        : "secondary")
-                                                }
-                                                onClick={() => edit(m)}
-                                            >
-                                                {requests
-                                                    ? t("Approve")
-                                                    : t("Manage")}
-                                                <ArrowUpRight size={14} />
-                                            </button>
-                                        </div>
-                                    </td>
+                {filtered.length ? (
+                    <div className="table-scroll">
+                        <table className="members-table">
+                            <thead>
+                                <tr>
+                                    <th>{t("MEMBER")}</th>
+                                    <th>{t("PHONE")}</th>
+                                    <th>{t("JOINED")}</th>
+                                    <th>{t("STATUS")}</th>
+                                    <th />
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-            ) : (
-                <Empty
-                    icon={requests ? Ticket : Users}
-                    title={
-                        query
-                            ? t("No matching members")
-                            : requests
-                              ? t("You’re all caught up")
-                              : t("No members yet")
-                    }
-                >
-                    {requests
-                        ? t("New registration tickets will appear here.")
-                        : t("Approved members will appear in this space.")}
-                </Empty>
+                            </thead>
+                            <tbody>
+                                {filtered.map((m) => (
+                                    <tr key={m.id}>
+                                        <td>
+                                            <div className="person-cell">
+                                                {requests && (
+                                                    <input
+                                                        type="checkbox"
+                                                        className="row-check"
+                                                        aria-label={m.name}
+                                                        checked={selected.includes(
+                                                            m.id,
+                                                        )}
+                                                        onChange={() =>
+                                                            toggle(m.id)
+                                                        }
+                                                    />
+                                                )}
+                                                <Avatar user={m} />
+                                                <div>
+                                                    <strong>{m.name}</strong>
+                                                    <small>
+                                                        <bdi dir="ltr">
+                                                            {m.email}
+                                                        </bdi>
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td
+                                            className="nowrap"
+                                            data-label={t("PHONE")}
+                                        >
+                                            <bdi dir="ltr">{m.phone}</bdi>
+                                        </td>
+                                        <td
+                                            className="nowrap"
+                                            data-label={t("JOINED")}
+                                        >
+                                            {dateLabel(m.created_at)}
+                                        </td>
+                                        <td>
+                                            <span
+                                                className={
+                                                    "badge " +
+                                                    (m.status === "active"
+                                                        ? "green"
+                                                        : "amber")
+                                                }
+                                            >
+                                                {t(m.status)}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div className="row-actions">
+                                                {requests && (
+                                                    <button
+                                                        className="button destructive small"
+                                                        onClick={() =>
+                                                            refuse(m)
+                                                        }
+                                                    >
+                                                        {t("Refuse")}
+                                                    </button>
+                                                )}
+                                                <button
+                                                    className={
+                                                        "button small " +
+                                                        (requests
+                                                            ? "primary"
+                                                            : "secondary")
+                                                    }
+                                                    onClick={() => edit(m)}
+                                                >
+                                                    {requests
+                                                        ? t("Approve")
+                                                        : t("Manage")}
+                                                    <ArrowUpRight size={14} />
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                ) : (
+                    <Empty
+                        icon={requests ? Ticket : Users}
+                        title={
+                            query
+                                ? t("No matching members")
+                                : requests
+                                  ? t("You’re all caught up")
+                                  : t("No members yet")
+                        }
+                    >
+                        {requests
+                            ? t("New registration tickets will appear here.")
+                            : t("Approved members will appear in this space.")}
+                    </Empty>
+                )}
+            </section>
+            {recentlyApproved.length > 0 && (
+                <section className="panel recent-approvals">
+                    <h2>
+                        {t("Recently approved")}{" "}
+                        <span className="count-pill">
+                            {recentlyApproved.length}
+                        </span>
+                    </h2>
+                    <p>{t("Approved in the last 7 days.")}</p>
+                    <ul>
+                        {recentlyApproved.map((m) => (
+                            <li key={m.id}>
+                                <Avatar user={m} />
+                                <div>
+                                    <strong>{m.name}</strong>
+                                    <small>
+                                        {dateLabel(m.approved_at)} ·{" "}
+                                        {m.password_changed_at
+                                            ? t("Chose their own password")
+                                            : t(
+                                                  "Has not signed in with a new password yet",
+                                              )}
+                                    </small>
+                                </div>
+                                {!m.password_changed_at && (
+                                    <button
+                                        className="button secondary small"
+                                        disabled={busy}
+                                        onClick={() => resend(m)}
+                                    >
+                                        <Send size={14} />
+                                        {t("Resend login")}
+                                    </button>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                </section>
             )}
-        </section>
+        </>
     );
 }
 /** An event without a date is announced as "coming soon" and has not started. */
@@ -2093,6 +2300,28 @@ function App() {
         notify(message);
         refresh();
     }
+    /** Approves several requests in a row; a generated password is made for each. */
+    function approveMany(list) {
+        return action(async () => {
+            const done = [];
+            for (const member of list) {
+                try {
+                    const result = await api("admin/users/" + member.id, {
+                        method: "PATCH",
+                        body: { status: "active" },
+                    });
+                    done.push({
+                        member: { ...member, ...result },
+                        password: result.temporary_password,
+                    });
+                } catch (e) {
+                    notify(e.message);
+                }
+            }
+            if (done.length) setModal({ type: "credentials-many", done });
+            refresh({ silent: true });
+        });
+    }
     /* A request is not a member until it is approved: pending and refused people are not listed. */
     const people = members.filter(
         (m) => !["pending", "rejected"].includes(m.status),
@@ -2149,6 +2378,9 @@ function App() {
               ["events", t("Events"), CalendarDays],
               ["account", t("My profile"), UserCog],
           ];
+    const pendingRequests = members.filter(
+        (m) => m.status === "pending",
+    ).length;
     /* A phone fits five tabs: the rest wait under "More". */
     const mainNav = nav.length > 5 ? nav.slice(0, 4) : nav;
     const overflowNav = nav.length > 5 ? nav.slice(4) : [];
@@ -2430,6 +2662,7 @@ function App() {
                                 reviewAbsence={(absence) =>
                                     setModal({ type: "absence", absence })
                                 }
+                                openRequests={() => setPage("requests")}
                                 {...{
                                     date,
                                     setDate,
@@ -2453,6 +2686,25 @@ function App() {
                                 refuse={(member) =>
                                     setModal({ type: "refuse", member })
                                 }
+                                refuseMany={(list) =>
+                                    setModal({ type: "refuse-many", list })
+                                }
+                                approveMany={approveMany}
+                                resend={(member) =>
+                                    action(async () => {
+                                        const result = await api(
+                                            `admin/users/${member.id}/resend-login`,
+                                            { method: "POST" },
+                                        );
+                                        setModal({
+                                            type: "credentials",
+                                            member: { ...member, ...result },
+                                            password: result.temporary_password,
+                                        });
+                                        refresh({ silent: true });
+                                    })
+                                }
+                                busy={working}
                                 edit={(member) =>
                                     setModal({ type: "member", member })
                                 }
@@ -2661,21 +2913,33 @@ function App() {
                 {mainNav.map(([id, label, Icon]) => (
                     <button
                         key={id}
-                        className={page === id ? "active" : ""}
+                        className={page === id && !moreOpen ? "active" : ""}
                         aria-current={page === id ? "page" : undefined}
                         onClick={() => {
                             setPage(id);
                             setMoreOpen(false);
                         }}
                     >
-                        <Icon size={21} />
+                        <span className="nav-icon">
+                            <Icon size={21} />
+                            {id === "requests" && pendingRequests > 0 && (
+                                <b
+                                    className="nav-badge"
+                                    aria-label={t("{count} pending", {
+                                        count: pendingRequests,
+                                    })}
+                                >
+                                    {pendingRequests}
+                                </b>
+                            )}
+                        </span>
                         <span>{id === "requests" ? t("Requests") : label}</span>
                     </button>
                 ))}
                 {overflowNav.length > 0 && (
                     <button
                         className={
-                            overflowNav.some(([id]) => id === page)
+                            moreOpen || overflowNav.some(([id]) => id === page)
                                 ? "active"
                                 : ""
                         }
@@ -2834,6 +3098,60 @@ function App() {
                             {t("or")} <strong>{t("Add to Home screen")}</strong>
                             .
                         </p>
+                    </div>
+                </Modal>
+            )}
+            {modal?.type === "credentials-many" && (
+                <CredentialsList
+                    done={modal.done}
+                    close={() => setModal(null)}
+                />
+            )}
+            {modal?.type === "refuse-many" && (
+                <Modal
+                    title={
+                        modal.list.length === 1
+                            ? t("Refuse this request?")
+                            : t("Refuse {count} requests?", {
+                                  count: modal.list.length,
+                              })
+                    }
+                    close={() => setModal(null)}
+                >
+                    <p>
+                        {t(
+                            "These requests will be deleted. The people can send a new request later.",
+                        )}
+                    </p>
+                    <ul className="plain-list">
+                        {modal.list.map((m) => (
+                            <li key={m.id}>{m.name}</li>
+                        ))}
+                    </ul>
+                    <div className="modal-actions">
+                        <button
+                            className="button secondary"
+                            onClick={() => setModal(null)}
+                        >
+                            {t("Keep request")}
+                        </button>
+                        <button
+                            className="button destructive"
+                            disabled={working}
+                            onClick={() =>
+                                action(async () => {
+                                    for (const m of modal.list) {
+                                        await api(
+                                            `admin/users/${m.id}/request`,
+                                            { method: "DELETE" },
+                                        );
+                                    }
+                                    saved(t("Requests refused."));
+                                })
+                            }
+                        >
+                            {t("Refuse requests")}
+                        </button>
                     </div>
                 </Modal>
             )}

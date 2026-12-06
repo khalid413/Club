@@ -31,6 +31,21 @@ export default function Header() {
     const [headerHidden, setHeaderHidden] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const [menu, setMenu] = useState(false);
+    const [joinSeen, setJoinSeen] = useState(false);
+
+    /* The floating join button gives way to the page's own "How to join" block. */
+    useEffect(() => {
+        const block = document.querySelector(".site-join");
+        if (!block || !("IntersectionObserver" in window)) {
+            setJoinSeen(false);
+            return;
+        }
+        const watcher = new IntersectionObserver(([entry]) =>
+            setJoinSeen(entry.isIntersecting),
+        );
+        watcher.observe(block);
+        return () => watcher.disconnect();
+    }, [path, scrolled]);
 
     useEffect(() => {
         let last = window.scrollY,
@@ -77,7 +92,7 @@ export default function Header() {
     /** Going to another page closes the menu (the page itself is not reloaded). */
     useEffect(() => {
         setMenu(false);
-    }, [path]);
+    }, [path, scrolled]);
 
     useMenuMotion(menu, { nav: navigation, toggle: menuButton });
 
@@ -201,6 +216,17 @@ export default function Header() {
                 onClick={() => setMenu(false)}
                 aria-hidden="true"
             />
+            <a
+                className={
+                    "floating-join" +
+                    (scrolled && !joinSeen && !menu ? " is-visible" : "")
+                }
+                href={joinLink}
+                tabIndex={scrolled && !joinSeen && !menu ? 0 : -1}
+            >
+                {joinLabel}
+                <ArrowRight size={16} aria-hidden="true" />
+            </a>
             <SocialBar
                 socials={profile.socials}
                 tr={tr}

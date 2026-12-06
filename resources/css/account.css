@@ -143,6 +143,7 @@
     .key-button {
         width: 42px;
         padding: 0;
+        gap: 0;
         font-size: 0;
     }
     .key-button svg {

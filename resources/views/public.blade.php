@@ -24,7 +24,7 @@
 <script type="application/ld+json">{!! json_encode($meta['schema'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="/manifest.webmanifest"><meta name="application-name" content="C.Elite"><meta name="apple-mobile-web-app-title" content="C.Elite"><link rel="apple-touch-icon" sizes="180x180" href="/app-icons/apple-touch-icon.png">
-<link rel="icon" href="/images/club/club-logo.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/app-icons/club-192.png">
 <script>window.__SITE__ = {!! json_encode($siteData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!};</script>
 @viteReactRefresh
 @vite(['resources/js/public.jsx'])
