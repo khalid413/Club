@@ -544,6 +544,10 @@ class PublicSiteController extends Controller
             'position' => 'required|integer|min:0|max:10000',
             'translations' => 'required|array:fr,ar,en',
         ];
+        if ($kind === 'team') {
+            $rules['contact_email'] = ['sometimes', 'nullable', 'email:rfc', 'max:150', 'not_regex:/["?&=#%]/'];
+            $rules['contact_phone'] = ['sometimes', 'nullable', 'string', 'regex:/^\+?[0-9 ]{8,18}$/'];
+        }
         $needed = in_array($kind, self::MANAGED_KINDS, true) ? $this->requiredTexts($kind) : ['title', 'summary'];
         foreach (['fr', 'ar', 'en'] as $locale) {
             $rules["translations.$locale"] = 'required|array:title,summary,body';

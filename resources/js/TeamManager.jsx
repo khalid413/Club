@@ -80,6 +80,8 @@ export default function TeamManager({ api, data, load, Modal }) {
                 position: Number(form.position),
                 published: form.published,
                 translations: form.translations,
+                contact_email: form.contact_email?.trim() || null,
+                contact_phone: form.contact_phone?.trim() || null,
             };
             const result = await api(
                 "admin/site/content" + (id ? "/" + id : ""),
@@ -295,6 +297,39 @@ export default function TeamManager({ api, data, load, Modal }) {
                                     dir={lang === "ar" ? "rtl" : "ltr"}
                                     onChange={(e) =>
                                         update("body", e.target.value)
+                                    }
+                                />
+                            </label>
+                            <label>
+                                {tr("Email")}
+                                <input
+                                    type="email"
+                                    dir="ltr"
+                                    maxLength={150}
+                                    autoComplete="off"
+                                    value={form.contact_email || ""}
+                                    onChange={(e) =>
+                                        setForm({
+                                            ...form,
+                                            contact_email: e.target.value,
+                                        })
+                                    }
+                                />
+                            </label>
+                            <label>
+                                {tr("Phone number")}
+                                <input
+                                    type="tel"
+                                    dir="ltr"
+                                    maxLength={30}
+                                    autoComplete="off"
+                                    placeholder="+212 6 12 34 56 78"
+                                    value={form.contact_phone || ""}
+                                    onChange={(e) =>
+                                        setForm({
+                                            ...form,
+                                            contact_phone: e.target.value,
+                                        })
                                     }
                                 />
                             </label>

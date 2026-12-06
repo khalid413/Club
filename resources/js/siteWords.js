@@ -584,6 +584,11 @@ export const siteWords = {
     Title: ["Titre", "العنوان"],
     "Display order": ["Ordre d’affichage", "ترتيب العرض"],
     "Linked event": ["Événement lié", "الفعالية المرتبطة"],
+    "Phone number": ["Numéro de téléphone", "رقم الهاتف"],
+    "View profile": ["Voir le profil", "عرض الملف"],
+    Slide: ["Diapositive", "الشريحة"],
+    Slides: ["Diapositives", "الشرائح"],
+    of: ["sur", "من"],
     "Add a photo": ["Ajouter une photo", "إضافة صورة"],
     "Replace the photo": ["Remplacer la photo", "استبدال الصورة"],
     "Choose a JPG, PNG or WebP photo.": [

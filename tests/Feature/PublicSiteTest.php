@@ -223,6 +223,52 @@ class PublicSiteTest extends TestCase
         $this->assertDatabaseHas('site_contents', ['id' => $legacy, 'kind' => 'page']);
     }
 
+    public function test_a_team_member_can_show_an_email_and_a_phone_on_the_public_site(): void
+    {
+        $this->actingAs($this->admin());
+        $member = $this->payload(['published' => true, 'contact_email' => 'sara@example.com', 'contact_phone' => '+212 6 12 34 56 78']);
+        $id = $this->postJson('/api/admin/site/content', $member)->assertCreated()->json('id');
+
+        $record = collect($this->getJson('/api/public/site')->json('contents'))->firstWhere('id', $id);
+        $this->assertSame('sara@example.com', $record['contact_email']);
+        $this->assertSame('+212 6 12 34 56 78', $record['contact_phone']);
+
+        $this->patchJson("/api/admin/site/content/{$id}", [...$member, 'contact_email' => null, 'contact_phone' => null])->assertOk();
+        $record = collect($this->getJson('/api/public/site')->json('contents'))->firstWhere('id', $id);
+        $this->assertNull($record['contact_email']);
+        $this->assertNull($record['contact_phone']);
+    }
+
+    public function test_team_contact_details_must_be_a_valid_email_and_phone_and_belong_to_team_members(): void
+    {
+        $this->actingAs($this->admin());
+        $this->postJson('/api/admin/site/content', $this->payload(['contact_email' => 'not-an-email']))->assertUnprocessable()->assertJsonValidationErrors('contact_email');
+        $this->postJson('/api/admin/site/content', $this->payload(['contact_phone' => 'call me']))->assertUnprocessable()->assertJsonValidationErrors('contact_phone');
+
+        $tooLongEmail = str_repeat('a', 60).'@'.str_repeat('b', 60).'.'.str_repeat('c', 25).'.com';
+        $this->assertSame(151, strlen($tooLongEmail));
+        $this->postJson('/api/admin/site/content', $this->payload(['contact_email' => $tooLongEmail]))->assertUnprocessable()->assertJsonValidationErrors('contact_email');
+        $this->postJson('/api/admin/site/content', $this->payload(['contact_email' => 'a?bcc=x%40evil.com&body=z@example.com']))->assertUnprocessable()->assertJsonValidationErrors('contact_email');
+        $this->postJson('/api/admin/site/content', $this->payload(['contact_email' => '"a?b"@example.com']))->assertUnprocessable()->assertJsonValidationErrors('contact_email');
+        $this->postJson('/api/admin/site/content', $this->payload(['contact_phone' => '1234567890123456789']))->assertUnprocessable()->assertJsonValidationErrors('contact_phone');
+        $this->postJson('/api/admin/site/content', $this->payload(['contact_phone' => '12345']))->assertUnprocessable()->assertJsonValidationErrors('contact_phone');
+
+        $program = $this->payload(['kind' => 'program', 'slug' => null, 'contact_email' => 'x@example.com', 'contact_phone' => '+212 6 12 34 56 78']);
+        $id = $this->postJson('/api/admin/site/content', $program)->assertCreated()->json('id');
+        $this->assertNull(DB::table('site_contents')->where('id', $id)->value('contact_email'));
+        $this->assertNull(DB::table('site_contents')->where('id', $id)->value('contact_phone'));
+    }
+
+    public function test_the_contact_details_of_a_draft_team_member_stay_out_of_the_public_site(): void
+    {
+        $this->actingAs($this->admin());
+        $this->postJson('/api/admin/site/content', $this->payload(['published' => false, 'contact_email' => 'secret@example.com', 'contact_phone' => '+212 6 99 88 77 66']))->assertCreated();
+
+        $body = $this->getJson('/api/public/site')->assertOk()->assertJsonCount(0, 'contents')->getContent();
+        $this->assertStringNotContainsString('secret@example.com', $body);
+        $this->assertStringNotContainsString('99 88 77 66', $body);
+    }
+
     public function test_invalid_team_portraits_are_rejected(): void
     {
         Storage::fake('local');
