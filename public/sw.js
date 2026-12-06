@@ -1,4 +1,4 @@
-const CACHE = "club-static-v9";
+const CACHE = "club-static-v10";
 self.addEventListener("install", (event) => {
     event.waitUntil(
         caches.open(CACHE).then((cache) =>
@@ -98,6 +98,12 @@ self.addEventListener("push", (event) => {
                 tag: message.tag,
                 data: message.data || {},
             }),
+            // The number on the app icon: unread notifications, as counted by the server.
+            Promise.resolve(
+                message.data?.unread > 0 && self.navigator.setAppBadge
+                    ? self.navigator.setAppBadge(message.data.unread)
+                    : null,
+            ).catch(() => {}),
             self.clients
                 .matchAll({ type: "window", includeUncontrolled: true })
                 .then((windows) =>

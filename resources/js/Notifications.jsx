@@ -108,6 +108,7 @@ export async function forgetDevice(api) {
             body: { endpoint: subscription.endpoint },
         });
         await subscription.unsubscribe();
+        await navigator.clearAppBadge?.();
     } catch {
         // Signing out must never be blocked by the push service.
     }
@@ -134,6 +135,15 @@ export function useNotifications(api, enabled) {
     useEffect(() => {
         reload();
     }, [reload]);
+    useEffect(() => {
+        // Show the unread count on the installed app icon; clear it when everything is read.
+        if (!enabled || !navigator.setAppBadge) return;
+        const update =
+            feed.unread > 0
+                ? navigator.setAppBadge(feed.unread)
+                : navigator.clearAppBadge();
+        update?.catch(() => {});
+    }, [enabled, feed.unread]);
     async function markRead(id) {
         const result = await api("notifications/read", {
             method: "POST",

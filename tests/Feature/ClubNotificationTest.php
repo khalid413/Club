@@ -241,4 +241,16 @@ class ClubNotificationTest extends TestCase
         $this->deleteJson('/api/push-subscriptions', ['endpoint' => 'https://push.example.com/device-1'])->assertOk();
         $this->assertDatabaseCount('push_subscriptions', 0);
     }
+
+    public function test_the_push_message_carries_the_unread_count_for_the_app_icon_badge(): void
+    {
+        $member = $this->account();
+        $notification = new FeedbackReplied('x', false);
+        $member->notify(clone $notification);
+        $member->notify(clone $notification);
+
+        $payload = $notification->toWebPush($member, $notification)->toArray();
+
+        $this->assertSame(2, $payload['data']['unread']);
+    }
 }

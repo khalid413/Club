@@ -69,7 +69,7 @@ abstract class ClubNotification extends Notification
             ->lang($locale)
             ->dir($locale === 'ar' ? 'rtl' : 'ltr')
             ->tag($this->kind().'-'.$this->id)
-            ->data(['url' => '/space?page='.$this->page().'&lang='.$locale])
+            ->data(['url' => '/space?page='.$this->page().'&lang='.$locale, 'unread' => $notifiable->unreadNotifications()->count()])
             ->options(['TTL' => 86400, 'urgency' => 'high']);
     }
 
