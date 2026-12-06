@@ -4285,3 +4285,38 @@ a.next-up:hover {
     background: #fbe6e6;
     color: #a12a2a;
 }
+
+/* Touch screens: links and icons big enough for a thumb. */
+@media (max-width: 900px) {
+    .site-text-link,
+    .site-footer nav a,
+    .footer-bottom a,
+    .site-nav a {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+    }
+    .footer-social a,
+    .social-list a {
+        min-width: 44px;
+        min-height: 44px;
+    }
+    .footer-social a {
+        display: grid;
+        place-items: center;
+    }
+    .site-hero small,
+    .site-hero .hero-kicker,
+    .club-facts small {
+        font-size: 14px;
+    }
+    /* A soft shade at the top keeps the kicker readable over bright photos. */
+    .site-hero .hero-figure::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        height: 38%;
+        z-index: 1;
+        background: linear-gradient(rgb(6 26 56 / 0.55), transparent);
+    }
+}

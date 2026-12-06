@@ -15,6 +15,7 @@ export default function Footer() {
                             <img
                                 src="/images/club/club-logo.webp"
                                 alt=""
+                                loading="lazy"
                                 width="48"
                                 height="48"
                             />

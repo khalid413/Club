@@ -120,7 +120,7 @@ export default function PhotoSlideshow({ photos }) {
                             sizes="100vw"
                             src={photo.url}
                             alt={photo.captions[locale] || ""}
-                            loading={index < 2 ? "eager" : "lazy"}
+                            loading={index < 1 ? "eager" : "lazy"}
                             draggable="false"
                         />
                         <span className="slide-caption">
