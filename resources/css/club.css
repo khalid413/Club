@@ -2435,3 +2435,55 @@ body {
         min-height: 44px;
     }
 }
+
+/* Desktop: no text smaller than 12px (table headers 11px), and comfortable button heights. */
+@media (min-width: 761px) {
+    .eyebrow,
+    .attendance-top .eyebrow,
+    .club-switch small,
+    .nav-label,
+    .sidebar nav b,
+    .sidebar-user small,
+    .page-footer,
+    .stat > small,
+    .weekday,
+    .calendar-panel .weekday,
+    .calendar-legend span,
+    .calendar-legend button,
+    .attendance-top p,
+    .count-pill,
+    .person-cell small,
+    .block.muted,
+    .table-footer,
+    label small,
+    .event-date span,
+    .event-meta,
+    .event-audience,
+    .countdown,
+    .capacity > div:first-child,
+    .unlimited,
+    .profile-detail small,
+    .visit small,
+    .photo-hint,
+    .photo-upload > small,
+    .badge,
+    .text-button {
+        font-size: 12px;
+    }
+    th {
+        font-size: 11px;
+        letter-spacing: 0.05em;
+    }
+    .stat-top {
+        font-size: 12px;
+    }
+    .button.small,
+    .role-filter button,
+    .tabs button {
+        min-height: 36px;
+    }
+    .calendar-panel .icon-button {
+        width: 32px;
+        height: 32px;
+    }
+}
