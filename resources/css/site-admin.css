@@ -315,6 +315,37 @@ fieldset.site-admin-card {
 .highlight-summary {
     grid-column: 1 / -1;
 }
+.highlight-photo {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: 14px;
+}
+.highlight-photo img,
+.highlight-photo-empty {
+    width: 96px;
+    height: 64px;
+    flex: none;
+    border-radius: 8px;
+    object-fit: cover;
+    background: #eef4fc;
+}
+.highlight-photo-empty {
+    display: grid;
+    place-items: center;
+    border: 1px dashed #a9c1e6;
+    color: var(--admin-blue);
+}
+.highlight-photo > div > p {
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+.highlight-photo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
 .site-admin-add {
     display: inline-flex;
     align-items: center;
@@ -1049,4 +1080,7 @@ fieldset.site-admin-card {
     margin: 0;
     color: #17603a;
     font-weight: 600;
+}
+input[type="file"][hidden] {
+    display: none !important;
 }

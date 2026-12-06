@@ -608,21 +608,6 @@ button.site-text-link {
 }
 
 /* Highlights */
-.highlight-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 0 32px;
-}
-.highlight-list li {
-    display: grid;
-    align-content: start;
-    gap: 10px;
-    padding: 22px 0 28px;
-    border-top: 3px solid var(--blue-600);
-}
 .highlight-date {
     font-size: 14px;
     font-weight: 600;
@@ -630,11 +615,6 @@ button.site-text-link {
 }
 .highlight-date::first-letter {
     text-transform: uppercase;
-}
-.highlight-list p:not(.highlight-date) {
-    color: var(--ink-soft);
-    font-size: 15px;
-    line-height: 1.65;
 }
 
 /* Join */
@@ -2011,7 +1991,7 @@ button.site-text-link {
     }
 }
 
-/* About: highlights timeline */
+/* About and home: highlights timeline with alternating cards */
 .about-highlights {
     padding-top: 0;
 }
@@ -2021,43 +2001,23 @@ button.site-text-link {
 .timeline-inner {
     padding-bottom: 88px;
 }
-.timeline {
+.timeline-alt {
     position: relative;
-    padding-inline-start: 44px;
+    padding-block: 8px;
 }
-.timeline ol {
+.timeline-alt ol {
     display: grid;
     gap: 40px;
     margin: 0;
     padding: 0;
     list-style: none;
 }
-.timeline li {
-    position: relative;
-    display: grid;
-    gap: 8px;
-}
-.timeline li::before {
-    content: "";
-    position: absolute;
-    inset-inline-start: -40px;
-    top: 3px;
-    width: 14px;
-    height: 14px;
-    border: 3px solid var(--blue-600);
-    border-radius: 50%;
-    background: var(--white);
-}
-.timeline li p:not(.highlight-date) {
-    max-width: 60ch;
-    color: var(--ink-soft);
-    line-height: 1.65;
-}
 .timeline-track {
     position: absolute;
-    inset-block: 6px;
-    inset-inline-start: 11px;
+    inset-block: 0;
+    inset-inline-start: 50%;
     width: 2px;
+    margin-inline-start: -1px;
     background: var(--line);
 }
 .timeline-fill {
@@ -2067,71 +2027,121 @@ button.site-text-link {
     background: var(--blue-600);
     transform-origin: top;
 }
-.timeline-stage {
+.timeline-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 72px;
+}
+.timeline-item.is-start .timeline-card {
+    grid-column: 1;
+}
+.timeline-item.is-end .timeline-card {
+    grid-column: 2;
+}
+.timeline-date {
     display: none;
 }
-@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
-    .has-stage .timeline-inner {
-        display: none;
-    }
-    .has-stage .timeline-stage {
-        display: block;
-        position: relative;
-        height: 100vh;
-        overflow: hidden;
-        background: var(--blue-900);
-        color: var(--white);
-    }
-    .timeline-panel {
-        position: absolute;
-        inset: 0;
+@media (min-width: 901px) {
+    .timeline-date {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: clamp(32px, 6vw, 96px);
-        align-items: center;
-        padding-inline: max(48px, 8vw);
-    }
-    .timeline-label {
+        align-content: start;
+        gap: 2px;
+        padding-top: 4px;
         margin: 0;
-        font-size: clamp(44px, 6.5vw, 104px);
+    }
+    .timeline-item.is-start .timeline-date {
+        grid-column: 2;
+        grid-row: 1;
+        justify-items: start;
+    }
+    .timeline-item.is-end .timeline-date {
+        grid-column: 1;
+        grid-row: 1;
+        justify-items: end;
+        text-align: end;
+    }
+    .timeline-date span {
+        color: var(--blue-700);
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+    .timeline-date strong {
+        color: var(--blue-600);
+        font-size: clamp(56px, 7vw, 104px);
         font-weight: 800;
         font-stretch: 80%;
         line-height: 1;
-        color: var(--blue-400);
-        overflow-wrap: anywhere;
     }
-    .timeline-panel h3 {
-        margin: 0 0 18px;
-        color: var(--white);
-        font-size: clamp(28px, 3.4vw, 52px);
-        line-height: 1.1;
+    .timeline-body .highlight-date {
+        display: none;
     }
-    .timeline-panel p:not(.timeline-label) {
-        margin: 0;
-        max-width: 44ch;
-        font-size: 18px;
-        line-height: 1.65;
-        color: var(--blue-100);
+}
+.timeline-dot {
+    position: absolute;
+    inset-inline-start: 50%;
+    top: 28px;
+    width: 18px;
+    height: 18px;
+    margin-inline-start: -9px;
+    border: 4px solid var(--blue-600);
+    border-radius: 50%;
+    background: var(--white);
+    z-index: 1;
+}
+.timeline-card {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--white);
+}
+.timeline-photo {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--blue-50);
+}
+.timeline-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.18);
+}
+.timeline-body {
+    display: grid;
+    gap: 8px;
+    padding: 22px 24px 26px;
+}
+.timeline-body h3 {
+    margin: 0;
+}
+.timeline-body p:not(.highlight-date) {
+    margin: 0;
+    color: var(--ink-soft);
+    line-height: 1.65;
+}
+@media (max-width: 900px) {
+    .timeline-track {
+        inset-inline-start: 9px;
+        margin-inline-start: 0;
     }
-    .timeline-rail {
-        position: absolute;
-        inset-inline: max(48px, 8vw);
-        bottom: 40px;
-        display: flex;
-        gap: 28px;
-        margin: 0;
-        padding: 18px 0 0;
-        border-top: 1px solid #ffffff33;
-        list-style: none;
-        font-size: 14px;
-        font-weight: 600;
+    .timeline-item {
+        grid-template-columns: minmax(0, 1fr);
+        padding-inline-start: 40px;
     }
-    .timeline-rail li {
-        opacity: 0.45;
-        transition: opacity 0.3s;
+    .timeline-item.is-start .timeline-card,
+    .timeline-item.is-end .timeline-card {
+        grid-column: 1;
     }
-    .timeline-rail li.is-active {
-        opacity: 1;
+    .timeline-dot {
+        inset-inline-start: 0;
+        margin-inline-start: 0;
+        top: 22px;
+    }
+    .timeline-body {
+        padding: 18px 18px 22px;
     }
 }
 @media (max-width: 900px) {

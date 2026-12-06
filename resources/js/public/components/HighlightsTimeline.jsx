@@ -3,27 +3,29 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { useSite } from "../context";
-import { reveal } from "../lib";
 
-/** Three highlights or more are worth a pinned, scroll-driven timeline. */
-const PINNED_FROM = 3;
+gsap.registerPlugin(ScrollTrigger);
 
 /**
- * "What the club has done" as a timeline.
+ * "What the club has done" as a vertical timeline with alternating cards.
  *
- * - Always: a vertical timeline whose line fills as the visitor scrolls.
- * - With three highlights or more on wide screens: a pinned full-screen
- *   section where scrolling swaps the date, title and text (it snaps to each
- *   highlight). The vertical timeline is hidden there by the CSS.
- * - Reduced motion: the plain vertical timeline, fully drawn.
+ * The page keeps scrolling normally. As the visitor scrolls, the line fills, each dot pops
+ * in and each card slides in from its own side (mirrored in Arabic); a card photo drifts
+ * slightly. On phones the cards stack on one side of the line. With reduced motion the
+ * timeline is simply shown.
  */
 export default function HighlightsTimeline() {
     const { highlights, locale, formatDate } = useSite();
     const root = useRef(null);
-    const pinned = highlights.length >= PINNED_FROM;
     const label = (item, index) =>
         item.date
             ? formatDate(item.date, { month: "long", year: "numeric" })
+            : String(index + 1).padStart(2, "0");
+    const month = (item) =>
+        item.date ? formatDate(item.date, { month: "long" }) : "";
+    const year = (item, index) =>
+        item.date
+            ? formatDate(item.date, { year: "numeric" })
             : String(index + 1).padStart(2, "0");
     const title = (item) => item.title[locale] || item.title.fr;
     const summary = (item) => item.summary?.[locale] || item.summary?.fr;
@@ -31,7 +33,9 @@ export default function HighlightsTimeline() {
     useGSAP(
         () => {
             const media = gsap.matchMedia();
-            const drawLine = () => {
+            media.add("(prefers-reduced-motion: no-preference)", () => {
+                const rtl = document.documentElement.dir === "rtl";
+                const wide = window.matchMedia("(min-width: 901px)").matches;
                 gsap.fromTo(
                     ".timeline-fill",
                     { scaleY: 0 },
@@ -39,124 +43,114 @@ export default function HighlightsTimeline() {
                         scaleY: 1,
                         ease: "none",
                         scrollTrigger: {
-                            trigger: ".timeline",
-                            start: "top 75%",
-                            end: "bottom 55%",
+                            trigger: ".timeline-alt ol",
+                            start: "top 65%",
+                            end: "bottom 60%",
                             scrub: true,
                         },
                     },
                 );
-            };
-            media.add(
-                pinned
-                    ? "(max-width: 900px) and (prefers-reduced-motion: no-preference)"
-                    : "(prefers-reduced-motion: no-preference)",
-                () => {
-                    drawLine();
-                },
-            );
-            if (pinned) {
-                media.add(
-                    "(min-width: 901px) and (prefers-reduced-motion: no-preference)",
-                    () => {
-                        const panels = gsap.utils.toArray(".timeline-panel");
-                        const marks = gsap.utils.toArray(".timeline-rail li");
-                        const last = panels.length - 1;
-                        const show = (index) =>
-                            marks.forEach((mark, i) =>
-                                mark.classList.toggle("is-active", i === index),
-                            );
-                        show(0);
-                        const timeline = gsap.timeline({
-                            defaults: { ease: "power2.inOut" },
-                            scrollTrigger: {
-                                trigger: ".timeline-stage",
-                                start: "top top",
-                                end: `+=${last * 100}%`,
-                                pin: true,
-                                scrub: 0.6,
-                                snap: {
-                                    snapTo: 1 / last,
-                                    duration: { min: 0.2, max: 0.6 },
-                                    ease: "power1.inOut",
+                gsap.utils.toArray(".timeline-item").forEach((item, index) => {
+                    const fromStart = index % 2 === 0;
+                    const side = (fromStart ? -1 : 1) * (rtl ? -1 : 1);
+                    const trigger = {
+                        trigger: item,
+                        start: "top 85%",
+                        once: true,
+                    };
+                    gsap.from(item.querySelector(".timeline-card"), {
+                        autoAlpha: 0,
+                        x: wide ? side * 56 : 0,
+                        y: wide ? 0 : 36,
+                        duration: 0.8,
+                        ease: "power3.out",
+                        scrollTrigger: trigger,
+                    });
+                    gsap.from(item.querySelector(".timeline-date"), {
+                        autoAlpha: 0,
+                        x: wide ? -side * 56 : 0,
+                        duration: 0.8,
+                        delay: 0.1,
+                        ease: "power3.out",
+                        scrollTrigger: trigger,
+                    });
+                    gsap.from(item.querySelector(".timeline-dot"), {
+                        scale: 0,
+                        duration: 0.5,
+                        ease: "back.out(2.4)",
+                        scrollTrigger: trigger,
+                    });
+                    const photo = item.querySelector(".timeline-photo img");
+                    if (photo) {
+                        gsap.fromTo(
+                            photo,
+                            { yPercent: -7 },
+                            {
+                                yPercent: 7,
+                                ease: "none",
+                                scrollTrigger: {
+                                    trigger: item,
+                                    start: "top bottom",
+                                    end: "bottom top",
+                                    scrub: true,
                                 },
-                                onUpdate: (self) =>
-                                    show(Math.round(self.progress * last)),
                             },
-                        });
-                        panels.slice(1).forEach((panel, index) => {
-                            timeline
-                                .to(
-                                    panels[index],
-                                    { autoAlpha: 0, y: -50, duration: 0.5 },
-                                    index + 0.5,
-                                )
-                                .fromTo(
-                                    panel,
-                                    { autoAlpha: 0, y: 50 },
-                                    { autoAlpha: 1, y: 0, duration: 0.5 },
-                                    index + 0.5,
-                                );
-                        });
-                        const refresh = () => ScrollTrigger.refresh();
-                        window.addEventListener("load", refresh);
-                        return () =>
-                            window.removeEventListener("load", refresh);
-                    },
-                );
-            }
+                        );
+                    }
+                });
+            });
             return () => media.revert();
         },
         {
             scope: root,
-            dependencies: [highlights.length, locale, pinned],
+            dependencies: [highlights.length, locale],
             revertOnUpdate: true,
         },
     );
 
     return (
-        <div
-            ref={root}
-            className={pinned ? "timeline-wrap has-stage" : "timeline-wrap"}
-        >
-            <div className="site-container timeline-inner">
-                <div className="timeline">
-                    <span className="timeline-track" aria-hidden="true">
-                        <span className="timeline-fill" />
-                    </span>
-                    <ol>
-                        {highlights.map((item, index) => (
-                            <li key={index} {...reveal(index)}>
+        <div ref={root} className="timeline-alt">
+            <span className="timeline-track" aria-hidden="true">
+                <span className="timeline-fill" />
+            </span>
+            <ol>
+                {highlights.map((item, index) => (
+                    <li
+                        key={index}
+                        className={
+                            "timeline-item " +
+                            (index % 2 === 0 ? "is-start" : "is-end")
+                        }
+                    >
+                        <span className="timeline-dot" aria-hidden="true" />
+                        <p className="timeline-date" aria-hidden="true">
+                            {month(item) && <span>{month(item)}</span>}
+                            <strong>{year(item, index)}</strong>
+                        </p>
+                        <article className="timeline-card">
+                            {item.photo && (
+                                <div className="timeline-photo">
+                                    <img
+                                        src={item.photo}
+                                        alt=""
+                                        width="800"
+                                        height="500"
+                                        loading="lazy"
+                                        decoding="async"
+                                    />
+                                </div>
+                            )}
+                            <div className="timeline-body">
                                 <p className="highlight-date">
                                     {label(item, index)}
                                 </p>
                                 <h3>{title(item)}</h3>
                                 {summary(item) && <p>{summary(item)}</p>}
-                            </li>
-                        ))}
-                    </ol>
-                </div>
-            </div>
-            {pinned && (
-                <div className="timeline-stage">
-                    {highlights.map((item, index) => (
-                        <article className="timeline-panel" key={index}>
-                            <p className="timeline-label">
-                                {label(item, index)}
-                            </p>
-                            <div>
-                                <h3>{title(item)}</h3>
-                                {summary(item) && <p>{summary(item)}</p>}
                             </div>
                         </article>
-                    ))}
-                    <ol className="timeline-rail" aria-hidden="true">
-                        {highlights.map((item, index) => (
-                            <li key={index}>{label(item, index)}</li>
-                        ))}
-                    </ol>
-                </div>
-            )}
+                    </li>
+                ))}
+            </ol>
         </div>
     );
 }

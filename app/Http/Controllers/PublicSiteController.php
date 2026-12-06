@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class PublicSiteController extends Controller
@@ -102,7 +103,7 @@ class PublicSiteController extends Controller
             'map_url' => $profile['map_url'] ?? null,
             'founded_year' => $profile['founded_year'] ?? null,
             'members_count' => $profile['members_count'] ?? null,
-            'highlights' => $profile['highlights'] ?? [],
+            'highlights' => array_map(fn (array $highlight): array => [...$highlight, 'photo' => $this->highlightPhotoUrl($highlight['photo'] ?? null)], $profile['highlights'] ?? []),
             'hero' => $this->hero(),
             'socials' => array_key_exists('socials', $profile)
                 ? ['whatsapp' => null, 'instagram' => null, 'facebook' => null, ...$profile['socials']]
@@ -244,7 +245,12 @@ class PublicSiteController extends Controller
             'founded_year' => 'nullable|integer|min:1900|max:'.now()->year,
             'members_count' => 'nullable|integer|min:0|max:1000000',
             'highlights' => 'present|array|max:6',
-            'highlights.*' => 'array:date,title,summary',
+            'highlights.*' => 'array:date,title,summary,photo',
+            'highlights.*.photo' => ['nullable', 'string', function (string $attribute, mixed $value, \Closure $fail): void {
+                if (! is_string($this->highlightPhotoName($value)) || ! Storage::disk('local')->exists(self::HIGHLIGHT_PHOTOS.'/'.$this->highlightPhotoName($value))) {
+                    $fail('The photo was not uploaded here.');
+                }
+            }],
             'highlights.*.date' => 'nullable|date_format:Y-m-d|before_or_equal:today',
             'highlights.*.title' => 'required|array:fr,ar,en',
             'highlights.*.summary' => 'nullable|array:fr,ar,en',
@@ -272,6 +278,7 @@ class PublicSiteController extends Controller
                 'date' => $highlight['date'] ?? null,
                 'title' => $highlight['title'],
                 'summary' => ['fr' => null, 'ar' => null, 'en' => null, ...($highlight['summary'] ?? [])],
+                'photo' => $this->highlightPhotoName($highlight['photo'] ?? null),
             ], $data['highlights']),
             'socials' => array_key_exists('socials', $data)
                 ? [
@@ -281,9 +288,73 @@ class PublicSiteController extends Controller
                 ]
                 : $this->profile()['socials'],
         ];
+        $before = array_filter(array_column(json_decode((string) DB::table('site_settings')->where('key', 'club_profile')->value('value'), true)['highlights'] ?? [], 'photo'));
         DB::table('site_settings')->updateOrInsert(['key' => 'club_profile'], ['value' => json_encode($profile, JSON_UNESCAPED_UNICODE)]);
+        $this->deleteUnusedHighlightPhotos(array_filter(array_column($profile['highlights'], 'photo')), $before);
 
         return $this->profile();
+    }
+
+    private const HIGHLIGHT_PHOTOS = 'site/highlights';
+
+    /**
+     * The file name of a highlight photo, taken from its public address; null when it is not one of ours.
+     */
+    private function highlightPhotoName(mixed $value): ?string
+    {
+        if (is_string($value) && preg_match('#^(?:/site-highlight/)?([A-Za-z0-9]{40}\.(?:jpg|jpeg|png|webp))$#', $value, $found)) {
+            return $found[1];
+        }
+
+        return null;
+    }
+
+    private function highlightPhotoUrl(?string $name): ?string
+    {
+        return $name ? route('site.highlight', ['name' => $name], false) : null;
+    }
+
+    /**
+     * Deletes the photos the highlights no longer use, and uploads that were never saved for a day.
+     *
+     * @param  array<int, string>  $kept
+     * @param  array<int, string>  $before
+     */
+    private function deleteUnusedHighlightPhotos(array $kept, array $before): void
+    {
+        $disk = Storage::disk('local');
+        foreach ($disk->files(self::HIGHLIGHT_PHOTOS) as $file) {
+            $name = basename($file);
+            $unused = ! in_array($name, $kept, true);
+            if ($unused && (in_array($name, $before, true) || $disk->lastModified($file) < now()->subDay()->getTimestamp())) {
+                $disk->delete($file);
+            }
+        }
+    }
+
+    /**
+     * Stores a photo for a highlight (JPG, PNG or WebP, up to 5 MB); it goes live when the highlights are saved.
+     *
+     * @return array{photo: string}
+     */
+    public function uploadHighlightPhoto(Request $request): array
+    {
+        $data = $request->validate(['photo' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120|dimensions:max_width=8000,max_height=8000']);
+        $path = $data['photo']->store(self::HIGHLIGHT_PHOTOS, 'local');
+
+        return ['photo' => $this->highlightPhotoUrl(basename($path))];
+    }
+
+    /**
+     * Streams a highlight photo, but only one that the saved highlights use.
+     */
+    public function highlightPhoto(string $name): BinaryFileResponse
+    {
+        $stored = DB::table('site_settings')->where('key', 'club_profile')->value('value');
+        $used = collect(json_decode((string) $stored, true)['highlights'] ?? [])->pluck('photo')->contains($name);
+        abort_unless($used && Storage::disk('local')->exists(self::HIGHLIGHT_PHOTOS.'/'.$name), 404);
+
+        return response()->file(Storage::disk('local')->path(self::HIGHLIGHT_PHOTOS.'/'.$name), ['X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'public, max-age=86400']);
     }
 
     private const SECTION_KINDS = ['programs' => 'program', 'activities' => 'activity', 'albums' => 'album', 'news' => 'news'];

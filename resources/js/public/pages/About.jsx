@@ -19,7 +19,12 @@ export default function About() {
             <section className="about-hero">
                 <div className="about-hero-media" aria-hidden="true">
                     <div className="parallax-layer" data-parallax="top">
-                        <Pic sizes="100vw" src={cover(about)} alt="" fetchPriority="high" />
+                        <Pic
+                            sizes="100vw"
+                            src={cover(about)}
+                            alt=""
+                            fetchPriority="high"
+                        />
                     </div>
                 </div>
                 <div className="site-container about-hero-inner">
@@ -63,7 +68,9 @@ export default function About() {
                     <div className="site-container about-highlights-head">
                         <SectionHead title={tr("What the club has done")} />
                     </div>
-                    <HighlightsTimeline />
+                    <div className="site-container timeline-inner">
+                        <HighlightsTimeline />
+                    </div>
                 </section>
             )}
             <div className="site-container">

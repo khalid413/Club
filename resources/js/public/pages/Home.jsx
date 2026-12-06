@@ -6,7 +6,7 @@ import { contentUrl } from "../../siteWords";
 import { clubName, reveal } from "../lib";
 import SectionHead from "../components/SectionHead";
 import HeroBackground from "../components/HeroBackground";
-import Highlights from "../components/Highlights";
+import HighlightsTimeline from "../components/HighlightsTimeline";
 import Agenda from "../components/Agenda";
 import Cards from "../components/Cards";
 import Join from "../components/Join";
@@ -129,7 +129,7 @@ export default function Home() {
             {highlights.length > 0 && (
                 <section className="site-container site-section home-highlights">
                     <SectionHead title={tr("What the club has done")} />
-                    <Highlights />
+                    <HighlightsTimeline />
                 </section>
             )}
             {albumPhotos.length > 0 && (

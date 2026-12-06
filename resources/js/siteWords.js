@@ -584,6 +584,16 @@ export const siteWords = {
     Title: ["Titre", "العنوان"],
     "Display order": ["Ordre d’affichage", "ترتيب العرض"],
     "Linked event": ["Événement lié", "الفعالية المرتبطة"],
+    "Add a photo": ["Ajouter une photo", "إضافة صورة"],
+    "Replace the photo": ["Remplacer la photo", "استبدال الصورة"],
+    "Choose a JPG, PNG or WebP photo.": [
+        "Choisissez une photo JPG, PNG ou WebP.",
+        "اختر صورة بصيغة JPG أو PNG أو WebP.",
+    ],
+    "The photo must be 5 MB or smaller.": [
+        "La photo ne doit pas dépasser 5 Mo.",
+        "يجب ألا يتجاوز حجم الصورة 5 ميغابايت.",
+    ],
 };
 export const siteText = (locale, key) =>
     locale === "en" ? key : (siteWords[key]?.[locale === "ar" ? 1 : 0] ?? key);

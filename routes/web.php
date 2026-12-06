@@ -53,6 +53,7 @@ Route::prefix('api')->group(function () {
             Route::get('site', [Site::class, 'manage']);
             Route::put('site/profile', [Site::class, 'saveProfile']);
             Route::post('site/hero', [Site::class, 'saveHero']);
+            Route::post('site/highlight-photo', [Site::class, 'uploadHighlightPhoto']);
             Route::delete('site/hero', [Site::class, 'removeHero']);
             Route::post('site/content', [Site::class, 'save']);
             Route::patch('site/content/{content}', [Site::class, 'save']);
@@ -78,6 +79,7 @@ Route::prefix('api')->group(function () {
 });
 Route::get('/space/{path?}', fn () => view('app'))->where('path', '.*')->name('login');
 Route::get('/site-hero', [Site::class, 'heroMedia'])->name('site.hero');
+Route::get('/site-highlight/{name}', [Site::class, 'highlightPhoto'])->where('name', '[A-Za-z0-9]{40}\.(jpg|jpeg|png|webp)')->name('site.highlight');
 Route::get('/site-media/{photo}', [Site::class, 'media'])->whereNumber('photo')->name('site.media');
 Route::get('/sitemap.xml', [Site::class, 'sitemap'])->name('site.sitemap');
 Route::get('/robots.txt', [Site::class, 'robots'])->name('site.robots');

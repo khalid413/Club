@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
     ArrowDown,
     ArrowUp,
     CalendarDays,
     Check,
+    ImagePlus,
     MapPin,
     Plus,
     Trash2,
@@ -47,6 +48,7 @@ function toForm(profile) {
         highlights: (profile.highlights || []).map((item) => ({
             key: crypto.randomUUID(),
             date: item.date || "",
+            photo: item.photo || "",
             title: { ...blankTexts(), ...clean(item.title) },
             summary: { ...blankTexts(), ...clean(item.summary) },
         })),
@@ -60,6 +62,103 @@ function toForm(profile) {
 function clean(texts = {}) {
     return Object.fromEntries(
         Object.entries(texts || {}).map(([key, value]) => [key, value ?? ""]),
+    );
+}
+
+const photoTypes = ["image/jpeg", "image/png", "image/webp"];
+const photoLimit = 5 * 1024 * 1024;
+
+/**
+ * The optional photo of one highlight: uploaded at once, shown in the timeline once the
+ * highlights are saved.
+ */
+function HighlightPhoto({ api, item, tr, onChange }) {
+    const input = useRef(null);
+    const [busy, setBusy] = useState(false),
+        [error, setError] = useState("");
+    const shown = item.preview || item.photo;
+
+    async function choose(event) {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+        if (!file) return;
+        setError("");
+        if (!photoTypes.includes(file.type)) {
+            setError(tr("Choose a JPG, PNG or WebP photo."));
+            return;
+        }
+        if (file.size > photoLimit) {
+            setError(tr("The photo must be 5 MB or smaller."));
+            return;
+        }
+        setBusy(true);
+        try {
+            const body = new FormData();
+            body.append("photo", file);
+            const saved = await api("admin/site/highlight-photo", {
+                method: "POST",
+                body,
+            });
+            onChange({
+                photo: saved.photo,
+                preview: URL.createObjectURL(file),
+            });
+        } catch (e) {
+            setError(e.message);
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    return (
+        <div className="highlight-photo">
+            {shown ? (
+                <img src={shown} alt="" />
+            ) : (
+                <span className="highlight-photo-empty" aria-hidden="true">
+                    <ImagePlus size={22} />
+                </span>
+            )}
+            <div>
+                <p>{tr("Photo")}</p>
+                <div className="highlight-photo-actions">
+                    <button
+                        type="button"
+                        className="button secondary"
+                        disabled={busy}
+                        onClick={() => input.current?.click()}
+                    >
+                        <ImagePlus size={16} aria-hidden="true" />
+                        {busy
+                            ? tr("Uploading…")
+                            : tr(shown ? "Replace the photo" : "Add a photo")}
+                    </button>
+                    {shown && (
+                        <button
+                            type="button"
+                            className="button secondary"
+                            disabled={busy}
+                            onClick={() => onChange({ photo: "", preview: "" })}
+                        >
+                            <Trash2 size={16} aria-hidden="true" />
+                            {tr("Remove")}
+                        </button>
+                    )}
+                    <input
+                        ref={input}
+                        type="file"
+                        accept={photoTypes.join(",")}
+                        hidden
+                        onChange={choose}
+                    />
+                </div>
+                {error && (
+                    <small className="error" role="alert">
+                        {error}
+                    </small>
+                )}
+            </div>
+        </div>
     );
 }
 
@@ -135,6 +234,7 @@ export default function ClubProfileEditor({
                     },
                     highlights: form.highlights.map((item) => ({
                         date: item.date || null,
+                        photo: item.photo || null,
                         title: item.title,
                         summary: item.summary,
                     })),
@@ -500,6 +600,14 @@ export default function ClubProfileEditor({
                                             </div>
                                         </div>
                                         <div className="highlight-editor-fields">
+                                            <HighlightPhoto
+                                                api={api}
+                                                item={item}
+                                                tr={tr}
+                                                onChange={(patch) =>
+                                                    setHighlight(index, patch)
+                                                }
+                                            />
                                             <label className="highlight-date">
                                                 {tr("Date")}
                                                 <input
@@ -584,6 +692,7 @@ export default function ClubProfileEditor({
                                             {
                                                 key: crypto.randomUUID(),
                                                 date: "",
+                                                photo: "",
                                                 title: blankTexts(),
                                                 summary: blankTexts(),
                                             },

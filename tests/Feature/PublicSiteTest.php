@@ -15,6 +15,12 @@ class PublicSiteTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake('local');
+    }
+
     private function admin(): User
     {
         return User::factory()->create(['role' => 'admin', 'status' => 'active']);
@@ -50,6 +56,8 @@ class PublicSiteTest extends TestCase
         $this->actingAs($admin);
         $this->postJson('/api/admin/site/hero', ['media' => UploadedFile::fake()->create('notes.pdf', 10, 'application/pdf')])->assertUnprocessable()->assertJsonValidationErrors('media');
 
+        $this->postJson('/api/admin/site/hero', ['media' => UploadedFile::fake()->image('big.jpg')->size(9000)])->assertUnprocessable()->assertJsonValidationErrors('media');
+
         $this->postJson('/api/admin/site/hero', ['media' => UploadedFile::fake()->create('intro.mp4', 500, 'video/mp4')])->assertOk()->assertJsonPath('type', 'video');
         $video = $this->getJson('/api/public/site')->json('profile.hero');
         $this->assertSame('video', $video['type']);
@@ -64,6 +72,55 @@ class PublicSiteTest extends TestCase
         $this->deleteJson('/api/admin/site/hero')->assertOk();
         $this->assertCount(0, Storage::disk('local')->files('site/hero'));
         $this->getJson('/api/public/site')->assertJsonPath('profile.hero', null);
+    }
+
+    public function test_a_highlight_photo_is_public_only_once_the_highlights_are_saved_with_it(): void
+    {
+        Storage::fake('local');
+        $this->actingAs(User::factory()->create(['role' => 'member', 'status' => 'active']))
+            ->post('/api/admin/site/highlight-photo', ['photo' => UploadedFile::fake()->image('forum.jpg')], ['Accept' => 'application/json'])
+            ->assertForbidden();
+
+        $this->actingAs($this->admin());
+        $this->postJson('/api/admin/site/highlight-photo', ['photo' => UploadedFile::fake()->create('notes.pdf', 10, 'application/pdf')])->assertUnprocessable()->assertJsonValidationErrors('photo');
+        $this->postJson('/api/admin/site/highlight-photo', ['photo' => UploadedFile::fake()->image('huge.jpg')->size(6000)])->assertUnprocessable()->assertJsonValidationErrors('photo');
+
+        $url = $this->postJson('/api/admin/site/highlight-photo', ['photo' => UploadedFile::fake()->image('forum.jpg', 1200, 800)])->assertOk()->json('photo');
+        $this->assertMatchesRegularExpression('#^/site-highlight/[A-Za-z0-9]{40}\.jpg$#', $url);
+        $this->get($url)->assertNotFound();
+
+        $highlight = ['date' => '2025-06-14', 'photo' => $url, 'title' => ['fr' => 'Forum', 'ar' => 'منتدى', 'en' => 'Forum']];
+        $this->putJson('/api/admin/site/profile', $this->profilePayload(['highlights' => [$highlight]]))->assertOk()->assertJsonPath('highlights.0.photo', $url);
+        $this->getJson('/api/public/site')->assertJsonPath('profile.highlights.0.photo', $url);
+        $this->get($url)->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
+    }
+
+    public function test_replacing_or_removing_a_highlight_photo_deletes_the_old_file(): void
+    {
+        Storage::fake('local');
+        $this->actingAs($this->admin());
+        $first = $this->postJson('/api/admin/site/highlight-photo', ['photo' => UploadedFile::fake()->image('a.png')])->json('photo');
+        $this->putJson('/api/admin/site/profile', $this->profilePayload(['highlights' => [['date' => null, 'photo' => $first, 'title' => ['fr' => 'A', 'ar' => 'أ', 'en' => 'A']]]]))->assertOk();
+        $second = $this->postJson('/api/admin/site/highlight-photo', ['photo' => UploadedFile::fake()->image('b.webp')])->json('photo');
+        $this->assertCount(2, Storage::disk('local')->files('site/highlights'));
+
+        $this->putJson('/api/admin/site/profile', $this->profilePayload(['highlights' => [['date' => null, 'photo' => $second, 'title' => ['fr' => 'A', 'ar' => 'أ', 'en' => 'A']]]]))->assertOk();
+        $this->assertCount(1, Storage::disk('local')->files('site/highlights'));
+        $this->get($first)->assertNotFound();
+        $this->get($second)->assertOk();
+
+        $this->putJson('/api/admin/site/profile', $this->profilePayload(['highlights' => [$this->highlight('A')]]))->assertOk()->assertJsonPath('highlights.0.photo', null);
+        $this->assertCount(0, Storage::disk('local')->files('site/highlights'));
+    }
+
+    public function test_a_highlight_cannot_point_at_a_photo_that_was_not_uploaded(): void
+    {
+        Storage::fake('local');
+        $this->actingAs($this->admin());
+        foreach (['/site-highlight/'.str_repeat('a', 40).'.jpg', '../../.env', 'https://example.com/x.jpg'] as $photo) {
+            $this->putJson('/api/admin/site/profile', $this->profilePayload(['highlights' => [['date' => null, 'photo' => $photo, 'title' => ['fr' => 'A', 'ar' => 'أ', 'en' => 'A']]]]))
+                ->assertUnprocessable()->assertJsonValidationErrors('highlights.0.photo');
+        }
     }
 
     public function test_drafts_are_hidden_and_publishing_requires_three_translations(): void
