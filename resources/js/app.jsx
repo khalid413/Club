@@ -1464,7 +1464,6 @@ function Attendance({
                         </div>
                         <button
                             className="button secondary small"
-                    r.late_minutes || "",
                             onClick={exportCsv}
                             disabled={!rows.length && !absences.length}
                         >
@@ -1475,7 +1474,6 @@ function Attendance({
                     <MeetingBar
                         api={api}
                         date={date}
-                    "",
                         meeting={data.meeting}
                         onChange={reload}
                         today={today()}
@@ -1708,17 +1706,6 @@ function Attendance({
                                             ))}
                                         </tbody>
                                     </table>
-                                                        {r.late_minutes > 0 && (
-                                                            <span className="badge late">
-                                                                {t(
-                                                                    "Late {minutes} min",
-                                                                    {
-                                                                        minutes:
-                                                                            r.late_minutes,
-                                                                    },
-                                                                )}
-                                                            </span>
-                                                        )}
                                 </div>
                             ) : (
                                 <Empty
@@ -2755,11 +2742,6 @@ function App() {
             </aside>
             <div className="main-shell">
                 <header className="topbar">
-                    <div className="breadcrumb">
-                        {t("Workspace")}
-                        <ChevronRight size={13} />
-                        <strong>{titles[page][0]}</strong>
-                    </div>
                     <div className="topbar-actions">
                         <a
                             className="site-back-link"

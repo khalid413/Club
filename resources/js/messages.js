@@ -1144,9 +1144,3 @@ export const messages = {
             "يظهر المنسقون بصورهم في صفحة الفعالية العامة. يلمس الزوار صورة لرؤية التفاصيل.",
         ],
 };
-    "Late {minutes} min": ["Retard {minutes} min", "تأخر {minutes} د"],
-    "No meeting is open right now. Ask an administrator to open the meeting before scanning.":
-        [
-            "Aucune réunion n’est ouverte. Demandez à un administrateur d’ouvrir la réunion avant de scanner.",
-            "لا يوجد اجتماع مفتوح حاليًا. اطلب من المسؤول فتح الاجتماع قبل المسح.",
-        ],

@@ -2603,3 +2603,6 @@ body {
         justify-content: flex-end;
     }
 }
+.topbar {
+    justify-content: flex-end;
+}
