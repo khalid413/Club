@@ -406,6 +406,8 @@ export const messages = {
     "Search users": ["Rechercher un utilisateur", "البحث عن مستخدم"],
     Role: ["Rôle", "الدور"],
     "Make {role}": ["Passer {role}", "تعيين كـ {role}"],
+    "Administrator pass": ["Pass administrateur", "بطاقة المسؤول"],
+    "Staff pass": ["Pass staff", "بطاقة الطاقم"],
     admin: ["Administrateur", "مسؤول"],
     staff: ["Staff", "طاقم"],
     member: ["Membre", "عضو"],

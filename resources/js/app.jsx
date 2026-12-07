@@ -248,7 +248,7 @@ function Modal({ title, subtitle, children, close, wide = false }) {
         </div>
     );
 }
-function TicketCard({ ticket, pending = false }) {
+function TicketCard({ ticket, pending = false, role = "member" }) {
     const download = () => {
         const svg = document.querySelector(".ticket-qr svg");
         const blob = new Blob([new XMLSerializer().serializeToString(svg)], {
@@ -264,7 +264,15 @@ function TicketCard({ ticket, pending = false }) {
     return (
         <div className="ticket-card">
             <span className="eyebrow">
-                {pending ? t("Membership request") : t("Membership pass")}
+                {pending
+                    ? t("Membership request")
+                    : t(
+                          role === "admin"
+                              ? "Administrator pass"
+                              : role === "staff"
+                                ? "Staff pass"
+                                : "Membership pass",
+                      )}
             </span>
             <div className="ticket-qr">
                 <QRCodeSVG
@@ -281,8 +289,21 @@ function TicketCard({ ticket, pending = false }) {
             <p>
                 <bdi dir="ltr">{ticket.phone}</bdi>
             </p>
-            <span className={"badge " + (pending ? "amber" : "green")}>
-                {pending ? t("Awaiting activation") : t("Active member")}
+            <span
+                className={
+                    "badge " +
+                    (pending
+                        ? "amber"
+                        : role === "member"
+                          ? "green"
+                          : "role-" + role)
+                }
+            >
+                {pending
+                    ? t("Awaiting activation")
+                    : role === "member"
+                      ? t("Active member")
+                      : t(role)}
             </span>
             <div className="ticket-note">
                 {pending
@@ -1236,12 +1257,13 @@ function Attendance({
                 .replace(/^[=+@-]/, "'$&") +
             '"';
         const csv =
-            "Name,Email,Phone,Status,Checked in,Reason,Note\r\n" +
+            "Name,Email,Phone,Role,Status,Checked in,Reason,Note\r\n" +
             [
                 ...rows.map((r) => [
                     r.name,
                     r.email,
                     r.phone,
+                    r.role,
                     "present",
                     r.checked_in_at,
                     "",
@@ -1251,6 +1273,7 @@ function Attendance({
                     a.user?.name,
                     a.user?.email,
                     a.user?.phone,
+                    "member",
                     a.status,
                     "",
                     reasonLabel(a),
@@ -1456,6 +1479,14 @@ function Attendance({
                                                                         }
                                                                     </bdi>
                                                                 </small>
+                                                                <span
+                                                                    className={
+                                                                        "badge role-" +
+                                                                        r.role
+                                                                    }
+                                                                >
+                                                                    {t(r.role)}
+                                                                </span>
                                                             </div>
                                                         </div>
                                                     </td>
@@ -1480,64 +1511,85 @@ function Attendance({
                                                         </span>
                                                     </td>
                                                     <td>
-                                                        <button
-                                                            className="text-button day-stars"
-                                                            onClick={() =>
-                                                                history(r)
-                                                            }
-                                                        >
-                                                            <Star
-                                                                size={14}
-                                                                aria-hidden="true"
-                                                            />
-                                                            {r.day_stars || 0} ·
-                                                            +{r.day_points || 0}
-                                                        </button>
-                                                        <RemarkBadge
-                                                            member={r}
-                                                        />
+                                                        {r.role ===
+                                                            "member" && (
+                                                            <>
+                                                                <button
+                                                                    className="text-button day-stars"
+                                                                    onClick={() =>
+                                                                        history(
+                                                                            r,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    <Star
+                                                                        size={
+                                                                            14
+                                                                        }
+                                                                        aria-hidden="true"
+                                                                    />
+                                                                    {r.day_stars ||
+                                                                        0}{" "}
+                                                                    · +
+                                                                    {r.day_points ||
+                                                                        0}
+                                                                </button>
+                                                                <RemarkBadge
+                                                                    member={r}
+                                                                />
+                                                            </>
+                                                        )}
                                                     </td>
                                                     <td>
-                                                        <div className="community-actions">
-                                                            <button
-                                                                className="button secondary small"
-                                                                disabled={Boolean(
-                                                                    r.banned_at,
-                                                                )}
-                                                                onClick={() =>
-                                                                    award(r)
-                                                                }
-                                                                aria-label={t(
-                                                                    "Award a star",
-                                                                )}
-                                                                title={t(
-                                                                    "Award a star",
-                                                                )}
-                                                            >
-                                                                <Star
-                                                                    size={17}
-                                                                />
-                                                            </button>
-                                                            <button
-                                                                className="button secondary small"
-                                                                disabled={Boolean(
-                                                                    r.banned_at,
-                                                                )}
-                                                                onClick={() =>
-                                                                    remark(r)
-                                                                }
-                                                                aria-label={t(
-                                                                    "Add a remark",
-                                                                )}
-                                                                title={t(
-                                                                    "Add a remark",
-                                                                )}
-                                                            >
-                                                                <MessageSquare
-                                                                    size={16}
-                                                                />
-                                                            </button>
-                                                        </div>
+                                                        {r.role ===
+                                                            "member" && (
+                                                            <div className="community-actions">
+                                                                <button
+                                                                    className="button secondary small"
+                                                                    disabled={Boolean(
+                                                                        r.banned_at,
+                                                                    )}
+                                                                    onClick={() =>
+                                                                        award(r)
+                                                                    }
+                                                                    aria-label={t(
+                                                                        "Award a star",
+                                                                    )}
+                                                                    title={t(
+                                                                        "Award a star",
+                                                                    )}
+                                                                >
+                                                                    <Star
+                                                                        size={
+                                                                            17
+                                                                        }
+                                                                    />
+                                                                </button>
+                                                                <button
+                                                                    className="button secondary small"
+                                                                    disabled={Boolean(
+                                                                        r.banned_at,
+                                                                    )}
+                                                                    onClick={() =>
+                                                                        remark(
+                                                                            r,
+                                                                        )
+                                                                    }
+                                                                    aria-label={t(
+                                                                        "Add a remark",
+                                                                    )}
+                                                                    title={t(
+                                                                        "Add a remark",
+                                                                    )}
+                                                                >
+                                                                    <MessageSquare
+                                                                        size={
+                                                                            16
+                                                                        }
+                                                                    />
+                                                                </button>
+                                                            </div>
+                                                        )}
                                                     </td>
                                                 </tr>
                                             ))}
@@ -2621,6 +2673,15 @@ function App() {
                                 year: "numeric",
                             })}
                         </span>
+                        {operator && (
+                            <button
+                                className="icon-button"
+                                aria-label={t("My QR code")}
+                                onClick={() => setModal({ type: "ticket" })}
+                            >
+                                <Ticket size={20} />
+                            </button>
+                        )}
                         <button
                             className="icon-button"
                             aria-label={operator ? t("Scan") : t("My QR code")}
@@ -3129,7 +3190,10 @@ function App() {
             )}{" "}
             {modal?.type === "ticket" && (
                 <Modal title={t("Your club pass")} close={() => setModal(null)}>
-                    <TicketCard ticket={session.ticket} />
+                    <TicketCard
+                        ticket={session.ticket}
+                        role={session.user.role}
+                    />
                 </Modal>
             )}
             {modal?.type === "member-card" && (
