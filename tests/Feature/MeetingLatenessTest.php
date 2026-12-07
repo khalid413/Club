@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Meeting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -37,15 +36,17 @@ class MeetingLatenessTest extends TestCase
         $this->assertSame(0, $rows[$staff->id]['late_minutes']);
     }
 
-    public function test_nobody_can_check_in_before_the_meeting_is_opened(): void
+    public function test_a_check_in_without_an_open_meeting_is_accepted_once_a_day_and_is_never_late(): void
     {
         $admin = $this->account('admin');
         $member = $this->account('member');
 
-        $this->actingAs($admin)->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertUnprocessable();
-        $this->assertDatabaseCount('attendances', 0);
+        $this->actingAs($admin);
+        $this->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertOk()->assertJsonPath('duplicate', false);
+        $this->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertOk()->assertJsonPath('duplicate', true);
+        $this->assertDatabaseCount('attendances', 1);
 
-        Meeting::factory()->create(['opened_by' => $admin->id]);
-        $this->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertOk();
+        $row = $this->getJson('/api/admin/attendance?date='.now()->toDateString().'&month='.now()->format('Y-m'))->assertOk()->json('rows.0');
+        $this->assertSame(0, $row['late_minutes']);
     }
 }

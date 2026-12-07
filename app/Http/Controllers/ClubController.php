@@ -227,8 +227,6 @@ class ClubController extends Controller
             return ['user' => $user];
         }
 
-        abort_unless(Meeting::where('day', now()->toDateString())->whereNull('closed_at')->exists(), 422, 'No meeting is open right now. Ask an administrator to open the meeting before scanning.');
-
         return DB::transaction(function () use ($r, $user): array {
             $user = User::lockForUpdate()->findOrFail($user->id);
             abort_if($user->banned_at, 422, 'Check-in rejected: this member is banned after three remarks.');

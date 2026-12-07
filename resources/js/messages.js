@@ -407,14 +407,14 @@ export const messages = {
     Role: ["Rôle", "الدور"],
     "Make {role}": ["Passer {role}", "تعيين كـ {role}"],
     "Late {minutes} min": ["Retard {minutes} min", "تأخر {minutes} د"],
-    "No meeting is open right now. Ask an administrator to open the meeting before scanning.":
-        [
-            "Aucune réunion n’est ouverte. Demandez à un administrateur d’ouvrir la réunion avant de scanner.",
-            "لا يوجد اجتماع مفتوح حاليًا. اطلب من المسؤول فتح الاجتماع قبل المسح.",
-        ],
     "Administrator pass": ["Pass administrateur", "بطاقة المسؤول"],
     "Staff pass": ["Pass staff", "بطاقة الطاقم"],
     admin: ["Administrateur", "مسؤول"],
+    Sound: ["Son", "الصوت"],
+    "Ready for the next member.": [
+        "Prêt pour le membre suivant.",
+        "جاهز للعضو التالي.",
+    ],
     super_admin: ["Super administrateur", "المسؤول العام"],
     "Super administrators": ["Super administrateurs", "المسؤولون العامون"],
     "Super administrator pass": [

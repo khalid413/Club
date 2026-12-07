@@ -35,7 +35,6 @@ class ClubWorkflowTest extends TestCase
         $this->postJson('/api/admin/scan', ['code' => json_encode($response->json('ticket')), 'mode' => 'activation'])->assertOk()->assertJsonPath('user.id', $member->id);
         $this->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertStatus(422);
         $this->patchJson('/api/admin/users/'.$member->id, ['status' => 'active', 'password' => 'FirstPassword123'])->assertOk();
-        $this->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertStatus(422)->assertJsonPath('message', 'No meeting is open right now. Ask an administrator to open the meeting before scanning.');
         Meeting::factory()->create(['opened_by' => $admin->id]);
         $this->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertOk()->assertJsonPath('duplicate', false);
         $this->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertOk()->assertJsonPath('duplicate', true);

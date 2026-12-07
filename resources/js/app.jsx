@@ -327,20 +327,71 @@ function Scanner({ mode, close, onResult }) {
     const [error, setError] = useState(""),
         [busy, setBusy] = useState(false),
         [camera, setCamera] = useState(false);
+    const [last, setLast] = useState(null),
+        [recent, setRecent] = useState([]),
+        [sound, setSound] = useState(true);
     const scannerRef = useRef(null),
         lock = useRef(false),
-        mounted = useRef(true);
+        mounted = useRef(true),
+        audio = useRef(null),
+        seen = useRef(new Map());
+    /** Short tones: rising for a new check-in, a double tone when already in, low for a refusal. */
+    function tone(kind) {
+        try {
+            if (navigator.vibrate)
+                navigator.vibrate(kind === "ok" ? 60 : [40, 40, 40]);
+            if (!sound) return;
+            const Context = window.AudioContext || window.webkitAudioContext;
+            audio.current = audio.current || new Context();
+            const ctx = audio.current;
+            ctx.resume?.();
+            const steps =
+                kind === "ok"
+                    ? [
+                          [880, 0],
+                          [1318, 0.12],
+                      ]
+                    : kind === "again"
+                      ? [
+                            [660, 0],
+                            [660, 0.16],
+                        ]
+                      : [
+                            [220, 0],
+                            [170, 0.16],
+                        ];
+            for (const [frequency, delay] of steps) {
+                const oscillator = ctx.createOscillator(),
+                    gain = ctx.createGain(),
+                    at = ctx.currentTime + delay;
+                oscillator.type = kind === "error" ? "sawtooth" : "sine";
+                oscillator.frequency.value = frequency;
+                gain.gain.setValueAtTime(0.0001, at);
+                gain.gain.exponentialRampToValueAtTime(0.3, at + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.14);
+                oscillator.connect(gain).connect(ctx.destination);
+                oscillator.start(at);
+                oscillator.stop(at + 0.16);
+            }
+        } catch {
+            /* A device without audio simply stays silent. */
+        }
+    }
     useEffect(
         () => () => {
             mounted.current = false;
+            audio.current?.close?.();
             const scanner = scannerRef.current;
             if (scanner?.isScanning) scanner.stop().catch(() => {});
         },
         [],
     );
     async function submit(code) {
-        if (lock.current) return;
+        const key = String(code),
+            now = Date.now();
+        if (lock.current || now - (seen.current.get(key) || 0) < 4000) return;
         lock.current = true;
+        seen.current.set(key, now);
         setBusy(true);
         setError("");
         try {
@@ -348,12 +399,31 @@ function Scanner({ mode, close, onResult }) {
                 method: "POST",
                 body: { code, mode },
             });
-            if (scannerRef.current?.isScanning) await scannerRef.current.stop();
+            if (mode === "activation") {
+                if (scannerRef.current?.isScanning)
+                    await scannerRef.current.stop();
+                onResult(data);
+                return;
+            }
+            tone(data.duplicate ? "again" : "ok");
+            if (!mounted.current) return;
+            setLast({ name: data.user.name, duplicate: data.duplicate });
+            if (!data.duplicate)
+                setRecent((list) =>
+                    [{ id: data.user.id, name: data.user.name }, ...list].slice(
+                        0,
+                        6,
+                    ),
+                );
             onResult(data);
         } catch (e) {
-            setError(e.message);
-            lock.current = false;
+            tone("error");
+            if (mounted.current) {
+                setLast(null);
+                setError(e.message);
+            }
         } finally {
+            lock.current = false;
             if (mounted.current) setBusy(false);
         }
     }
@@ -363,6 +433,10 @@ function Scanner({ mode, close, onResult }) {
             const { Html5Qrcode } = await import("html5-qrcode");
             const s = scannerRef.current || new Html5Qrcode("qr-reader");
             scannerRef.current = s;
+            // Created here, from the click, so the browser allows the sounds later.
+            const Context = window.AudioContext || window.webkitAudioContext;
+            if (Context && !audio.current) audio.current = new Context();
+            audio.current?.resume?.();
             await s.start(
                 { facingMode: "environment" },
                 { fps: 8, qrbox: { width: 230, height: 230 } },
@@ -457,6 +531,52 @@ function Scanner({ mode, close, onResult }) {
                     </button>
                 </form>
             </details>
+            {mode === "attendance" && (
+                <div className="scan-status">
+                    <label className="scan-sound">
+                        <input
+                            type="checkbox"
+                            checked={sound}
+                            onChange={(e) => setSound(e.target.checked)}
+                        />
+                        {t("Sound")}
+                    </label>
+                    <div
+                        className={
+                            "scan-result" +
+                            (last ? (last.duplicate ? " again" : " ok") : "")
+                        }
+                        role="status"
+                        aria-live="polite"
+                    >
+                        {last ? (
+                            <>
+                                <CheckCircle2 size={22} aria-hidden="true" />
+                                <span dir="auto">
+                                    {t(
+                                        last.duplicate
+                                            ? "{name} has already checked in today."
+                                            : "{name} checked in successfully.",
+                                        { name: last.name },
+                                    )}
+                                </span>
+                            </>
+                        ) : (
+                            <span>{t("Ready for the next member.")}</span>
+                        )}
+                    </div>
+                    {recent.length > 0 && (
+                        <ul className="scan-recent">
+                            {recent.map((item) => (
+                                <li key={item.id} dir="auto">
+                                    <Check size={14} aria-hidden="true" />
+                                    {item.name}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+            )}
             {error && (
                 <p className="error" role="alert">
                     {error}
@@ -3255,15 +3375,7 @@ function App() {
                     onResult={(data) => {
                         if (modal.mode === "activation")
                             setModal({ type: "member", member: data.user });
-                        else
-                            saved(
-                                t(
-                                    data.duplicate
-                                        ? "{name} has already checked in today."
-                                        : "{name} checked in successfully.",
-                                    { name: data.user.name },
-                                ),
-                            );
+                        else refresh({ silent: true });
                     }}
                 />
             )}
