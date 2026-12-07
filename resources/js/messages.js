@@ -406,9 +406,40 @@ export const messages = {
     "Search users": ["Rechercher un utilisateur", "البحث عن مستخدم"],
     Role: ["Rôle", "الدور"],
     "Make {role}": ["Passer {role}", "تعيين كـ {role}"],
+    "Late {minutes} min": ["Retard {minutes} min", "تأخر {minutes} د"],
+    "No meeting is open right now. Ask an administrator to open the meeting before scanning.":
+        [
+            "Aucune réunion n’est ouverte. Demandez à un administrateur d’ouvrir la réunion avant de scanner.",
+            "لا يوجد اجتماع مفتوح حاليًا. اطلب من المسؤول فتح الاجتماع قبل المسح.",
+        ],
     "Administrator pass": ["Pass administrateur", "بطاقة المسؤول"],
     "Staff pass": ["Pass staff", "بطاقة الطاقم"],
     admin: ["Administrateur", "مسؤول"],
+    super_admin: ["Super administrateur", "المسؤول العام"],
+    "Super administrators": ["Super administrateurs", "المسؤولون العامون"],
+    "Super administrator pass": [
+        "Pass super administrateur",
+        "بطاقة المسؤول العام",
+    ],
+    "Make super administrator": [
+        "Nommer super administrateur",
+        "تعيين مسؤول عام",
+    ],
+    "A super administrator can delete accounts and manage everything. Enter the secret code to continue.":
+        [
+            "Un super administrateur peut supprimer des comptes et tout gérer. Saisissez le code secret pour continuer.",
+            "يمكن للمسؤول العام حذف الحسابات وإدارة كل شيء. أدخل الرمز السري للمتابعة.",
+        ],
+    "Secret code": ["Code secret", "الرمز السري"],
+    Confirm: ["Confirmer", "تأكيد"],
+    Delete: ["Supprimer", "حذف"],
+    "Yes, delete": ["Oui, supprimer", "نعم، احذف"],
+    "Account deleted.": ["Compte supprimé.", "تم حذف الحساب."],
+    "Delete {name} permanently? This cannot be undone. Their check-ins, stars and remarks stay in the club history.":
+        [
+            "Supprimer {name} définitivement ? Cette action est irréversible. Ses présences, étoiles et remarques restent dans l’historique du club.",
+            "حذف {name} نهائيًا؟ لا يمكن التراجع عن ذلك. تبقى حضوراته ونجومه وملاحظاته في سجل النادي.",
+        ],
     staff: ["Staff", "طاقم"],
     member: ["Membre", "عضو"],
     "Role updated.": ["Rôle mis à jour.", "تم تحديث الدور."],

@@ -560,8 +560,9 @@ const roleFilters = [
     ["member", "Members"],
     ["staff", "Staff"],
     ["admin", "Administrators"],
+    ["super_admin", "Super administrators"],
 ];
-export function UsersPage({ members, changeRole, edit, busy }) {
+export function UsersPage({ members, changeRole, edit, busy, viewer }) {
     const [query, setQuery] = useState(""),
         [role, setRole] = useState("all");
     const count = (key) =>
@@ -649,9 +650,19 @@ export function UsersPage({ members, changeRole, edit, busy }) {
                                     </td>
                                     <td>
                                         <div className="community-actions">
-                                            {["member", "staff", "admin"]
+                                            {[
+                                                "member",
+                                                "staff",
+                                                "admin",
+                                                "super_admin",
+                                            ]
                                                 .filter(
-                                                    (role) => role !== m.role,
+                                                    (role) =>
+                                                        role !== m.role &&
+                                                        (viewer ===
+                                                            "super_admin" ||
+                                                            m.role !==
+                                                                "super_admin"),
                                                 )
                                                 .map((role) => (
                                                     <button
@@ -672,7 +683,9 @@ export function UsersPage({ members, changeRole, edit, busy }) {
                                                         })}
                                                     </button>
                                                 ))}
-                                            {m.role !== "admin" &&
+                                            {m.role !== "super_admin" &&
+                                                (m.role !== "admin" ||
+                                                    viewer === "super_admin") &&
                                                 !m.banned_at && (
                                                     <button
                                                         className="button secondary small"

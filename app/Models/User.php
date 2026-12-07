@@ -16,6 +16,21 @@ class User extends Authenticatable
 
     protected $hidden = ['password', 'remember_token', 'qr_token', 'claim_hash', 'welcome_password', 'welcome_password_expires_at'];
 
+    public const ADMIN_ROLES = ['admin', 'super_admin'];
+
+    /**
+     * An administrator or a super administrator: everyone who manages the club.
+     */
+    public function isAdministrator(): bool
+    {
+        return in_array($this->role, self::ADMIN_ROLES, true);
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'super_admin';
+    }
+
     protected static function booted(): void
     {
         static::creating(function (User $user): void {

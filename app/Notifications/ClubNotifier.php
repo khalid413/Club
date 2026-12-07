@@ -50,7 +50,7 @@ class ClubNotifier
      */
     public static function administrators(): Collection
     {
-        return User::where('role', 'admin')->where('status', 'active')->whereNull('banned_at')->get();
+        return User::whereIn('role', User::ADMIN_ROLES)->where('status', 'active')->whereNull('banned_at')->get();
     }
 
     /**
@@ -60,6 +60,6 @@ class ClubNotifier
      */
     public static function staff(): Collection
     {
-        return User::whereIn('role', ['admin', 'staff'])->where('status', 'active')->whereNull('banned_at')->get();
+        return User::whereIn('role', ['admin', 'super_admin', 'staff'])->where('status', 'active')->whereNull('banned_at')->get();
     }
 }

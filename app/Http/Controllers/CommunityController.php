@@ -13,6 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class CommunityController extends Controller
@@ -20,7 +21,7 @@ class CommunityController extends Controller
     public function users(Request $request): Collection
     {
         return User::query()->select('users.*')
-            ->when($request->user()->role !== 'admin', fn ($query) => $query->where('role', 'member'))
+            ->when(! $request->user()->isAdministrator(), fn ($query) => $query->where('role', 'member'))
             ->selectSub(DB::table('awards')->selectRaw('COALESCE(SUM(points), 0)')->whereColumn('user_id', 'users.id'), 'score')
             ->selectSub(DB::table('awards')->selectRaw('COUNT(*)')->whereColumn('user_id', 'users.id'), 'stars')
             ->selectSub(DB::table('remarks')->selectRaw('COUNT(*)')->whereColumn('user_id', 'users.id')->whereNull('archived_at'), 'remark_count')
@@ -29,22 +30,64 @@ class CommunityController extends Controller
 
     public function role(Request $request, User $user): User
     {
-        $data = $request->validate(['role' => ['required', Rule::in(['admin', 'staff', 'member'])]]);
+        $data = $request->validate(['role' => ['required', Rule::in(['super_admin', 'admin', 'staff', 'member'])], 'code' => ['nullable', 'string', 'max:50']]);
+        $actor = $request->user();
+        abort_if($user->isSuperAdmin() && ! $actor->isSuperAdmin(), 403, 'Only a super administrator can change a super administrator.');
+        if ($data['role'] === 'super_admin' && ! $user->isSuperAdmin()) {
+            $expected = (string) config('club.super_admin_code');
+            abort_if($expected === '', 403, 'The super administrator code is not configured on this server.');
+            abort_unless(hash_equals($expected, (string) ($data['code'] ?? '')), 403, 'The super administrator code is not correct.');
+        }
+        unset($data['code']);
 
         return DB::transaction(function () use ($user, $data): User {
-            $administrators = User::where('role', 'admin')->where('status', 'active')->whereNull('banned_at')->orderBy('id')->lockForUpdate()->get();
+            $administrators = User::whereIn('role', User::ADMIN_ROLES)->where('status', 'active')->whereNull('banned_at')->orderBy('id')->lockForUpdate()->get();
             $user = User::lockForUpdate()->findOrFail($user->id);
             abort_unless($user->status === 'active' && ! $user->banned_at, 422, 'Only active accounts can change role.');
-            abort_if($user->role === 'admin' && $data['role'] !== 'admin' && $administrators->count() <= 1, 422, 'The club must keep at least one administrator.');
+            abort_if($user->isAdministrator() && ! in_array($data['role'], User::ADMIN_ROLES, true) && $administrators->count() <= 1, 422, 'The club must keep at least one administrator.');
+            abort_if($user->isSuperAdmin() && $data['role'] !== 'super_admin' && $administrators->where('role', 'super_admin')->count() <= 1, 422, 'The club must keep at least one super administrator.');
             $user->update($data);
 
             return $user;
         }, 3);
     }
 
+    /**
+     * Permanently deletes an account. Only a super administrator may do it, never to themself and
+     * never to another super administrator. What the person recorded for the club (check-ins, stars,
+     * remarks, meetings) is kept and credited to the super administrator who deletes the account.
+     *
+     * @return array{ok: bool}
+     */
+    public function destroy(Request $request, User $user): array
+    {
+        $actor = $request->user();
+        abort_unless($actor->isSuperAdmin(), 403);
+        abort_if($user->id === $actor->id, 422, 'You cannot delete your own account.');
+        abort_if($user->isSuperAdmin(), 422, 'Remove the super administrator role before deleting this account.');
+
+        DB::transaction(function () use ($user, $actor): void {
+            foreach (['attendances' => 'recorded_by', 'awards' => 'recorded_by', 'remarks' => 'recorded_by', 'meetings' => 'opened_by'] as $table => $column) {
+                DB::table($table)->where($column, $user->id)->update([$column => $actor->id]);
+            }
+            foreach (['remarks' => 'archived_by', 'complaints' => 'replied_by', 'absences' => 'reviewed_by', 'meetings' => 'closed_by'] as $table => $column) {
+                DB::table($table)->where($column, $user->id)->update([$column => null]);
+            }
+            DB::table('sessions')->where('user_id', $user->id)->delete();
+            $user->notifications()->delete();
+            $user->pushSubscriptions()->delete();
+            $user->delete();
+        });
+        if ($user->photo) {
+            Storage::disk('public')->delete($user->photo);
+        }
+
+        return ['ok' => true];
+    }
+
     public function norms(Request $request): Collection
     {
-        return DB::table('norms')->when($request->user()->role !== 'admin', fn ($query) => $query->where('active', true))->orderBy('title')->get();
+        return DB::table('norms')->when(! $request->user()->isAdministrator(), fn ($query) => $query->where('active', true))->orderBy('title')->get();
     }
 
     public function saveNorm(Request $request, ?int $norm = null): JsonResponse
@@ -116,7 +159,7 @@ class CommunityController extends Controller
 
     public function history(Request $request, User $user): array
     {
-        abort_unless($request->user()->id === $user->id || in_array($request->user()->role, ['admin', 'staff'], true), 403);
+        abort_unless($request->user()->id === $user->id || in_array($request->user()->role, ['admin', 'super_admin', 'staff'], true), 403);
         $awards = DB::table('awards')->join('users', 'users.id', '=', 'awards.recorded_by')->where('awards.user_id', $user->id)->select('awards.*', 'users.name as author')->orderByDesc('awards.id')->get();
         $items = DB::table('award_items')->whereIn('award_id', $awards->pluck('id'))->get()->groupBy('award_id');
         foreach ($awards as $award) {
@@ -132,7 +175,7 @@ class CommunityController extends Controller
     public function complaints(Request $request): Collection
     {
         return DB::table('complaints')->join('users', 'users.id', '=', 'complaints.user_id')->leftJoin('events', 'events.id', '=', 'complaints.event_id')
-            ->when(! in_array($request->user()->role, ['admin', 'staff'], true), fn ($query) => $query->where('complaints.user_id', $request->user()->id))
+            ->when(! in_array($request->user()->role, ['admin', 'super_admin', 'staff'], true), fn ($query) => $query->where('complaints.user_id', $request->user()->id))
             ->select('complaints.*', 'users.name as member_name', 'events.title as event_title')->orderByDesc('complaints.id')->get();
     }
 

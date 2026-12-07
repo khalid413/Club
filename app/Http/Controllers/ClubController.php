@@ -115,7 +115,7 @@ class ClubController extends Controller
 
     public function updateUser(Request $r, User $user): User
     {
-        abort_if($user->role === 'admin', 403);
+        abort_if($user->isSuperAdmin() || ($user->role === 'admin' && ! $r->user()->isSuperAdmin()), 403);
         abort_if($user->banned_at, 422, 'Reactivate this member from Jail first.');
         $data = $r->validate(['name' => 'sometimes|required|string|max:120', 'email' => ['sometimes', 'required', 'email', Rule::unique('users')->ignore($user->id)], 'phone' => ['sometimes', 'required', 'regex:/^\+?[0-9]{8,15}$/', Rule::unique('users')->ignore($user->id)], 'status' => ['sometimes', Rule::in(['active', 'suspended'])], 'password' => 'nullable|string|min:8|max:128']);
         $approving = $user->status === 'pending';
@@ -222,7 +222,7 @@ class ClubController extends Controller
         $user = User::where('qr_token', $token)->when($r->mode === 'activation', fn ($query) => $query->where('role', 'member'))->first();
         abort_unless($user, 404, 'This ticket was not found.');
         if ($r->mode === 'activation') {
-            abort_unless($r->user()->role === 'admin', 403);
+            abort_unless($r->user()->isAdministrator(), 403);
 
             return ['user' => $user];
         }
@@ -271,14 +271,14 @@ class ClubController extends Controller
     public function events(Request $r)
     {
         $q = ClubEvent::withCount('bookings')->with('recipients:id,name', 'photos')->withExists(['bookings as booked' => fn ($q) => $q->where('users.id', $r->user()->id)]);
-        if ($r->user()->role !== 'admin') {
+        if (! $r->user()->isAdministrator()) {
             $q->visibleTo($r->user());
         } else {
             $q->with('coordinators');
         }
 
         return $q->orderByRaw('starts_at IS NULL')->orderBy('starts_at')->get()->map(function ($event) use ($r) {
-            if ($r->user()->role !== 'admin') {
+            if (! $r->user()->isAdministrator()) {
                 $event->unsetRelation('recipients');
             }
 
@@ -345,7 +345,7 @@ class ClubController extends Controller
         $invitation = $recipients !== [];
         // An event with selected members is announced to them only; otherwise to every active member,
         // and to the staff and administrators too, except the person who just saved it.
-        $audience = User::whereIn('role', $invitation ? ['member'] : ['member', 'staff', 'admin'])->where('status', 'active')->whereNull('banned_at')
+        $audience = User::whereIn('role', $invitation ? ['member'] : ['member', 'staff', 'admin', 'super_admin'])->where('status', 'active')->whereNull('banned_at')
             ->where('id', '!=', $r->user()->id)
             ->when($invitation, fn ($query) => $query->whereIn('id', $recipients));
         if (($created && $upcoming) || $dateAnnounced) {

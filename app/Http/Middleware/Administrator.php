@@ -9,7 +9,7 @@ class Administrator
 {
     public function handle(Request $request, Closure $next)
     {
-        abort_unless($request->user()?->role === 'admin', 403);
+        abort_unless($request->user()?->isAdministrator(), 403);
 
         return $next($request);
     }

@@ -267,11 +267,13 @@ function TicketCard({ ticket, pending = false, role = "member" }) {
                 {pending
                     ? t("Membership request")
                     : t(
-                          role === "admin"
-                              ? "Administrator pass"
-                              : role === "staff"
-                                ? "Staff pass"
-                                : "Membership pass",
+                          role === "super_admin"
+                              ? "Super administrator pass"
+                              : role === "admin"
+                                ? "Administrator pass"
+                                : role === "staff"
+                                  ? "Staff pass"
+                                  : "Membership pass",
                       )}
             </span>
             <div className="ticket-qr">
@@ -582,9 +584,22 @@ function CredentialsList({ done, close }) {
         </Modal>
     );
 }
-function MemberForm({ member, close, saved, refuse, approved }) {
+function MemberForm({ member, close, saved, refuse, approved, canDelete }) {
     const [busy, setBusy] = useState(false),
+        [confirmDelete, setConfirmDelete] = useState(false),
         [error, setError] = useState("");
+    async function remove() {
+        setBusy(true);
+        try {
+            await api("admin/users/" + member.id, { method: "DELETE" });
+            saved(t("Account deleted."));
+        } catch (e) {
+            setError(e.message);
+            setConfirmDelete(false);
+        } finally {
+            setBusy(false);
+        }
+    }
     const pending = member.status === "pending";
     async function submit(e) {
         e.preventDefault();
@@ -687,7 +702,23 @@ function MemberForm({ member, close, saved, refuse, approved }) {
                     </label>
                 )}
                 {error && <p className="error">{error}</p>}
-                <div className={pending ? "request-actions" : undefined}>
+                {confirmDelete && (
+                    <p className="error" role="alert">
+                        {t(
+                            "Delete {name} permanently? This cannot be undone. Their check-ins, stars and remarks stay in the club history.",
+                            { name: member.name },
+                        )}
+                    </p>
+                )}
+                <div
+                    className={
+                        pending
+                            ? "request-actions"
+                            : canDelete
+                              ? "form-actions-row"
+                              : undefined
+                    }
+                >
                     {pending && (
                         <button
                             type="button"
@@ -710,7 +741,74 @@ function MemberForm({ member, close, saved, refuse, approved }) {
                               : t("Save changes")}
                         <Check size={18} />
                     </button>
+                    {canDelete && !pending && (
+                        <button
+                            type="button"
+                            className="button destructive"
+                            disabled={busy}
+                            onClick={() =>
+                                confirmDelete
+                                    ? remove()
+                                    : setConfirmDelete(true)
+                            }
+                        >
+                            <Trash2 size={18} />
+                            {confirmDelete ? t("Yes, delete") : t("Delete")}
+                        </button>
+                    )}
                 </div>
+            </form>
+        </Modal>
+    );
+}
+/** Asks for the secret code before a user becomes a super administrator. */
+function SuperAdminCodeDialog({ member, close, done }) {
+    const [busy, setBusy] = useState(false),
+        [error, setError] = useState("");
+    async function submit(e) {
+        e.preventDefault();
+        setBusy(true);
+        try {
+            const code = new FormData(e.currentTarget).get("code");
+            const changed = await api(`admin/users/${member.id}/role`, {
+                method: "PATCH",
+                body: { role: "super_admin", code },
+            });
+            done(changed);
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setBusy(false);
+        }
+    }
+    return (
+        <Modal
+            title={t("Make super administrator")}
+            subtitle={t(
+                "A super administrator can delete accounts and manage everything. Enter the secret code to continue.",
+            )}
+            close={close}
+        >
+            <form onSubmit={submit} className="stack">
+                <p>
+                    <strong dir="auto">{member.name}</strong>
+                </p>
+                <label>
+                    {t("Secret code")}
+                    <input
+                        name="code"
+                        type="password"
+                        inputMode="numeric"
+                        autoComplete="off"
+                        required
+                        autoFocus
+                    />
+                </label>
+                {error && <p className="error">{error}</p>}
+                <button className="button primary full" disabled={busy}>
+                    {busy ? t("Saving…") : t("Confirm")}
+                    <Check size={18} />
+                </button>
             </form>
         </Modal>
     );
@@ -1266,6 +1364,7 @@ function Attendance({
                     r.role,
                     "present",
                     r.checked_in_at,
+                    r.late_minutes || "",
                     "",
                     "",
                 ]),
@@ -1275,6 +1374,7 @@ function Attendance({
                     a.user?.phone,
                     "member",
                     a.status,
+                    "",
                     "",
                     reasonLabel(a),
                     a.staff_note,
@@ -1499,6 +1599,17 @@ function Attendance({
                                                                 r.checked_in_at,
                                                             )}
                                                         </span>
+                                                        {r.late_minutes > 0 && (
+                                                            <span className="badge late">
+                                                                {t(
+                                                                    "Late {minutes} min",
+                                                                    {
+                                                                        minutes:
+                                                                            r.late_minutes,
+                                                                    },
+                                                                )}
+                                                            </span>
+                                                        )}
                                                     </td>
                                                     <td>
                                                         <span className="presence">
@@ -2296,9 +2407,10 @@ function App() {
         [liveTick, setLiveTick] = useState(0),
         [passwordFocus, setPasswordFocus] = useState(0),
         [moreOpen, setMoreOpen] = useState(false);
-    const admin = session?.user.role === "admin";
+    const admin = ["admin", "super_admin"].includes(session?.user.role);
+    const superAdmin = session?.user.role === "super_admin";
     const operator =
-        ["admin", "staff"].includes(session?.user.role) &&
+        ["admin", "super_admin", "staff"].includes(session?.user.role) &&
         !session?.user.banned_at;
     const feed = useNotifications(api, Boolean(session));
     /**
@@ -2306,8 +2418,10 @@ function App() {
      */
     function pagesFor(user) {
         const isOperator =
-            ["admin", "staff"].includes(user.role) && !user.banned_at;
-        const isAdmin = isOperator && user.role === "admin";
+            ["admin", "super_admin", "staff"].includes(user.role) &&
+            !user.banned_at;
+        const isAdmin =
+            isOperator && ["admin", "super_admin"].includes(user.role);
         if (!isOperator) return ["profile", "complaints", "events", "account"];
         return [
             "attendance",
@@ -2885,29 +2999,40 @@ function App() {
                         {page === "users" && admin && (
                             <UsersPage
                                 members={people}
+                                viewer={session.user.role}
                                 busy={working}
                                 edit={(member) =>
                                     setModal({ type: "member", member })
                                 }
                                 changeRole={(member, role) =>
-                                    action(async () => {
-                                        const changed = await api(
-                                            `admin/users/${member.id}/role`,
-                                            { method: "PATCH", body: { role } },
-                                        );
-                                        if (member.id === session.user.id) {
-                                            setSession({
-                                                ...session,
-                                                user: changed,
-                                            });
-                                            setPage(
-                                                role === "member"
-                                                    ? "profile"
-                                                    : "attendance",
-                                            );
-                                        }
-                                        saved(t("Role updated."));
-                                    })
+                                    role === "super_admin"
+                                        ? setModal({
+                                              type: "super-code",
+                                              member,
+                                          })
+                                        : action(async () => {
+                                              const changed = await api(
+                                                  `admin/users/${member.id}/role`,
+                                                  {
+                                                      method: "PATCH",
+                                                      body: { role },
+                                                  },
+                                              );
+                                              if (
+                                                  member.id === session.user.id
+                                              ) {
+                                                  setSession({
+                                                      ...session,
+                                                      user: changed,
+                                                  });
+                                                  setPage(
+                                                      role === "member"
+                                                          ? "profile"
+                                                          : "attendance",
+                                                  );
+                                              }
+                                              saved(t("Role updated."));
+                                          })
                                 }
                             />
                         )}
@@ -3174,6 +3299,23 @@ function App() {
                         refresh();
                     }}
                     refuse={(member) => setModal({ type: "refuse", member })}
+                    canDelete={
+                        superAdmin &&
+                        modal.member.id !== session.user.id &&
+                        modal.member.role !== "super_admin"
+                    }
+                />
+            )}
+            {modal?.type === "super-code" && (
+                <SuperAdminCodeDialog
+                    member={modal.member}
+                    close={() => setModal(null)}
+                    done={(changed) => {
+                        if (modal.member.id === session.user.id) {
+                            setSession({ ...session, user: changed });
+                        }
+                        saved(t("Role updated."));
+                    }}
                 />
             )}
             {modal?.type === "credentials" && (

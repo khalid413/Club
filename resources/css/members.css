@@ -186,3 +186,19 @@
     color: #b42318;
     font-weight: 700;
 }
+.badge.role-super_admin {
+    background: #7a1230;
+    color: #fff;
+}
+.form-actions-row {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+}
+.form-actions-row .button.full {
+    flex: 1;
+    width: auto;
+}
+.form-actions-row .button.destructive {
+    flex: none;
+}

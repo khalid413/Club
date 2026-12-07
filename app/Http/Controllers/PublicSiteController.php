@@ -675,7 +675,7 @@ class PublicSiteController extends Controller
         $record = DB::table('site_photos')->find($photo);
         abort_unless($record, 404);
         abort_unless(DB::table('site_contents')->whereIn('kind', self::MANAGED_KINDS)->where('id', $record->content_id)->exists(), 404);
-        $admin = $request->user()?->role === 'admin' && $request->user()->status === 'active' && ! $request->user()->banned_at;
+        $admin = $request->user()?->isAdministrator() && $request->user()->status === 'active' && ! $request->user()->banned_at;
         abort_unless($admin || $this->published()->where('id', $record->content_id)->exists(), 404);
         $path = str_starts_with($record->path, 'reference/') ? public_path('images/club/'.basename($record->path)) : Storage::disk('local')->path($record->path);
         abort_unless(is_file($path), 404);

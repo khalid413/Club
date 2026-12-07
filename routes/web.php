@@ -64,7 +64,8 @@ Route::prefix('api')->group(function () {
             Route::get('site/content/{content}/comments', [Comments::class, 'adminIndex']);
             Route::patch('site/comments/{comment}', [Comments::class, 'update']);
             Route::delete('site/comments/{comment}', [Comments::class, 'destroy']);
-            Route::patch('users/{user}/role', [Community::class, 'role']);
+            Route::patch('users/{user}/role', [Community::class, 'role'])->middleware('throttle:10,1');
+            Route::delete('users/{user}', [Community::class, 'destroy']);
             Route::post('users/{user}/reactivate', [Community::class, 'reactivate']);
             Route::post('norms', [Community::class, 'saveNorm']);
             Route::patch('norms/{norm}', [Community::class, 'saveNorm']);
