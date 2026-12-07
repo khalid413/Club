@@ -52,6 +52,7 @@ import AuthFlow from "./Auth";
 import Account from "./Account";
 import Avatar from "./Avatar";
 import Kiosk from "./Kiosk";
+import { printAttendanceList } from "./attendancePdf";
 import { playTone } from "./scanTone";
 import EventCoordinatorsEditor, {
     appendCoordinators,
@@ -162,6 +163,22 @@ const timeLabel = (value) =>
               minute: "2-digit",
           })
         : value.slice(11, 16);
+/** Time spent between the check-in and the exit, such as "1 h 20 min". */
+const stayLabel = (from, to) => {
+    const minutes = Math.max(
+        0,
+        Math.round(
+            (new Date(to.replace(" ", "T")) -
+                new Date(from.replace(" ", "T"))) /
+                60000,
+        ),
+    );
+    return minutes >= 60
+        ? Math.floor(minutes / 60) +
+              " h " +
+              String(minutes % 60).padStart(2, "0")
+        : minutes + " min";
+};
 function Brand() {
     const locale = useLocale();
     return (
@@ -1428,49 +1445,32 @@ function Attendance({
             .toLowerCase()
             .includes(search.toLowerCase()),
     );
-    function exportCsv() {
-        const cell = (v) =>
-            '"' +
-            String(v ?? "")
-                .replace(/"/g, '""')
-                .replace(/^[=+@-]/, "'$&") +
-            '"';
-        const csv =
-            "Name,Email,Phone,Role,Status,Checked in,Late (min),Reason,Note\r\n" +
-            [
-                ...rows.map((r) => [
-                    r.name,
-                    r.email,
-                    r.phone,
-                    r.role,
-                    "present",
-                    r.checked_in_at,
-                    r.late_minutes || "",
-                    "",
-                    "",
-                ]),
-                ...absences.map((a) => [
-                    a.user?.name,
-                    a.user?.email,
-                    a.user?.phone,
-                    "member",
-                    a.status,
-                    "",
-                    "",
-                    reasonLabel(a),
-                    a.staff_note,
-                ]),
-            ]
-                .map((line) => line.map(cell).join(","))
-                .join("\r\n");
-        const url = URL.createObjectURL(
-            new Blob([csv], { type: "text/csv;charset=utf-8" }),
-        );
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `attendance-${date}.csv`;
-        a.click();
-        URL.revokeObjectURL(url);
+    const [leaving, setLeaving] = useState(null);
+    /** Records the exit time of a person who checked in today. */
+    async function checkOut(person, undo = false) {
+        setLeaving(person.id);
+        try {
+            await api("admin/attendance/" + person.id + "/checkout", {
+                method: undo ? "DELETE" : "POST",
+            });
+            await reload();
+        } catch (e) {
+            window.alert(e.message);
+        } finally {
+            setLeaving(null);
+        }
+    }
+    const [exportMenu, setExportMenu] = useState(false);
+    function exportPdf(kind) {
+        setExportMenu(false);
+        const opened = printAttendanceList(kind, {
+            date,
+            rows: data.rows || [],
+            absences,
+            dir: document.documentElement.dir || "ltr",
+            lang: document.documentElement.lang || "fr",
+        });
+        if (!opened) window.alert(t("Allow pop-ups to export the list."));
     }
     return (
         <>
@@ -1543,14 +1543,42 @@ function Attendance({
                                 )}
                             </ul>
                         </div>
-                        <button
-                            className="button secondary small"
-                            onClick={exportCsv}
-                            disabled={!rows.length && !absences.length}
-                        >
-                            <Download size={15} />
-                            {t("Export")}
-                        </button>
+                        <div className="export-menu">
+                            <button
+                                className="button secondary small"
+                                aria-haspopup="menu"
+                                aria-expanded={exportMenu}
+                                onClick={() => setExportMenu(!exportMenu)}
+                                disabled={!rows.length && !absences.length}
+                            >
+                                <Download size={15} />
+                                {t("Export PDF")}
+                            </button>
+                            {exportMenu && (
+                                <div className="export-options" role="menu">
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        onClick={() => exportPdf("present")}
+                                    >
+                                        {t("Present members")}
+                                        <span className="count-pill">
+                                            {(data.rows || []).length}
+                                        </span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        onClick={() => exportPdf("absent")}
+                                    >
+                                        {t("Absent members")}
+                                        <span className="count-pill">
+                                            {absences.length}
+                                        </span>
+                                    </button>
+                                </div>
+                            )}
+                        </div>
                     </div>
                     <MeetingBar
                         api={api}
@@ -1638,6 +1666,7 @@ function Attendance({
                                             <tr>
                                                 <th>{t("MEMBER")}</th>
                                                 <th>{t("CHECK-IN TIME")}</th>
+                                                <th>{t("EXIT TIME")}</th>
                                                 <th>{t("STATUS")}</th>
                                                 <th>{t("Stars")}</th>
                                                 <th>{t("Actions")}</th>
@@ -1687,6 +1716,66 @@ function Attendance({
                                                                             r.late_minutes,
                                                                     },
                                                                 )}
+                                                            </span>
+                                                        )}
+                                                    </td>
+                                                    <td>
+                                                        {r.checked_out_at ? (
+                                                            <span className="inline muted">
+                                                                <LogOut
+                                                                    size={14}
+                                                                />
+                                                                {timeLabel(
+                                                                    r.checked_out_at,
+                                                                )}
+                                                                <small className="stay">
+                                                                    {stayLabel(
+                                                                        r.checked_in_at,
+                                                                        r.checked_out_at,
+                                                                    )}
+                                                                </small>
+                                                                {date ===
+                                                                    today() && (
+                                                                    <button
+                                                                        type="button"
+                                                                        className="text-button"
+                                                                        disabled={
+                                                                            leaving ===
+                                                                            r.id
+                                                                        }
+                                                                        onClick={() =>
+                                                                            checkOut(
+                                                                                r,
+                                                                                true,
+                                                                            )
+                                                                        }
+                                                                    >
+                                                                        {t(
+                                                                            "Undo",
+                                                                        )}
+                                                                    </button>
+                                                                )}
+                                                            </span>
+                                                        ) : date === today() ? (
+                                                            <button
+                                                                type="button"
+                                                                className="button secondary small"
+                                                                disabled={
+                                                                    leaving ===
+                                                                    r.id
+                                                                }
+                                                                onClick={() =>
+                                                                    checkOut(r)
+                                                                }
+                                                            >
+                                                                <LogOut
+                                                                    size={15}
+                                                                />
+                                                                {t("Mark exit")}
+                                                            </button>
+                                                        ) : (
+                                                            <span className="muted">
+                                                                —
                                                             </span>
                                                         )}
                                                     </td>
@@ -2796,24 +2885,6 @@ function App() {
                     ))}
                 </nav>
                 <div className="sidebar-bottom">
-                    <a className="site-back-link" href={"/?lang=" + locale}>
-                        <Globe2 size={18} />
-                        {publicLabel("View website")}
-                        <ArrowUpRight size={15} aria-hidden="true" />
-                    </a>
-                    <button
-                        className="install-button"
-                        onClick={async () => {
-                            if (install) {
-                                await install.prompt();
-                                setInstall(null);
-                            } else setModal({ type: "install" });
-                        }}
-                    >
-                        <Download size={17} />
-                        {t("Install the app")}
-                        <ArrowUpRight size={15} />
-                    </button>
                     <button
                         className="sidebar-user"
                         onClick={() => action(signOut)}

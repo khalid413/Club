@@ -43,6 +43,8 @@ Route::prefix('api')->group(function () {
             Route::post('users/{user}/remarks', [Community::class, 'remark']);
             Route::post('scan', [C::class, 'scan'])->middleware('throttle:120,1');
             Route::get('attendance', [C::class, 'attendance']);
+            Route::post('attendance/{user}/checkout', [C::class, 'checkOut']);
+            Route::delete('attendance/{user}/checkout', [C::class, 'undoCheckOut']);
             Route::post('meetings', [Absences::class, 'open']);
             Route::post('meetings/{meeting}/close', [Absences::class, 'close']);
             Route::post('meetings/{meeting}/reopen', [Absences::class, 'reopen']);

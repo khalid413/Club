@@ -254,3 +254,45 @@
     color: #13703a;
     font-size: 13px;
 }
+.stay {
+    white-space: nowrap;
+    margin-inline-start: 4px;
+    color: #13703a;
+    font-weight: 700;
+}
+
+.export-menu {
+    position: relative;
+}
+
+.export-options {
+    position: absolute;
+    inset-inline-end: 0;
+    top: calc(100% + 6px);
+    z-index: 20;
+    min-width: 200px;
+    padding: 6px;
+    border: 1px solid #d8e4f3;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 12px 30px rgba(12, 40, 80, 0.16);
+}
+
+.export-options button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.export-options button:hover {
+    background: #eef4fc;
+}

@@ -250,11 +250,40 @@ class ClubController extends Controller
 
         $opened = Meeting::where('day', $d['date'])->value('created_at');
 
-        return ['rows' => DB::table('attendances')->join('users', 'users.id', '=', 'attendances.user_id')->where('day', $d['date'])->select('users.id', 'users.name', 'users.email', 'users.phone', 'users.photo', 'users.role', 'users.banned_at', 'attendances.checked_in_at')->selectSub(DB::table('awards')->selectRaw('COUNT(*)')->whereColumn('awards.user_id', 'users.id')->where('awards.day', $d['date']), 'day_stars')->selectSub(DB::table('awards')->selectRaw('COALESCE(SUM(points), 0)')->whereColumn('awards.user_id', 'users.id')->where('awards.day', $d['date']), 'day_points')->orderByDesc('checked_in_at')->get()->map(fn (object $row): object => $this->withLateness($row, $opened)), 'days' => DB::table('attendances')->where('day', 'like', $d['month'].'%')->selectRaw('day,count(*) as total')->groupBy('day')->pluck('total', 'day'), 'members' => User::where('role', 'member')->where('status', 'active')->whereNull('banned_at')->count(), 'pending' => User::where('status', 'pending')->count(), 'today' => DB::table('attendances')->where('day', now()->toDateString())->count(),
+        return ['rows' => DB::table('attendances')->join('users', 'users.id', '=', 'attendances.user_id')->where('day', $d['date'])->select('users.id', 'users.name', 'users.email', 'users.phone', 'users.photo', 'users.role', 'users.banned_at', 'attendances.checked_in_at', 'attendances.checked_out_at')->selectSub(DB::table('awards')->selectRaw('COUNT(*)')->whereColumn('awards.user_id', 'users.id')->where('awards.day', $d['date']), 'day_stars')->selectSub(DB::table('awards')->selectRaw('COALESCE(SUM(points), 0)')->whereColumn('awards.user_id', 'users.id')->where('awards.day', $d['date']), 'day_points')->orderByDesc('checked_in_at')->get()->map(fn (object $row): object => $this->withLateness($row, $opened)), 'days' => DB::table('attendances')->where('day', 'like', $d['month'].'%')->selectRaw('day,count(*) as total')->groupBy('day')->pluck('total', 'day'), 'members' => User::where('role', 'member')->where('status', 'active')->whereNull('banned_at')->count(), 'pending' => User::where('status', 'pending')->count(), 'today' => DB::table('attendances')->where('day', now()->toDateString())->count(),
             'meeting' => Meeting::where('day', $d['date'])->with('closer:id,name')->first(),
             'meetings' => Meeting::where('day', 'like', $d['month'].'%')->pluck('closed_at', 'day')->map(fn ($closedAt): bool => $closedAt !== null),
             'absences' => Absence::where('day', $d['date'])->with('user:id,name,email,phone,photo', 'reviewer:id,name')->orderBy('status')->get(),
             'pending_absences' => Absence::where('status', Absence::PENDING)->with('user:id,name,email,phone,photo')->orderBy('day')->get()];
+    }
+
+    /**
+     * Records the time a person leaves. It only applies to today's check-in; a second call is
+     * refused so the first exit time is never overwritten by mistake.
+     *
+     * @return array{checked_out_at: string}
+     */
+    public function checkOut(Request $r, User $user): array
+    {
+        $attendance = DB::table('attendances')->where('user_id', $user->id)->where('day', now()->toDateString());
+        abort_unless($attendance->exists(), 404, 'This person has not checked in today.');
+        abort_if($attendance->whereNotNull('checked_out_at')->exists(), 422, 'The exit was already recorded.');
+        $now = now();
+        DB::table('attendances')->where('user_id', $user->id)->where('day', $now->toDateString())->update(['checked_out_at' => $now]);
+
+        return ['checked_out_at' => $now->toDateTimeString()];
+    }
+
+    /**
+     * Cancels an exit recorded by mistake.
+     *
+     * @return array{ok: bool}
+     */
+    public function undoCheckOut(User $user): array
+    {
+        DB::table('attendances')->where('user_id', $user->id)->where('day', now()->toDateString())->update(['checked_out_at' => null]);
+
+        return ['ok' => true];
     }
 
     /**

@@ -445,6 +445,14 @@ export const messages = {
         "Présentez votre QR code à la caméra",
         "اعرض رمز QR أمام الكاميرا",
     ],
+    "EXIT TIME": ["HEURE DE SORTIE", "وقت الخروج"],
+    "Mark exit": ["Noter la sortie", "تسجيل الخروج"],
+    Undo: ["Annuler", "تراجع"],
+    "Export PDF": ["Exporter en PDF", "تصدير PDF"],
+    "Allow pop-ups to export the list.": [
+        "Autorisez les fenêtres pop-up pour exporter la liste.",
+        "اسمح بالنوافذ المنبثقة لتصدير القائمة.",
+    ],
     super_admin: ["Super administrateur", "المسؤول العام"],
     "Super administrators": ["Super administrateurs", "المسؤولون العامون"],
     "Super administrator pass": [
