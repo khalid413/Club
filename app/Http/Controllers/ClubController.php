@@ -236,7 +236,11 @@ class ClubController extends Controller
             // A member who arrives after the meeting was closed, or who had announced an absence, is present after all.
             Absence::where('user_id', $user->id)->where('day', $now->toDateString())->delete();
 
-            return ['user' => $user, 'duplicate' => ! $inserted, 'message' => $inserted ? $user->name.' checked in successfully.' : $user->name.' has already checked in today.'];
+            $day = $now->toDateString();
+            $checkedInAt = $inserted ? $now : DB::table('attendances')->where('user_id', $user->id)->where('day', $day)->value('checked_in_at');
+            $late = $user->role === 'member' ? $this->lateMinutes(Meeting::where('day', $day)->value('created_at'), $checkedInAt) : 0;
+
+            return ['user' => $user, 'duplicate' => ! $inserted, 'late_minutes' => $late, 'today' => DB::table('attendances')->where('day', $day)->count(), 'message' => $inserted ? $user->name.' checked in successfully.' : $user->name.' has already checked in today.'];
         }, 3);
     }
 
@@ -259,11 +263,17 @@ class ClubController extends Controller
      */
     private function withLateness(object $row, mixed $openedAt): object
     {
-        $row->late_minutes = $openedAt !== null && $row->role === 'member'
-            ? max(0, (int) Carbon::parse($openedAt)->diffInMinutes(Carbon::parse($row->checked_in_at), false))
-            : 0;
+        $row->late_minutes = $row->role === 'member' ? $this->lateMinutes($openedAt, $row->checked_in_at) : 0;
 
         return $row;
+    }
+
+    /**
+     * Whole minutes between the opening of the meeting and the check-in; zero without a meeting.
+     */
+    private function lateMinutes(mixed $openedAt, mixed $checkedInAt): int
+    {
+        return $openedAt === null ? 0 : max(0, (int) Carbon::parse($openedAt)->diffInMinutes(Carbon::parse($checkedInAt), false));
     }
 
     public function events(Request $r)

@@ -27,7 +27,7 @@ class MeetingLatenessTest extends TestCase
 
         $this->postJson('/api/admin/scan', ['code' => $onTime->qr_token, 'mode' => 'attendance'])->assertOk();
         $this->travelTo(now()->setTime(17, 12, 40));
-        $this->postJson('/api/admin/scan', ['code' => $late->qr_token, 'mode' => 'attendance'])->assertOk();
+        $this->postJson('/api/admin/scan', ['code' => $late->qr_token, 'mode' => 'attendance'])->assertOk()->assertJsonPath('late_minutes', 12)->assertJsonPath('today', 2);
         $this->postJson('/api/admin/scan', ['code' => $staff->qr_token, 'mode' => 'attendance'])->assertOk();
 
         $rows = collect($this->getJson('/api/admin/attendance?date='.now()->toDateString().'&month='.now()->format('Y-m'))->assertOk()->json('rows'))->keyBy('id');

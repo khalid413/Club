@@ -415,6 +415,36 @@ export const messages = {
         "Prêt pour le membre suivant.",
         "جاهز للعضو التالي.",
     ],
+    "Check-in station": ["Poste d’accueil", "محطة التسجيل"],
+    "A full-screen page for the entrance computer.": [
+        "Une page plein écran pour l’ordinateur de l’entrée.",
+        "صفحة بملء الشاشة لحاسوب المدخل.",
+    ],
+    "{count} checked in today": [
+        "{count} présents aujourd’hui",
+        "{count} حاضرون اليوم",
+    ],
+    "Full screen": ["Plein écran", "ملء الشاشة"],
+    "Leave the station": ["Quitter le poste", "مغادرة المحطة"],
+    "Start the camera": ["Démarrer la caméra", "تشغيل الكاميرا"],
+    "Camera unavailable. Allow camera access on an HTTPS connection, then try again.":
+        [
+            "Caméra indisponible. Autorisez l’accès à la caméra sur une connexion HTTPS, puis réessayez.",
+            "الكاميرا غير متاحة. اسمح بالوصول إلى الكاميرا عبر اتصال HTTPS ثم أعد المحاولة.",
+        ],
+    "Already checked in today.": [
+        "Déjà enregistré aujourd’hui.",
+        "تم تسجيلك اليوم بالفعل.",
+    ],
+    "Welcome! You are checked in.": [
+        "Bienvenue ! Votre présence est enregistrée.",
+        "مرحبًا! تم تسجيل حضورك.",
+    ],
+    "Not recorded": ["Non enregistré", "لم يُسجَّل"],
+    "Show your QR code to the camera": [
+        "Présentez votre QR code à la caméra",
+        "اعرض رمز QR أمام الكاميرا",
+    ],
     super_admin: ["Super administrateur", "المسؤول العام"],
     "Super administrators": ["Super administrateurs", "المسؤولون العامون"],
     "Super administrator pass": [

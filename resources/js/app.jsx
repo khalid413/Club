@@ -51,6 +51,8 @@ import {
 import AuthFlow from "./Auth";
 import Account from "./Account";
 import Avatar from "./Avatar";
+import Kiosk from "./Kiosk";
+import { playTone } from "./scanTone";
 import EventCoordinatorsEditor, {
     appendCoordinators,
     coordinatorsFrom,
@@ -335,48 +337,7 @@ function Scanner({ mode, close, onResult }) {
         mounted = useRef(true),
         audio = useRef(null),
         seen = useRef(new Map());
-    /** Short tones: rising for a new check-in, a double tone when already in, low for a refusal. */
-    function tone(kind) {
-        try {
-            if (navigator.vibrate)
-                navigator.vibrate(kind === "ok" ? 60 : [40, 40, 40]);
-            if (!sound) return;
-            const Context = window.AudioContext || window.webkitAudioContext;
-            audio.current = audio.current || new Context();
-            const ctx = audio.current;
-            ctx.resume?.();
-            const steps =
-                kind === "ok"
-                    ? [
-                          [880, 0],
-                          [1318, 0.12],
-                      ]
-                    : kind === "again"
-                      ? [
-                            [660, 0],
-                            [660, 0.16],
-                        ]
-                      : [
-                            [220, 0],
-                            [170, 0.16],
-                        ];
-            for (const [frequency, delay] of steps) {
-                const oscillator = ctx.createOscillator(),
-                    gain = ctx.createGain(),
-                    at = ctx.currentTime + delay;
-                oscillator.type = kind === "error" ? "sawtooth" : "sine";
-                oscillator.frequency.value = frequency;
-                gain.gain.setValueAtTime(0.0001, at);
-                gain.gain.exponentialRampToValueAtTime(0.3, at + 0.02);
-                gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.14);
-                oscillator.connect(gain).connect(ctx.destination);
-                oscillator.start(at);
-                oscillator.stop(at + 0.16);
-            }
-        } catch {
-            /* A device without audio simply stays silent. */
-        }
-    }
+    const tone = (kind) => playTone(audio, kind, sound);
     useEffect(
         () => () => {
             mounted.current = false;
@@ -2532,6 +2493,7 @@ function App() {
         if (!isOperator) return ["profile", "complaints", "events", "account"];
         return [
             "attendance",
+            "kiosk",
             "events",
             "members",
             "complaints",
@@ -2735,6 +2697,7 @@ function App() {
     const nav = operator
         ? [
               ["attendance", t("Attendance"), LayoutDashboard],
+              ["kiosk", t("Check-in station"), ScanLine],
               ...(admin ? [["requests", t("Account requests"), Ticket]] : []),
               ["events", t("Events"), CalendarDays],
               ["members", t("Members"), Users],
@@ -2782,6 +2745,10 @@ function App() {
             ),
         ],
         attendance: [t("Attendance"), t("Who checked in, day by day.")],
+        kiosk: [
+            t("Check-in station"),
+            t("A full-screen page for the entrance computer."),
+        ],
         requests: [
             t("Account requests"),
             t("New membership requests waiting for approval."),
@@ -3005,6 +2972,14 @@ function App() {
                         />
                     )}
                     <div className="page-body" hidden={showSkeleton}>
+                        {page === "kiosk" && operator && (
+                            <Kiosk
+                                api={api}
+                                today={today}
+                                canExit={admin}
+                                exit={() => setPage("attendance")}
+                            />
+                        )}
                         {page === "attendance" && (
                             <Attendance
                                 data={{

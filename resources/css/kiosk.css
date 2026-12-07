@@ -1,0 +1,128 @@
+.kiosk {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    background: #0b1f44;
+    color: #fff;
+}
+.kiosk-top {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 14px 24px;
+    background: #081734;
+    font-size: 16px;
+}
+.kiosk-top > strong {
+    margin-inline-end: auto;
+    font-size: 20px;
+}
+.kiosk-clock,
+.kiosk-count,
+.kiosk-sound {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #c9d7ef;
+}
+.kiosk-tool {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border: 1px solid #3a5385;
+    border-radius: 8px;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+}
+.kiosk-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(320px, 1fr) minmax(360px, 1.2fr);
+    gap: 24px;
+    min-height: 0;
+    padding: 24px;
+}
+.kiosk-camera {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 18px;
+    background: #000;
+}
+.kiosk-camera #kiosk-reader {
+    width: 100%;
+}
+.kiosk-start {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 16px;
+    padding: 24px;
+    background: #0e2753;
+    text-align: center;
+}
+.kiosk-welcome {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 18px;
+    padding: 32px;
+    border-radius: 18px;
+    background: #12306b;
+    text-align: center;
+    transition: background 0.2s;
+}
+.kiosk-welcome h1 {
+    margin: 0;
+    font-size: clamp(32px, 5vw, 64px);
+    line-height: 1.1;
+}
+.kiosk-welcome p {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: clamp(18px, 2.4vw, 30px);
+}
+.kiosk-welcome .avatar.large {
+    width: clamp(140px, 22vw, 260px);
+    height: clamp(140px, 22vw, 260px);
+    font-size: clamp(48px, 8vw, 96px);
+    object-fit: cover;
+    border: 6px solid rgba(255, 255, 255, 0.85);
+}
+.kiosk-welcome.ok {
+    background: #13703a;
+}
+.kiosk-welcome.again {
+    background: #8a5a00;
+}
+.kiosk-welcome.error {
+    background: #8a1c1c;
+}
+.kiosk-late {
+    padding: 8px 22px;
+    border-radius: 999px;
+    background: #d92d20;
+    color: #fff;
+    font-size: clamp(20px, 2.6vw, 34px);
+    font-weight: 800;
+}
+@media (max-width: 900px) {
+    .kiosk-body {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(240px, 1fr) 1fr;
+    }
+    .kiosk-top {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+}
