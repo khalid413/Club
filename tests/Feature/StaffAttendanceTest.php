@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Meeting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -22,6 +23,7 @@ class StaffAttendanceTest extends TestCase
         $staff = $this->account('staff');
         $member = $this->account('member');
         $this->actingAs($admin);
+        Meeting::factory()->create(['opened_by' => $admin->id]);
 
         foreach ([$staff, $admin, $member] as $person) {
             $this->postJson('/api/admin/scan', ['code' => json_encode($person->ticket()), 'mode' => 'attendance'])->assertOk()->assertJsonPath('duplicate', false);
@@ -38,6 +40,7 @@ class StaffAttendanceTest extends TestCase
         $staff = $this->account('staff');
         $other = $this->account('staff');
         $this->actingAs($staff);
+        Meeting::factory()->create(['opened_by' => $staff->id]);
 
         $this->postJson('/api/admin/scan', ['code' => $other->qr_token, 'mode' => 'attendance'])->assertOk();
 

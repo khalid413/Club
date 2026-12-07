@@ -180,3 +180,9 @@
         border-top: 1px solid #d8e4f3;
     }
 }
+.badge.late {
+    margin-inline-start: 8px;
+    background: #fde8e8;
+    color: #b42318;
+    font-weight: 700;
+}

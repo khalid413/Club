@@ -61,7 +61,7 @@ class AbsenceTest extends TestCase
             ->assertJsonCount(1, 'pending_absences');
     }
 
-    public function test_a_late_check_in_removes_the_absence(): void
+    public function test_scanning_is_refused_once_the_meeting_is_closed_until_it_is_reopened(): void
     {
         $staff = $this->account('staff');
         $member = $this->account();
@@ -69,8 +69,11 @@ class AbsenceTest extends TestCase
         $meeting->close($staff);
         $this->assertDatabaseHas('absences', ['user_id' => $member->id]);
 
-        $this->actingAs($staff)->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertOk();
+        $this->actingAs($staff)->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertUnprocessable();
+        $this->assertDatabaseHas('absences', ['user_id' => $member->id]);
 
+        $this->postJson('/api/admin/meetings/'.$meeting->id.'/reopen')->assertOk();
+        $this->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertOk();
         $this->assertDatabaseMissing('absences', ['user_id' => $member->id]);
     }
 

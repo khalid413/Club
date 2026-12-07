@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\ClubEvent;
+use App\Models\Meeting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -81,6 +82,7 @@ class MemberEngagementTest extends TestCase
         $this->postJson('/api/admin/users/'.$member->id.'/remarks', ['day' => now()->toDateString(), 'body' => 'Fourth'])->assertUnprocessable();
         $this->postJson('/api/admin/users/'.$member->id.'/reactivate')->assertForbidden();
         $this->travel(1)->days();
+        Meeting::factory()->create(['opened_by' => $admin->id]);
         $this->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertUnprocessable()->assertJsonPath('message', 'Check-in rejected: this member is banned after three remarks.');
         $this->assertDatabaseCount('attendances', 1);
         $this->actingAs($admin)->patchJson('/api/admin/users/'.$member->id, ['status' => 'active'])->assertUnprocessable();
@@ -136,6 +138,7 @@ class MemberEngagementTest extends TestCase
         $this->actingAs($staff)->getJson('/api/admin/norms')->assertOk();
         $this->postJson('/api/admin/norms', ['title' => 'Test', 'points' => 1, 'active' => true])->assertForbidden();
         $this->postJson('/api/admin/scan', ['mode' => 'activation', 'code' => $member->qr_token])->assertForbidden();
+        Meeting::factory()->create(['opened_by' => $staff->id]);
         $this->postJson('/api/admin/scan', ['mode' => 'attendance', 'code' => $member->qr_token])->assertOk();
         $this->actingAs($member)->getJson('/api/admin/users')->assertForbidden();
         $this->getJson('/api/members/'.$staff->id.'/history')->assertForbidden();

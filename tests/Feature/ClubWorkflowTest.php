@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Mail\MembershipApproved;
 use App\Models\ClubEvent;
+use App\Models\Meeting;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -34,6 +35,8 @@ class ClubWorkflowTest extends TestCase
         $this->postJson('/api/admin/scan', ['code' => json_encode($response->json('ticket')), 'mode' => 'activation'])->assertOk()->assertJsonPath('user.id', $member->id);
         $this->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertStatus(422);
         $this->patchJson('/api/admin/users/'.$member->id, ['status' => 'active', 'password' => 'FirstPassword123'])->assertOk();
+        $this->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertStatus(422)->assertJsonPath('message', 'No meeting is open right now. Ask an administrator to open the meeting before scanning.');
+        Meeting::factory()->create(['opened_by' => $admin->id]);
         $this->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertOk()->assertJsonPath('duplicate', false);
         $this->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertOk()->assertJsonPath('duplicate', true);
         $this->assertDatabaseCount('attendances', 1);
@@ -177,6 +180,7 @@ class ClubWorkflowTest extends TestCase
         $this->travelTo(Carbon::parse('2026-12-01 00:15:00', 'Africa/Casablanca'));
         $admin = $this->member(['role' => 'admin']);
         $member = $this->member();
+        Meeting::factory()->create(['day' => '2026-12-01', 'opened_by' => $admin->id]);
         $this->actingAs($admin)->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertOk();
         $this->assertDatabaseHas('attendances', ['day' => '2026-12-01', 'checked_in_at' => '2026-12-01 00:15:00']);
     }

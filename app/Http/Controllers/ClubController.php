@@ -227,6 +227,8 @@ class ClubController extends Controller
             return ['user' => $user];
         }
 
+        abort_unless(Meeting::where('day', now()->toDateString())->whereNull('closed_at')->exists(), 422, 'No meeting is open right now. Ask an administrator to open the meeting before scanning.');
+
         return DB::transaction(function () use ($r, $user): array {
             $user = User::lockForUpdate()->findOrFail($user->id);
             abort_if($user->banned_at, 422, 'Check-in rejected: this member is banned after three remarks.');
@@ -244,11 +246,26 @@ class ClubController extends Controller
     {
         $d = $r->validate(['date' => 'required|date_format:Y-m-d', 'month' => 'required|date_format:Y-m']);
 
-        return ['rows' => DB::table('attendances')->join('users', 'users.id', '=', 'attendances.user_id')->where('day', $d['date'])->select('users.id', 'users.name', 'users.email', 'users.phone', 'users.photo', 'users.role', 'users.banned_at', 'attendances.checked_in_at')->selectSub(DB::table('awards')->selectRaw('COUNT(*)')->whereColumn('awards.user_id', 'users.id')->where('awards.day', $d['date']), 'day_stars')->selectSub(DB::table('awards')->selectRaw('COALESCE(SUM(points), 0)')->whereColumn('awards.user_id', 'users.id')->where('awards.day', $d['date']), 'day_points')->orderByDesc('checked_in_at')->get(), 'days' => DB::table('attendances')->where('day', 'like', $d['month'].'%')->selectRaw('day,count(*) as total')->groupBy('day')->pluck('total', 'day'), 'members' => User::where('role', 'member')->where('status', 'active')->whereNull('banned_at')->count(), 'pending' => User::where('status', 'pending')->count(), 'today' => DB::table('attendances')->where('day', now()->toDateString())->count(),
+        $opened = Meeting::where('day', $d['date'])->value('created_at');
+
+        return ['rows' => DB::table('attendances')->join('users', 'users.id', '=', 'attendances.user_id')->where('day', $d['date'])->select('users.id', 'users.name', 'users.email', 'users.phone', 'users.photo', 'users.role', 'users.banned_at', 'attendances.checked_in_at')->selectSub(DB::table('awards')->selectRaw('COUNT(*)')->whereColumn('awards.user_id', 'users.id')->where('awards.day', $d['date']), 'day_stars')->selectSub(DB::table('awards')->selectRaw('COALESCE(SUM(points), 0)')->whereColumn('awards.user_id', 'users.id')->where('awards.day', $d['date']), 'day_points')->orderByDesc('checked_in_at')->get()->map(fn (object $row): object => $this->withLateness($row, $opened)), 'days' => DB::table('attendances')->where('day', 'like', $d['month'].'%')->selectRaw('day,count(*) as total')->groupBy('day')->pluck('total', 'day'), 'members' => User::where('role', 'member')->where('status', 'active')->whereNull('banned_at')->count(), 'pending' => User::where('status', 'pending')->count(), 'today' => DB::table('attendances')->where('day', now()->toDateString())->count(),
             'meeting' => Meeting::where('day', $d['date'])->with('closer:id,name')->first(),
             'meetings' => Meeting::where('day', 'like', $d['month'].'%')->pluck('closed_at', 'day')->map(fn ($closedAt): bool => $closedAt !== null),
             'absences' => Absence::where('day', $d['date'])->with('user:id,name,email,phone,photo', 'reviewer:id,name')->orderBy('status')->get(),
             'pending_absences' => Absence::where('status', Absence::PENDING)->with('user:id,name,email,phone,photo')->orderBy('day')->get()];
+    }
+
+    /**
+     * Adds the minutes a member arrived after the meeting was opened. Staff and administrators
+     * are never late, and a day without a meeting has no lateness.
+     */
+    private function withLateness(object $row, mixed $openedAt): object
+    {
+        $row->late_minutes = $openedAt !== null && $row->role === 'member'
+            ? max(0, (int) Carbon::parse($openedAt)->diffInMinutes(Carbon::parse($row->checked_in_at), false))
+            : 0;
+
+        return $row;
     }
 
     public function events(Request $r)

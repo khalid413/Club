@@ -1257,7 +1257,7 @@ function Attendance({
                 .replace(/^[=+@-]/, "'$&") +
             '"';
         const csv =
-            "Name,Email,Phone,Role,Status,Checked in,Reason,Note\r\n" +
+            "Name,Email,Phone,Role,Status,Checked in,Late (min),Reason,Note\r\n" +
             [
                 ...rows.map((r) => [
                     r.name,
@@ -1364,6 +1364,7 @@ function Attendance({
                         </div>
                         <button
                             className="button secondary small"
+                    r.late_minutes || "",
                             onClick={exportCsv}
                             disabled={!rows.length && !absences.length}
                         >
@@ -1374,6 +1375,7 @@ function Attendance({
                     <MeetingBar
                         api={api}
                         date={date}
+                    "",
                         meeting={data.meeting}
                         onChange={reload}
                         today={today()}
@@ -1595,6 +1597,17 @@ function Attendance({
                                             ))}
                                         </tbody>
                                     </table>
+                                                        {r.late_minutes > 0 && (
+                                                            <span className="badge late">
+                                                                {t(
+                                                                    "Late {minutes} min",
+                                                                    {
+                                                                        minutes:
+                                                                            r.late_minutes,
+                                                                    },
+                                                                )}
+                                                            </span>
+                                                        )}
                                 </div>
                             ) : (
                                 <Empty
@@ -2570,16 +2583,6 @@ function App() {
             </a>
             <aside className="sidebar">
                 <Brand />
-                <div className="club-switch">
-                    <span className="club-icon">C</span>
-                    <div>
-                        <strong>{t("The Club")}</strong>
-                        <small>
-                            {operator ? t("Administration") : t("Member space")}
-                        </small>
-                    </div>
-                    <ShieldCheck size={17} />
-                </div>
                 <span className="nav-label">{t("WORKSPACE")}</span>
                 <nav>
                     {nav.map(([id, label, Icon]) => (
