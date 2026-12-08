@@ -1355,7 +1355,7 @@ button.site-text-link {
 }
 .footer-main {
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     gap: 40px 64px;
     padding-bottom: 48px;
 }
@@ -1403,15 +1403,6 @@ button.site-text-link {
     color: var(--white);
     text-decoration: underline;
     text-underline-offset: 4px;
-}
-.footer-account {
-    display: grid;
-    gap: 12px;
-    align-content: start;
-    justify-items: start;
-}
-.footer-account p {
-    font-size: 14px;
 }
 .footer-bottom {
     display: flex;
@@ -1744,13 +1735,6 @@ button.site-text-link {
     }
     .footer-identity p {
         margin-top: 0;
-    }
-    .footer-account {
-        grid-template-columns: 1fr auto;
-        align-items: center;
-        gap: 12px;
-        padding-top: 20px;
-        border-top: 1px solid #ffffff1f;
     }
     .footer-bottom {
         gap: 4px 20px;

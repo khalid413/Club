@@ -11,7 +11,7 @@ import Join from "../components/Join";
 /** The calendar is only needed when the visitor asks for it. */
 const ActivityCalendar = lazy(() => import("../components/ActivityCalendar"));
 
-const filters = ["All", "Upcoming", "Past"];
+const filters = ["Upcoming", "Past"];
 const views = [
     ["list", "List", List],
     ["calendar", "Calendar", CalendarDays],
@@ -50,7 +50,7 @@ export default function Activities() {
             activity.starts_at && new Date(activity.starts_at) >= new Date(),
     );
     const [filter, setFilter] = useState(() =>
-        fromAddress("filter", filters, "All"),
+        fromAddress("filter", filters, "Upcoming"),
     );
     const [view, setView] = useState(() =>
         fromAddress(
@@ -60,9 +60,7 @@ export default function Activities() {
         ),
     );
     const records = activities.filter(
-        (activity) =>
-            filter === "All" ||
-            isUpcoming(activity) === (filter === "Upcoming"),
+        (activity) => isUpcoming(activity) === (filter === "Upcoming"),
     );
     return (
         <>
@@ -128,7 +126,7 @@ export default function Activities() {
                                 aria-pressed={filter === key}
                                 onClick={() => {
                                     setFilter(key);
-                                    remember("filter", key, "All");
+                                    remember("filter", key, "Upcoming");
                                 }}
                             >
                                 {tr(key)}

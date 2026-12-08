@@ -5,7 +5,7 @@ import { clubName, routes } from "../lib";
 
 /** Site footer with identity, links and the member-space entry. */
 export default function Footer() {
-    const { tr, href, city, profile, data } = useSite();
+    const { tr, href, city, profile } = useSite();
     return (
         <footer className="site-footer">
             <div className="site-container">
@@ -48,18 +48,6 @@ export default function Footer() {
                             </a>
                         ))}
                     </nav>
-                    <div className="footer-account">
-                        <p>
-                            {tr(
-                                data.has_space
-                                    ? "Your member space"
-                                    : "Already a member?",
-                            )}
-                        </p>
-                        <a className="site-button white" href={href("/space")}>
-                            {tr(data.has_space ? "My space" : "Sign in")}
-                        </a>
-                    </div>
                 </div>
                 <div className="footer-bottom">
                     <span>
