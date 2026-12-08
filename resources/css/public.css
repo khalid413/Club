@@ -1429,6 +1429,24 @@ button.site-text-link {
     margin-inline: auto;
 }
 
+/* Small laptops: the logo alone and tighter links keep everything inside the header pill. */
+@media (max-width: 1320px) {
+    .site-header .site-brand > span {
+        display: none;
+    }
+    .site-header nav a {
+        padding-inline: 11px;
+    }
+    .site-header-actions {
+        gap: 10px;
+    }
+}
+@media (max-width: 1240px) {
+    .site-header nav a {
+        padding-inline: 8px;
+    }
+}
+
 /* Tablet */
 @media (max-width: 1100px) {
     .site-header nav {
@@ -2856,6 +2874,26 @@ a.next-up:hover {
 }
 [dir="rtl"] .next-up-link svg {
     transform: scaleX(-1);
+}
+/* The whole hero (title, intro and next event) must fit in the first screen, so sizes follow the screen height too. */
+.activities-hero {
+    gap: clamp(14px, 3vh, 40px);
+    padding-block: clamp(100px, 19vh, 150px) clamp(16px, 3.5vh, 40px);
+}
+.activities-hero h1 {
+    font-size: clamp(34px, min(6.4vw, 10vh), 96px);
+}
+.activities-hero .site-lead {
+    margin-top: clamp(8px, 2vh, 22px);
+}
+.activities-hero .next-up {
+    padding: clamp(14px, 3vh, 32px) clamp(18px, 3vw, 32px);
+}
+.activities-hero .next-up-title {
+    font-size: clamp(22px, min(3.4vw, 6vh), 44px);
+}
+.activities-hero .next-up-link {
+    margin-top: 4px;
 }
 .countdown {
     display: flex;
