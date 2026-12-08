@@ -10,6 +10,7 @@ import HighlightsTimeline from "../components/HighlightsTimeline";
 import Agenda from "../components/Agenda";
 import Cards from "../components/Cards";
 import Join from "../components/Join";
+import Ticker from "../components/Ticker";
 import SplitHeading from "../components/SplitHeading";
 import ProgramShowcase from "../components/ProgramShowcase";
 import PhotoSlideshow from "../components/PhotoSlideshow";
@@ -31,8 +32,7 @@ export default function Home() {
         highlights,
         isUpcoming,
     } = useSite();
-    const home = page("home"),
-        about = page("about");
+    const home = page("home");
     const programs = list("program").slice(0, 4);
     const upcoming = list("activity").filter(isUpcoming);
     const albumPhotos = list("album").flatMap((a) =>
@@ -41,7 +41,11 @@ export default function Home() {
     return (
         <>
             <section className="site-hero">
-                <HeroBackground hero={profile.hero} fallback={cover(home)} />
+                <HeroBackground
+                    hero={profile.hero}
+                    mobile={profile.hero_mobile}
+                    fallback={cover(home)}
+                />
                 <div className="site-container hero-content">
                     <div className="hero-wording">
                         <p className="hero-kicker" {...reveal(0)}>
@@ -64,16 +68,14 @@ export default function Home() {
                     </div>
                 </div>
             </section>
-            <section className="site-container site-section home-about">
-                <h2 {...reveal()}>{tr("Who we are")}</h2>
-                <div {...reveal(1)}>
-                    <p className="site-lead">{text(about).summary}</p>
-                    <a className="site-text-link" href={href("/about")}>
-                        {tr("Mission, values and team")}
-                        <ArrowRight size={16} aria-hidden="true" />
-                    </a>
-                </div>
-            </section>
+            <Ticker
+                label={clubName}
+                items={[
+                    ...list("program").map((program) => text(program).title),
+                    ...upcoming.slice(0, 3).map((event) => text(event).title),
+                    city,
+                ]}
+            />
             <section className="site-band programs-band">
                 <div className="site-container site-section">
                     <SectionHead

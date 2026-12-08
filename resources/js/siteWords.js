@@ -8,6 +8,24 @@ export const siteWords = {
     Photo: ["Photo", "صورة"],
     Default: ["Par défaut", "افتراضي"],
     "Home hero": ["Bandeau d’accueil", "واجهة الصفحة الرئيسية"],
+    "Home hero on phones": [
+        "Bandeau d’accueil sur téléphone",
+        "واجهة الصفحة الرئيسية على الهاتف",
+    ],
+    "Shown instead of the main hero on phones. Use a tall photo or video, so the picture fits a portrait screen. Without one, phones show the main hero.":
+        [
+            "Affiché à la place du bandeau principal sur téléphone. Utilisez une photo ou une vidéo verticale, adaptée à un écran en portrait. Sans elle, les téléphones affichent le bandeau principal.",
+            "يظهر بدلاً من الواجهة الرئيسية على الهاتف. استخدم صورة أو فيديو بالطول ليناسب الشاشة العمودية. بدونه، تعرض الهواتف الواجهة الرئيسية.",
+        ],
+    "No phone version yet. Phones show the main hero.": [
+        "Pas encore de version téléphone. Les téléphones affichent le bandeau principal.",
+        "لا توجد نسخة للهاتف بعد. تعرض الهواتف الواجهة الرئيسية.",
+    ],
+    "Video: MP4 or WebM, 5 to 15 seconds, up to 25 MB, no sound needed. Photo: JPG, PNG or WebP, up to 8 MB, tall format (for example 1080 x 1920).":
+        [
+            "Vidéo : MP4 ou WebM, 5 à 15 secondes, jusqu’à 25 Mo, sans son. Photo : JPG, PNG ou WebP, jusqu’à 8 Mo, format vertical (par exemple 1080 x 1920).",
+            "فيديو: MP4 أو WebM، من 5 إلى 15 ثانية، حتى 25 ميغابايت، بدون صوت. صورة: JPG أو PNG أو WebP، حتى 8 ميغابايت، بالطول (مثلاً 1080 x 1920).",
+        ],
     "Choose an MP4 or WebM video, or a JPG, PNG or WebP photo.": [
         "Choisissez une vidéo MP4 ou WebM, ou une photo JPG, PNG ou WebP.",
         "اختر فيديو MP4 أو WebM، أو صورة JPG أو PNG أو WebP.",

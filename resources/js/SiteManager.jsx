@@ -134,16 +134,29 @@ export default function SiteManager({ api, Modal }) {
                     </>
                 )}
                 {tab === "hero" && loaded && (
-                    <HeroEditor
-                        api={api}
-                        hero={data.profile?.hero}
-                        onSaved={(hero) =>
-                            setData({
-                                ...data,
-                                profile: { ...data.profile, hero },
-                            })
-                        }
-                    />
+                    <>
+                        <HeroEditor
+                            api={api}
+                            hero={data.profile?.hero}
+                            onSaved={(hero) =>
+                                setData({
+                                    ...data,
+                                    profile: { ...data.profile, hero },
+                                })
+                            }
+                        />
+                        <HeroEditor
+                            mobile
+                            api={api}
+                            hero={data.profile?.hero_mobile}
+                            onSaved={(hero_mobile) =>
+                                setData({
+                                    ...data,
+                                    profile: { ...data.profile, hero_mobile },
+                                })
+                            }
+                        />
+                    </>
                 )}
                 {tab === "highlights" && loaded && (
                     <ClubProfileEditor

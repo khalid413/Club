@@ -74,6 +74,35 @@ class PublicSiteTest extends TestCase
         $this->getJson('/api/public/site')->assertJsonPath('profile.hero', null);
     }
 
+    public function test_the_admin_sets_a_separate_hero_for_phones(): void
+    {
+        Storage::fake('local');
+        $this->getJson('/api/public/site')->assertOk()->assertJsonPath('profile.hero_mobile', null);
+        $this->get('/site-hero-mobile')->assertNotFound();
+
+        $this->actingAs(User::factory()->create(['role' => 'member', 'status' => 'active']))
+            ->post('/api/admin/site/hero/mobile', ['media' => UploadedFile::fake()->image('tall.jpg')], ['Accept' => 'application/json'])
+            ->assertForbidden();
+
+        $this->actingAs($this->admin());
+        $this->postJson('/api/admin/site/hero', ['media' => UploadedFile::fake()->image('wide.jpg', 1600, 900)])->assertOk();
+        $this->postJson('/api/admin/site/hero/mobile', ['media' => UploadedFile::fake()->create('notes.pdf', 10, 'application/pdf')])->assertUnprocessable()->assertJsonValidationErrors('media');
+
+        $this->postJson('/api/admin/site/hero/mobile', ['media' => UploadedFile::fake()->image('tall.jpg', 900, 1600)])->assertOk()->assertJsonPath('type', 'image');
+        $profile = $this->getJson('/api/public/site')->json('profile');
+        $this->assertSame('image', $profile['hero']['type']);
+        $this->assertStringStartsWith('/site-hero-mobile?v=', $profile['hero_mobile']['url']);
+        $this->get($profile['hero_mobile']['url'])->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->assertCount(2, Storage::disk('local')->files('site/hero'));
+
+        $this->postJson('/api/admin/site/hero/mobile', ['media' => UploadedFile::fake()->image('tall2.jpg', 900, 1600)])->assertOk();
+        $this->assertCount(2, Storage::disk('local')->files('site/hero'));
+
+        $this->deleteJson('/api/admin/site/hero/mobile')->assertOk();
+        $this->assertCount(1, Storage::disk('local')->files('site/hero'));
+        $this->getJson('/api/public/site')->assertJsonPath('profile.hero_mobile', null)->assertJsonPath('profile.hero.type', 'image');
+    }
+
     public function test_a_highlight_photo_is_public_only_once_the_highlights_are_saved_with_it(): void
     {
         Storage::fake('local');
@@ -390,7 +419,7 @@ class PublicSiteTest extends TestCase
 
     public function test_public_feed_has_an_empty_club_profile_until_an_admin_fills_it(): void
     {
-        $this->getJson('/api/public/site')->assertOk()->assertJsonPath('profile', ['city' => ['fr' => null, 'ar' => null, 'en' => null], 'address' => ['fr' => null, 'ar' => null, 'en' => null], 'map_url' => null, 'founded_year' => null, 'members_count' => null, 'highlights' => [], 'hero' => null, 'socials' => ['whatsapp' => '212788726159', 'instagram' => 'https://www.instagram.com/club_elite_des_jeunes', 'facebook' => 'https://www.facebook.com/share/1FtNRtS2kW/']]);
+        $this->getJson('/api/public/site')->assertOk()->assertJsonPath('profile', ['city' => ['fr' => null, 'ar' => null, 'en' => null], 'address' => ['fr' => null, 'ar' => null, 'en' => null], 'map_url' => null, 'founded_year' => null, 'members_count' => null, 'highlights' => [], 'hero' => null, 'hero_mobile' => null, 'socials' => ['whatsapp' => '212788726159', 'instagram' => 'https://www.instagram.com/club_elite_des_jeunes', 'facebook' => 'https://www.facebook.com/share/1FtNRtS2kW/']]);
     }
 
     public function test_admin_saves_the_club_profile_and_the_public_feed_shows_it(): void

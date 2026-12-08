@@ -11,7 +11,7 @@ const photoLimit = 8 * 1024 * 1024;
  * Chooses the background of the home page hero: a short video or a photo.
  * Without one the hero shows the club's slideshow photo.
  */
-export default function HeroEditor({ api, hero, onSaved }) {
+export default function HeroEditor({ api, hero, onSaved, mobile = false }) {
     const locale = useLocale(),
         tr = (key) => siteText(locale, key);
     const [busy, setBusy] = useState(false),
@@ -19,6 +19,7 @@ export default function HeroEditor({ api, hero, onSaved }) {
         [done, setDone] = useState(""),
         [preview, setPreview] = useState(null);
     const input = useRef(null);
+    const endpoint = mobile ? "admin/site/hero/mobile" : "admin/site/hero";
     useEffect(
         () => () => {
             if (preview) URL.revokeObjectURL(preview.url);
@@ -58,7 +59,7 @@ export default function HeroEditor({ api, hero, onSaved }) {
         try {
             const body = new FormData();
             body.append("media", file);
-            const saved = await api("admin/site/hero", {
+            const saved = await api(endpoint, {
                 method: "POST",
                 body,
             });
@@ -78,7 +79,7 @@ export default function HeroEditor({ api, hero, onSaved }) {
         setError("");
         setDone("");
         try {
-            await api("admin/site/hero", { method: "DELETE" });
+            await api(endpoint, { method: "DELETE" });
             onSaved(null);
             setDone(tr("Hero background removed."));
         } catch (e) {
@@ -90,10 +91,12 @@ export default function HeroEditor({ api, hero, onSaved }) {
 
     return (
         <section className="site-admin-card hero-editor">
-            <h2>{tr("Home hero")}</h2>
+            <h2>{tr(mobile ? "Home hero on phones" : "Home hero")}</h2>
             <p className="hero-editor-note">
                 {tr(
-                    "The background of the first screen of the home page. A short silent video loops behind the title; on phones with data saving it falls back to a still picture.",
+                    mobile
+                        ? "Shown instead of the main hero on phones. Use a tall photo or video, so the picture fits a portrait screen. Without one, phones show the main hero."
+                        : "The background of the first screen of the home page. A short silent video loops behind the title; on phones with data saving it falls back to a still picture.",
                 )}
             </p>
             <div className="hero-editor-preview">
@@ -113,7 +116,9 @@ export default function HeroEditor({ api, hero, onSaved }) {
                     <p>
                         <Film size={28} aria-hidden="true" />
                         {tr(
-                            "No hero background yet. The club slideshow photo is shown.",
+                            mobile
+                                ? "No phone version yet. Phones show the main hero."
+                                : "No hero background yet. The club slideshow photo is shown.",
                         )}
                     </p>
                 )}
@@ -153,7 +158,9 @@ export default function HeroEditor({ api, hero, onSaved }) {
             </div>
             <small className="hero-editor-hint">
                 {tr(
-                    "Video: MP4 or WebM, 5 to 15 seconds, up to 25 MB, no sound needed. Photo: JPG, PNG or WebP, up to 8 MB, wide format.",
+                    mobile
+                        ? "Video: MP4 or WebM, 5 to 15 seconds, up to 25 MB, no sound needed. Photo: JPG, PNG or WebP, up to 8 MB, tall format (for example 1080 x 1920)."
+                        : "Video: MP4 or WebM, 5 to 15 seconds, up to 25 MB, no sound needed. Photo: JPG, PNG or WebP, up to 8 MB, wide format.",
                 )}
             </small>
             {busy && <p role="status">{tr("Uploading…")}</p>}

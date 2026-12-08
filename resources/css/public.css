@@ -4516,3 +4516,80 @@ a.next-up:hover {
         color: var(--white);
     }
 }
+
+/* Home: the strip that scrolls under the hero. */
+.site-ticker {
+    position: relative;
+    overflow: hidden;
+    padding-block: 18px;
+    background: linear-gradient(100deg, var(--blue-900), var(--blue-950));
+    border-block: 1px solid #ffffff1f;
+    color: var(--white);
+    direction: ltr;
+}
+.site-ticker::before,
+.site-ticker::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    z-index: 1;
+    width: clamp(32px, 8vw, 120px);
+    pointer-events: none;
+}
+.site-ticker::before {
+    inset-inline-start: 0;
+    background: linear-gradient(to right, var(--blue-950), transparent);
+}
+.site-ticker::after {
+    inset-inline-end: 0;
+    background: linear-gradient(to left, var(--blue-950), transparent);
+}
+.ticker-track {
+    display: flex;
+    width: max-content;
+    animation: ticker-slide 48s linear infinite;
+}
+.site-ticker:hover .ticker-track {
+    animation-play-state: paused;
+}
+.ticker-run {
+    display: flex;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.ticker-run li {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding-inline-end: 28px;
+    font-size: clamp(22px, 3.2vw, 38px);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+    white-space: nowrap;
+    text-transform: uppercase;
+}
+.ticker-run li.is-outline span {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--blue-100);
+}
+.ticker-run i {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+    background: #f4b942;
+    transform: rotate(45deg);
+    border-radius: 2px;
+}
+@keyframes ticker-slide {
+    to {
+        transform: translateX(-50%);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ticker-track {
+        animation: none;
+    }
+}

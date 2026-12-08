@@ -116,6 +116,7 @@ class PublicSiteController extends Controller
             'members_count' => $profile['members_count'] ?? null,
             'highlights' => array_map(fn (array $highlight): array => [...$highlight, 'photo' => $this->highlightPhotoUrl($highlight['photo'] ?? null)], $profile['highlights'] ?? []),
             'hero' => $this->hero(),
+            'hero_mobile' => $this->mobileHero(),
             'socials' => array_key_exists('socials', $profile)
                 ? ['whatsapp' => null, 'instagram' => null, 'facebook' => null, ...$profile['socials']]
                 : self::DEFAULT_SOCIALS,
@@ -129,13 +130,31 @@ class PublicSiteController extends Controller
      */
     private function hero(): ?array
     {
-        $stored = DB::table('site_settings')->where('key', 'hero')->value('value');
+        return $this->heroSetting('hero', 'site.hero');
+    }
+
+    /**
+     * The hero shown instead of the main one on phones, when an administrator uploaded one.
+     *
+     * @return array{type: string, url: string}|null
+     */
+    private function mobileHero(): ?array
+    {
+        return $this->heroSetting('hero_mobile', 'site.hero.mobile');
+    }
+
+    /**
+     * @return array{type: string, url: string}|null
+     */
+    private function heroSetting(string $key, string $routeName): ?array
+    {
+        $stored = DB::table('site_settings')->where('key', $key)->value('value');
         $hero = $stored ? json_decode($stored, true) : null;
         if (! is_array($hero) || ! isset($hero['path'], $hero['type'])) {
             return null;
         }
 
-        return ['type' => $hero['type'], 'url' => route('site.hero', ['v' => $hero['version'] ?? 1], false)];
+        return ['type' => $hero['type'], 'url' => route($routeName, ['v' => $hero['version'] ?? 1], false)];
     }
 
     /**
@@ -145,24 +164,52 @@ class PublicSiteController extends Controller
      */
     public function saveHero(Request $request): ?array
     {
+        return $this->storeHero($request, 'hero', 'site.hero');
+    }
+
+    public function removeHero(): array
+    {
+        return $this->clearHero('hero');
+    }
+
+    /**
+     * Replaces the phone version of the hero (a portrait photo or video).
+     *
+     * @return array{type: string, url: string}|null
+     */
+    public function saveMobileHero(Request $request): ?array
+    {
+        return $this->storeHero($request, 'hero_mobile', 'site.hero.mobile');
+    }
+
+    public function removeMobileHero(): array
+    {
+        return $this->clearHero('hero_mobile');
+    }
+
+    /**
+     * @return array{type: string, url: string}|null
+     */
+    private function storeHero(Request $request, string $key, string $routeName): ?array
+    {
         $data = $request->validate(['media' => 'required|file|mimes:mp4,webm,jpg,jpeg,png,webp|max:25600']);
         $file = $data['media'];
         $isVideo = str_starts_with((string) $file->getMimeType(), 'video/');
         if (! $isVideo && $file->getSize() > 8 * 1024 * 1024) {
             throw ValidationException::withMessages(['media' => 'A photo must be 8 MB or smaller.']);
         }
-        $previous = DB::table('site_settings')->where('key', 'hero')->value('value');
+        $previous = DB::table('site_settings')->where('key', $key)->value('value');
         $path = $file->store('site/hero', 'local');
-        DB::table('site_settings')->updateOrInsert(['key' => 'hero'], ['value' => json_encode(['type' => $isVideo ? 'video' : 'image', 'path' => $path, 'version' => time()])]);
+        DB::table('site_settings')->updateOrInsert(['key' => $key], ['value' => json_encode(['type' => $isVideo ? 'video' : 'image', 'path' => $path, 'version' => time()])]);
         $this->deleteHeroFile($previous);
 
-        return $this->hero();
+        return $this->heroSetting($key, $routeName);
     }
 
-    public function removeHero(): array
+    private function clearHero(string $key): array
     {
-        $previous = DB::table('site_settings')->where('key', 'hero')->value('value');
-        DB::table('site_settings')->where('key', 'hero')->delete();
+        $previous = DB::table('site_settings')->where('key', $key)->value('value');
+        DB::table('site_settings')->where('key', $key)->delete();
         $this->deleteHeroFile($previous);
 
         return ['ok' => true];
@@ -181,7 +228,17 @@ class PublicSiteController extends Controller
      */
     public function heroMedia(): BinaryFileResponse
     {
-        $stored = DB::table('site_settings')->where('key', 'hero')->value('value');
+        return $this->streamHero('hero');
+    }
+
+    public function mobileHeroMedia(): BinaryFileResponse
+    {
+        return $this->streamHero('hero_mobile');
+    }
+
+    private function streamHero(string $key): BinaryFileResponse
+    {
+        $stored = DB::table('site_settings')->where('key', $key)->value('value');
         $path = $stored ? (json_decode($stored, true)['path'] ?? null) : null;
         abort_unless(is_string($path) && Storage::disk('local')->exists($path), 404);
 
