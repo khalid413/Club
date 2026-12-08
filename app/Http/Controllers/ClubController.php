@@ -233,9 +233,7 @@ class ClubController extends Controller
             abort_unless($user->status === 'active', 422, 'This member must have an active account to check in.');
             $now = now();
             $day = $now->toDateString();
-            $meeting = Meeting::where('day', $day)->first();
-            abort_unless($meeting, 422, 'The meeting has not started yet.');
-            abort_if($meeting->closed_at, 422, 'The meeting is over: check-in is closed.');
+            abort_if(Meeting::where('day', $day)->whereNotNull('closed_at')->exists(), 422, 'The meeting is over: check-in is closed.');
             $inserted = DB::table('attendances')->insertOrIgnore(['user_id' => $user->id, 'recorded_by' => $r->user()->id, 'day' => $day, 'checked_in_at' => $now]);
             // A member who had announced an absence but comes to the open meeting is present after all.
             Absence::where('user_id', $user->id)->where('day', $day)->delete();

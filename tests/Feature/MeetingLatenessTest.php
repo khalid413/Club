@@ -36,16 +36,15 @@ class MeetingLatenessTest extends TestCase
         $this->assertSame(0, $rows[$staff->id]['late_minutes']);
     }
 
-    public function test_a_scan_is_rejected_before_the_meeting_starts_and_after_it_ends(): void
+    public function test_a_scan_is_accepted_before_and_during_the_meeting_and_refused_after_it_ends(): void
     {
         $admin = $this->account('admin');
+        $early = $this->account('member');
         $member = $this->account('member');
         $staff = $this->account('staff');
 
         $this->actingAs($admin);
-        $this->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertUnprocessable()->assertJsonPath('message', 'The meeting has not started yet.');
-        $this->postJson('/api/admin/scan', ['code' => $staff->qr_token, 'mode' => 'attendance'])->assertUnprocessable();
-        $this->assertDatabaseCount('attendances', 0);
+        $this->postJson('/api/admin/scan', ['code' => $early->qr_token, 'mode' => 'attendance'])->assertOk()->assertJsonPath('duplicate', false)->assertJsonPath('late_minutes', 0);
 
         $meetingId = $this->postJson('/api/admin/meetings')->assertCreated()->json('id');
         $this->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertOk()->assertJsonPath('duplicate', false);
@@ -53,6 +52,6 @@ class MeetingLatenessTest extends TestCase
 
         $this->postJson('/api/admin/meetings/'.$meetingId.'/close')->assertOk();
         $this->postJson('/api/admin/scan', ['code' => $staff->qr_token, 'mode' => 'attendance'])->assertUnprocessable()->assertJsonPath('message', 'The meeting is over: check-in is closed.');
-        $this->assertDatabaseCount('attendances', 1);
+        $this->assertDatabaseCount('attendances', 2);
     }
 }
