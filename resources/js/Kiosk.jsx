@@ -11,7 +11,8 @@ const SAME_CODE_MS = 6000;
 /**
  * The check-in station: a full-screen page left open on the entrance computer. The webcam reads
  * the QR codes, each member is welcomed with name and photo, and the next one can scan right away.
- * A member is recorded once a day whether or not a meeting was opened.
+ * Scans are only accepted while the day's meeting is open: before it starts or after it closes
+ * the station shows the reason and records nothing.
  */
 export default function Kiosk({ api, today, canExit, exit }) {
     const [camera, setCamera] = useState(false),

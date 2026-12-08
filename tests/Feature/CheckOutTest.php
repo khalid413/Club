@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Meeting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +15,10 @@ class CheckOutTest extends TestCase
 
     private function account(string $role): User
     {
-        return User::factory()->create(['role' => $role, 'status' => 'active', 'qr_token' => (string) Str::uuid()]);
+        $user = User::factory()->create(['role' => $role, 'status' => 'active', 'qr_token' => (string) Str::uuid()]);
+        Meeting::firstOrCreate(['day' => now()->toDateString()], ['opened_by' => $user->id]);
+
+        return $user;
     }
 
     private function rows(): array

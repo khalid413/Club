@@ -512,6 +512,14 @@ export const messages = {
         "Présence refusée : ce membre est banni après trois remarques.",
         "تم رفض الحضور: هذا العضو محظور بعد ثلاث ملاحظات.",
     ],
+    "The meeting has not started yet.": [
+        "La réunion n'a pas encore commencé.",
+        "لم يبدأ الاجتماع بعد.",
+    ],
+    "The meeting is over: check-in is closed.": [
+        "La réunion est terminée : le pointage est fermé.",
+        "انتهى الاجتماع: تم إغلاق تسجيل الحضور.",
+    ],
     "Only active accounts can change role.": [
         "Seuls les comptes actifs peuvent changer de rôle.",
         "يمكن تغيير دور الحسابات النشطة فقط.",

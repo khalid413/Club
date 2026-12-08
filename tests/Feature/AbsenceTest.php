@@ -61,7 +61,7 @@ class AbsenceTest extends TestCase
             ->assertJsonCount(1, 'pending_absences');
     }
 
-    public function test_a_late_check_in_after_the_meeting_closed_removes_the_absence(): void
+    public function test_a_check_in_after_the_meeting_closed_is_refused_and_keeps_the_absence(): void
     {
         $staff = $this->account('staff');
         $member = $this->account();
@@ -69,8 +69,19 @@ class AbsenceTest extends TestCase
         $meeting->close($staff);
         $this->assertDatabaseHas('absences', ['user_id' => $member->id]);
 
+        $this->actingAs($staff)->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertUnprocessable();
+        $this->assertDatabaseHas('absences', ['user_id' => $member->id]);
+    }
+
+    public function test_a_check_in_while_the_meeting_is_open_removes_an_announced_absence(): void
+    {
+        $staff = $this->account('staff');
+        $member = $this->account();
+        Meeting::factory()->create(['opened_by' => $staff->id]);
+        Absence::create(['user_id' => $member->id, 'day' => now()->toDateString()]);
+
         $this->actingAs($staff)->postJson('/api/admin/scan', ['code' => $member->qr_token, 'mode' => 'attendance'])->assertOk();
-        $this->assertDatabaseMissing('absences', ['user_id' => $member->id]);
+        $this->assertDatabaseMissing('absences', ['user_id' => $member->id, 'day' => now()->toDateString()]);
     }
 
     public function test_reopening_keeps_reviewed_absences_and_removes_untouched_ones(): void

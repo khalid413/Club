@@ -232,11 +232,14 @@ class ClubController extends Controller
             abort_if($user->banned_at, 422, 'Check-in rejected: this member is banned after three remarks.');
             abort_unless($user->status === 'active', 422, 'This member must have an active account to check in.');
             $now = now();
-            $inserted = DB::table('attendances')->insertOrIgnore(['user_id' => $user->id, 'recorded_by' => $r->user()->id, 'day' => $now->toDateString(), 'checked_in_at' => $now]);
-            // A member who arrives after the meeting was closed, or who had announced an absence, is present after all.
-            Absence::where('user_id', $user->id)->where('day', $now->toDateString())->delete();
-
             $day = $now->toDateString();
+            $meeting = Meeting::where('day', $day)->first();
+            abort_unless($meeting, 422, 'The meeting has not started yet.');
+            abort_if($meeting->closed_at, 422, 'The meeting is over: check-in is closed.');
+            $inserted = DB::table('attendances')->insertOrIgnore(['user_id' => $user->id, 'recorded_by' => $r->user()->id, 'day' => $day, 'checked_in_at' => $now]);
+            // A member who had announced an absence but comes to the open meeting is present after all.
+            Absence::where('user_id', $user->id)->where('day', $day)->delete();
+
             $checkedInAt = $inserted ? $now : DB::table('attendances')->where('user_id', $user->id)->where('day', $day)->value('checked_in_at');
             $late = $user->role === 'member' ? $this->lateMinutes(Meeting::where('day', $day)->value('created_at'), $checkedInAt) : 0;
 
