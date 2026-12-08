@@ -3196,6 +3196,48 @@ a.next-up:hover {
     .date-card strong {
         font-size: 64px;
     }
+    /* Phones: the event hero (status, title, facts, countdown, buttons) must fit the first screen. */
+    .activity-page-hero {
+        padding-block: clamp(88px, 14svh, 110px) 16px;
+    }
+    .activity-page-hero .activity-hero-grid {
+        gap: 12px;
+    }
+    .activity-page-hero .date-card {
+        display: none;
+    }
+    .activity-page-hero .activity-visual.has-photo img {
+        aspect-ratio: auto;
+        height: clamp(96px, 16svh, 150px);
+    }
+    .activity-page-hero .activity-status {
+        margin-bottom: 8px;
+    }
+    .activity-page-hero .activity-open {
+        margin-top: 6px;
+    }
+    .activity-page-hero .activity-facts {
+        margin: 12px 0 14px;
+    }
+    .activity-page-hero .activity-facts > div {
+        grid-template-columns: auto 1fr;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 0;
+    }
+    .activity-page-hero .activity-facts dt {
+        font-size: 0;
+    }
+    .activity-page-hero .site-hero-actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 18px;
+        margin-top: 12px;
+    }
+    .activity-page-hero .site-hero-actions .site-button {
+        min-height: 44px;
+    }
 }
 
 /* Header on the narrowest wide screens: the language picker shows only its flag */
@@ -4195,6 +4237,12 @@ a.next-up:hover {
             opacity 0.2s,
             transform 0.25s;
     }
+    .social-bar .social-link:hover,
+    .social-bar .social-link:focus-visible {
+        background: var(--brand-color);
+        border-color: var(--brand-color);
+        color: var(--white);
+    }
     .social-bar.is-open .social-link {
         opacity: 1;
         pointer-events: auto;
@@ -4366,13 +4414,13 @@ a.next-up:hover {
     position: absolute;
     inset: 0;
     background:
-        linear-gradient(to top, rgb(6 26 56 / 0.92), rgb(6 26 56 / 0) 60%),
-        linear-gradient(to right, rgb(6 26 56 / 0.85), rgb(6 26 56 / 0.2) 80%);
+        linear-gradient(to top, rgb(0 0 0 / 0.6), rgb(0 0 0 / 0) 55%),
+        linear-gradient(to right, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.08) 75%);
 }
 [dir="rtl"] .hero-media::after {
     background:
-        linear-gradient(to top, rgb(6 26 56 / 0.92), rgb(6 26 56 / 0) 60%),
-        linear-gradient(to left, rgb(6 26 56 / 0.85), rgb(6 26 56 / 0.2) 80%);
+        linear-gradient(to top, rgb(0 0 0 / 0.6), rgb(0 0 0 / 0) 55%),
+        linear-gradient(to left, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.08) 75%);
 }
 .hero-content {
     position: relative;
