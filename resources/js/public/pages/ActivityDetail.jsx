@@ -13,7 +13,12 @@ import {
 } from "lucide-react";
 import { useSite } from "../context";
 import { clubName, reveal } from "../lib";
-import { buildIcs, downloadIcs } from "../ics";
+import {
+    buildIcs,
+    downloadIcs,
+    googleCalendarUrl,
+    outlookCalendarUrl,
+} from "../ics";
 import SplitHeading from "../components/SplitHeading";
 import Lightbox from "../components/Lightbox";
 import Countdown from "../components/Countdown";
@@ -54,17 +59,16 @@ export default function ActivityDetail({ record }) {
     const pageUrl = location.origin + location.pathname;
     const title = text(record).title;
 
+    const calendarEvent = () => ({
+        title,
+        description: text(record).summary,
+        location: record.location,
+        start: toDate(record.starts_at),
+        url: pageUrl,
+    });
     const addToCalendar = () =>
-        downloadIcs(
-            `${record.slug}.ics`,
-            buildIcs({
-                title,
-                description: text(record).summary,
-                location: record.location,
-                start: toDate(record.starts_at),
-                url: pageUrl,
-            }),
-        );
+        downloadIcs(`${record.slug}.ics`, buildIcs(calendarEvent()));
+    const [calendarMenu, setCalendarMenu] = useState(false);
     const copyLink = async () => {
         try {
             await navigator.clipboard.writeText(pageUrl);
@@ -163,17 +167,63 @@ export default function ActivityDetail({ record }) {
                                     </a>
                                 )}
                                 {record.starts_at && (
-                                    <button
-                                        type="button"
-                                        className="site-text-link on-dark"
-                                        onClick={addToCalendar}
-                                    >
-                                        <CalendarPlus
-                                            size={16}
-                                            aria-hidden="true"
-                                        />
-                                        {tr("Add to calendar")}
-                                    </button>
+                                    <div className="calendar-choice">
+                                        <button
+                                            type="button"
+                                            className="site-text-link on-dark"
+                                            aria-expanded={calendarMenu}
+                                            onClick={() =>
+                                                setCalendarMenu(!calendarMenu)
+                                            }
+                                        >
+                                            <CalendarPlus
+                                                size={16}
+                                                aria-hidden="true"
+                                            />
+                                            {tr("Add to calendar")}
+                                        </button>
+                                        {calendarMenu && (
+                                            <ul
+                                                className="calendar-choice-menu"
+                                                onClick={() =>
+                                                    setCalendarMenu(false)
+                                                }
+                                            >
+                                                <li>
+                                                    <a
+                                                        href={googleCalendarUrl(
+                                                            calendarEvent(),
+                                                        )}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                    >
+                                                        Google Calendar
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a
+                                                        href={outlookCalendarUrl(
+                                                            calendarEvent(),
+                                                        )}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                    >
+                                                        Outlook
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <button
+                                                        type="button"
+                                                        onClick={addToCalendar}
+                                                    >
+                                                        {tr(
+                                                            "Apple Calendar or file (.ics)",
+                                                        )}
+                                                    </button>
+                                                </li>
+                                            </ul>
+                                        )}
+                                    </div>
                                 )}
                             </div>
                         )}

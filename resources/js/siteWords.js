@@ -315,6 +315,10 @@ export const siteWords = {
         "التعليق متاح للأعضاء فقط. سجّل الدخول أو انضم إلى النادي.",
     ],
     "Add to calendar": ["Ajouter au calendrier", "أضف إلى التقويم"],
+    "Apple Calendar or file (.ics)": [
+        "Calendrier Apple ou fichier (.ics)",
+        "تقويم Apple أو ملف (.ics)",
+    ],
     photos: ["photos", "صورة"],
     "Founded in": ["Créé en", "تأسس سنة"],
     Programmes: ["Programmes", "البرامج"],
