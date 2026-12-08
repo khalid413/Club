@@ -542,6 +542,69 @@ class PublicSiteController extends Controller
         return view('public', ['locale' => $locale, 'meta' => $this->meta($locale, $section, $slug), 'siteData' => $this->index($request)]);
     }
 
+    /**
+     * One activity as a calendar file. Served with the text/calendar type, so Safari on iPhone
+     * offers "Add to Calendar" and Android phones open it in their calendar app.
+     * The club publishes a start time only, so the entry lasts two hours.
+     */
+    public function calendar(Request $request, string $slug): Response
+    {
+        $record = $this->addressableContents()->first(fn (array $item): bool => $item['kind'] === 'activity' && $item['slug'] === $slug && ! empty($item['starts_at']));
+        abort_unless($record, 404);
+        $locale = in_array($request->query('lang'), ['fr', 'ar', 'en'], true) ? $request->query('lang') : 'fr';
+        $text = $record['translations'][$locale] ?? $record['translations']['fr'] ?? [];
+        $start = Carbon::parse($record['starts_at'])->utc();
+        $stamp = fn (Carbon $date): string => $date->copy()->utc()->format('Ymd\THis\Z');
+        $escape = fn (?string $value): string => str_replace(['\\', "\r\n", "\n", ',', ';'], ['\\\\', '\\n', '\\n', '\\,', '\\;'], (string) $value);
+        $page = url('/activities/'.$slug);
+
+        $lines = array_filter([
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//Club Elite des Jeunes//Website//EN',
+            'CALSCALE:GREGORIAN',
+            'METHOD:PUBLISH',
+            'BEGIN:VEVENT',
+            'UID:'.$slug.'-'.$stamp($start).'@'.$request->getHost(),
+            'DTSTAMP:'.$stamp(now()),
+            'DTSTART:'.$stamp($start),
+            'DTEND:'.$stamp($start->copy()->addHours(2)),
+            'SUMMARY:'.$escape($text['title'] ?? 'Club Élite des Jeunes'),
+            ! empty($text['summary']) ? 'DESCRIPTION:'.$escape($text['summary']) : null,
+            ! empty($record['location']) ? 'LOCATION:'.$escape($record['location']) : null,
+            'URL:'.$page,
+            'END:VEVENT',
+            'END:VCALENDAR',
+        ]);
+
+        return response(implode("\r\n", array_map($this->foldCalendarLine(...), $lines))."\r\n", 200, [
+            'Content-Type' => 'text/calendar; charset=utf-8',
+            'Content-Disposition' => 'inline; filename="'.$slug.'.ics"',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'public, max-age=300',
+        ]);
+    }
+
+    /**
+     * Calendar files limit a line to 75 bytes: longer lines continue on the next line after a space,
+     * never cutting a multi-byte character in two.
+     */
+    private function foldCalendarLine(string $line): string
+    {
+        $parts = [];
+        $current = '';
+        foreach (mb_str_split($line) as $character) {
+            if (strlen($current) + strlen($character) > (count($parts) ? 74 : 75)) {
+                $parts[] = $current;
+                $current = '';
+            }
+            $current .= $character;
+        }
+        $parts[] = $current;
+
+        return implode("\r\n ", $parts);
+    }
+
     public function sitemap(): Response
     {
         $paths = collect(['/', '/about', '/programs', '/activities', '/albums', '/news', '/contact', '/privacy'])

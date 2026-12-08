@@ -522,6 +522,33 @@ class PublicSiteTest extends TestCase
             ->assertSee('"name":"Club room"', false);
     }
 
+    public function test_a_dated_activity_is_served_as_a_calendar_file_for_phones(): void
+    {
+        $event = ClubEvent::create(['title' => 'Atelier, prise de parole', 'description' => 'Apprendre à structurer un message et à oser prendre la parole devant un groupe, avec des exercices pratiques.', 'location' => 'Maison des jeunes', 'starts_at' => now()->addDays(3)->setTime(16, 0)]);
+        $start = $event->fresh()->starts_at->copy()->utc();
+        $undated = ClubEvent::create(['title' => 'Summer trip', 'description' => 'Details soon']);
+        $private = ClubEvent::create(['title' => 'Invited only', 'description' => 'Private', 'starts_at' => now()->addDay()]);
+        $private->recipients()->attach(User::factory()->create());
+
+        $response = $this->get('/activities/event-'.$event->id.'.ics?lang=fr')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'text/calendar; charset=utf-8')
+            ->assertHeader('Content-Disposition', 'inline; filename="event-'.$event->id.'.ics"');
+        $body = $response->getContent();
+        $this->assertStringStartsWith("BEGIN:VCALENDAR\r\n", $body);
+        $this->assertStringContainsString('DTSTART:'.$start->format('Ymd\THis\Z')."\r\n", $body);
+        $this->assertStringContainsString('DTEND:'.$start->copy()->addHours(2)->format('Ymd\THis\Z')."\r\n", $body);
+        $this->assertStringContainsString('SUMMARY:Atelier\\, prise de parole', $body);
+        $this->assertStringContainsString('LOCATION:Maison des jeunes', $body);
+        foreach (explode("\r\n", $body) as $line) {
+            $this->assertLessThanOrEqual(75, strlen($line));
+        }
+
+        $this->get('/activities/event-'.$undated->id.'.ics')->assertNotFound();
+        $this->get('/activities/event-'.$private->id.'.ics')->assertNotFound();
+        $this->get('/activities/unknown.ics')->assertNotFound();
+    }
+
     public function test_sitemap_lists_every_public_address_and_robots_points_to_it(): void
     {
         $event = ClubEvent::create(['title' => 'Workshop', 'description' => 'Learn together', 'starts_at' => now()->addDay()]);

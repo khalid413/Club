@@ -87,6 +87,7 @@ Route::get('/site-hero', [Site::class, 'heroMedia'])->name('site.hero');
 Route::get('/site-hero-mobile', [Site::class, 'mobileHeroMedia'])->name('site.hero.mobile');
 Route::get('/site-highlight/{name}', [Site::class, 'highlightPhoto'])->where('name', '[A-Za-z0-9]{40}\.(jpg|jpeg|png|webp)')->name('site.highlight');
 Route::get('/site-media/{photo}', [Site::class, 'media'])->whereNumber('photo')->name('site.media');
+Route::get('/activities/{slug}.ics', [Site::class, 'calendar'])->where('slug', '[a-z0-9-]+')->name('site.calendar');
 Route::get('/sitemap.xml', [Site::class, 'sitemap'])->name('site.sitemap');
 Route::get('/robots.txt', [Site::class, 'robots'])->name('site.robots');
 Route::get('/', [Site::class, 'page'])->name('site.home');

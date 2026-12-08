@@ -13,12 +13,7 @@ import {
 } from "lucide-react";
 import { useSite } from "../context";
 import { clubName, reveal } from "../lib";
-import {
-    buildIcs,
-    downloadIcs,
-    googleCalendarUrl,
-    outlookCalendarUrl,
-} from "../ics";
+import { googleCalendarUrl, outlookCalendarUrl } from "../ics";
 import SplitHeading from "../components/SplitHeading";
 import Lightbox from "../components/Lightbox";
 import Countdown from "../components/Countdown";
@@ -38,6 +33,7 @@ export default function ActivityDetail({ record }) {
         data,
         list,
         isUpcoming,
+        locale,
         toDate,
         formatDate,
         displayDate,
@@ -66,8 +62,6 @@ export default function ActivityDetail({ record }) {
         start: toDate(record.starts_at),
         url: pageUrl,
     });
-    const addToCalendar = () =>
-        downloadIcs(`${record.slug}.ics`, buildIcs(calendarEvent()));
     const [calendarMenu, setCalendarMenu] = useState(false);
     const copyLink = async () => {
         try {
@@ -212,14 +206,13 @@ export default function ActivityDetail({ record }) {
                                                     </a>
                                                 </li>
                                                 <li>
-                                                    <button
-                                                        type="button"
-                                                        onClick={addToCalendar}
+                                                    <a
+                                                        href={`/activities/${record.slug}.ics?lang=${locale}`}
                                                     >
                                                         {tr(
                                                             "Apple Calendar or file (.ics)",
                                                         )}
-                                                    </button>
+                                                    </a>
                                                 </li>
                                             </ul>
                                         )}
