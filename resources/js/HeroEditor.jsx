@@ -17,7 +17,8 @@ export default function HeroEditor({ api, hero, onSaved, mobile = false }) {
     const [busy, setBusy] = useState(false),
         [error, setError] = useState(""),
         [done, setDone] = useState(""),
-        [preview, setPreview] = useState(null);
+        [preview, setPreview] = useState(null),
+        [progress, setProgress] = useState(0);
     const input = useRef(null);
     const endpoint = mobile ? "admin/site/hero/mobile" : "admin/site/hero";
     useEffect(
@@ -56,12 +57,14 @@ export default function HeroEditor({ api, hero, onSaved, mobile = false }) {
             url: URL.createObjectURL(file),
         });
         setBusy(true);
+        setProgress(0);
         try {
             const body = new FormData();
             body.append("media", file);
             const saved = await api(endpoint, {
                 method: "POST",
                 body,
+                onProgress: (fraction) => setProgress(fraction),
             });
             onSaved(saved);
             setDone(tr("Hero saved. It is live on the home page."));
@@ -163,7 +166,26 @@ export default function HeroEditor({ api, hero, onSaved, mobile = false }) {
                         : "Video: MP4 or WebM, 5 to 15 seconds, up to 25 MB, no sound needed. Photo: JPG, PNG or WebP, up to 8 MB, wide format.",
                 )}
             </small>
-            {busy && <p role="status">{tr("Uploading…")}</p>}
+            {busy && (
+                <div className="upload-progress">
+                    <div className="upload-progress-label" role="status">
+                        <span>
+                            {progress < 1 ? tr("Uploading…") : tr("Saving…")}
+                        </span>
+                        <strong>{Math.round(progress * 100)}%</strong>
+                    </div>
+                    <div
+                        className="upload-progress-bar"
+                        role="progressbar"
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={Math.round(progress * 100)}
+                        aria-label={tr("Uploading…")}
+                    >
+                        <span style={{ width: `${progress * 100}%` }} />
+                    </div>
+                </div>
+            )}
             {done && (
                 <p className="hero-editor-done" role="status">
                     {done}

@@ -1081,6 +1081,29 @@ fieldset.site-admin-card {
     color: #17603a;
     font-weight: 600;
 }
+.upload-progress {
+    display: grid;
+    gap: 6px;
+}
+.upload-progress-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-weight: 600;
+}
+.upload-progress-bar {
+    height: 10px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--admin-line, #d8e4f3);
+}
+.upload-progress-bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--blue-600, #1f7fe0);
+    transition: width 0.2s linear;
+}
 input[type="file"][hidden] {
     display: none !important;
 }

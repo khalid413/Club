@@ -100,25 +100,67 @@ import {
     MemberCard,
 } from "./Community";
 
+/** Sends a request with XMLHttpRequest, the only way a browser reports how much of an upload has left. */
+function sendWithProgress(url, { method, headers, body }, onProgress) {
+    return new Promise((resolve, reject) => {
+        const request = new XMLHttpRequest();
+        request.open(method || "POST", url);
+        Object.entries(headers).forEach(([name, value]) =>
+            request.setRequestHeader(name, value),
+        );
+        request.upload.onprogress = (event) =>
+            event.lengthComputable && onProgress(event.loaded / event.total);
+        request.onload = () => {
+            let data = {};
+            try {
+                data = JSON.parse(request.responseText);
+            } catch {
+                /* An empty or non-JSON answer is treated as no data. */
+            }
+            resolve({
+                ok: request.status >= 200 && request.status < 300,
+                data,
+            });
+        };
+        request.onerror = () =>
+            reject(new Error(t("Something went wrong. Please try again.")));
+        request.send(body);
+    });
+}
+
+/** Calls the API. Pass `onProgress(fraction)` with a FormData body to follow an upload. */
 async function api(path, options = {}) {
-    const form = options.body instanceof FormData;
-    const response = await fetch("/api/" + path, {
+    const { onProgress, ...request } = options;
+    const form = request.body instanceof FormData;
+    const settings = {
         credentials: "same-origin",
-        ...options,
+        ...request,
         headers: {
             Accept: "application/json",
             "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]')
                 .content,
             ...(form ? {} : { "Content-Type": "application/json" }),
-            ...options.headers,
+            ...request.headers,
         },
-        body: options.body
+        body: request.body
             ? form
-                ? options.body
-                : JSON.stringify(options.body)
+                ? request.body
+                : JSON.stringify(request.body)
             : undefined,
-    });
-    const data = await response.json().catch(() => ({}));
+    };
+    let response, data;
+    if (onProgress && form) {
+        const result = await sendWithProgress(
+            "/api/" + path,
+            settings,
+            onProgress,
+        );
+        response = { ok: result.ok };
+        data = result.data;
+    } else {
+        response = await fetch("/api/" + path, settings);
+        data = await response.json().catch(() => ({}));
+    }
     if (data.csrf)
         document.querySelector('meta[name="csrf-token"]').content = data.csrf;
     if (!response.ok)
