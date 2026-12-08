@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { setLanguage } from "./i18n";
 import "../css/fonts.css";
 import "../css/public.css";
+import "../css/home.css";
 import { useSiteMotion } from "./motion";
 import { SiteProvider, useSite } from "./public/context";
 import Header from "./public/components/Header";

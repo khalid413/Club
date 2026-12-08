@@ -12,7 +12,6 @@ import Cards from "../components/Cards";
 import Join from "../components/Join";
 import Ticker from "../components/Ticker";
 import SplitHeading from "../components/SplitHeading";
-import ProgramShowcase from "../components/ProgramShowcase";
 import PhotoSlideshow from "../components/PhotoSlideshow";
 
 /** Landing page: hero, programmes, agenda, highlights, photos and news. */
@@ -76,41 +75,43 @@ export default function Home() {
                     city,
                 ]}
             />
-            <section className="site-band programs-band">
-                <div className="site-container site-section">
-                    <SectionHead
-                        title={tr("Our programmes")}
-                        link={href("/programs")}
-                        label={tr("All programmes")}
-                    />
-                    <ol className="program-list">
-                        {programs.map((program, index) => (
-                            <li key={program.id} {...reveal(index)}>
-                                <a href={href(contentUrl(program))}>
-                                    <figure
-                                        className="program-photo"
-                                        {...reveal(index, "image")}
-                                    >
-                                        <Pic
-                                            loading="lazy"
-                                            src={
-                                                cover(program) ||
-                                                "/images/club/club-logo.webp"
-                                            }
-                                            alt=""
-                                        />
-                                    </figure>
-                                    <span className="program-number">
-                                        {String(index + 1).padStart(2, "0")}
-                                    </span>
+            <section className="site-container site-section hm-programs">
+                <SectionHead
+                    title={tr("Our programmes")}
+                    link={href("/programs")}
+                    label={tr("All programmes")}
+                />
+                <ol className="hm-bento">
+                    {programs.map((program, index) => (
+                        <li key={program.id} {...reveal(index)}>
+                            <a href={href(contentUrl(program))}>
+                                <Pic
+                                    loading="lazy"
+                                    sizes="(max-width: 700px) 100vw, 640px"
+                                    src={
+                                        cover(program) ||
+                                        "/images/club/club-logo.webp"
+                                    }
+                                    alt=""
+                                />
+                                <span className="hm-bento-number">
+                                    {String(index + 1).padStart(2, "0")}
+                                </span>
+                                <span className="hm-bento-copy">
                                     <h3>{text(program).title}</h3>
                                     <p>{text(program).summary}</p>
-                                </a>
-                            </li>
-                        ))}
-                    </ol>
-                </div>
-                <ProgramShowcase programs={programs} />
+                                    <span className="hm-bento-more">
+                                        {tr("Discover the programme")}
+                                        <ArrowRight
+                                            size={16}
+                                            aria-hidden="true"
+                                        />
+                                    </span>
+                                </span>
+                            </a>
+                        </li>
+                    ))}
+                </ol>
             </section>
             <section className="site-container site-section">
                 <SectionHead
