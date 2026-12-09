@@ -423,7 +423,9 @@ export function Leaderboard({
     const [jail, setJail] = useState(false),
         [query, setQuery] = useState("");
     const all = members.filter(
-        (m) => m.role === "member" && m.status !== "pending",
+        (m) =>
+            m.role === "member" &&
+            !["pending", "suspended"].includes(m.status),
     );
     const rows = all
         .filter(
@@ -561,14 +563,16 @@ const roleFilters = [
     ["staff", "Staff"],
     ["admin", "Administrators"],
     ["super_admin", "Super administrators"],
+    ["suspended", "Suspended"],
 ];
 export function UsersPage({ members, changeRole, edit, busy, viewer }) {
     const [query, setQuery] = useState(""),
         [role, setRole] = useState("all");
-    const count = (key) =>
-        key === "all"
-            ? members.length
-            : members.filter((m) => m.role === key).length;
+    const inList = (m, key) =>
+        key === "suspended"
+            ? m.status === "suspended"
+            : m.status !== "suspended" && (key === "all" || m.role === key);
+    const count = (key) => members.filter((m) => inList(m, key)).length;
     return (
         <section className="panel">
             <div className="attendance-top">
@@ -615,7 +619,7 @@ export function UsersPage({ members, changeRole, edit, busy, viewer }) {
                         {members
                             .filter(
                                 (m) =>
-                                    (role === "all" || m.role === role) &&
+                                    inList(m, role) &&
                                     `${m.name} ${m.email}`
                                         .toLowerCase()
                                         .includes(query.toLowerCase()),

@@ -1986,14 +1986,20 @@ function Members({
     busy,
 }) {
     const [query, setQuery] = useState(""),
-        [status, setStatus] = useState("all"),
+        [suspendedList, setSuspendedList] = useState(false),
         [selected, setSelected] = useState([]);
+    const accounts = members.filter(
+        (m) => !["pending", "rejected"].includes(m.status),
+    );
+    const suspendedCount = accounts.filter(
+        (m) => m.status === "suspended",
+    ).length;
     const filtered = members.filter(
         (m) =>
             (requests
                 ? m.status === "pending"
-                : !["pending", "rejected"].includes(m.status)) &&
-            (status === "all" || status === m.status) &&
+                : !["pending", "rejected"].includes(m.status) &&
+                  (m.status === "suspended") === suspendedList) &&
             (m.name + " " + m.email + " " + m.phone)
                 .toLowerCase()
                 .includes(query.toLowerCase()),
@@ -2054,15 +2060,26 @@ function Members({
                         />
                     </div>
                     {!requests && (
-                        <select
+                        <div
+                            className="role-filter"
+                            role="group"
                             aria-label={t("Filter account status")}
-                            value={status}
-                            onChange={(e) => setStatus(e.target.value)}
                         >
-                            <option value="all">{t("All statuses")}</option>
-                            <option value="active">{t("Active")}</option>
-                            <option value="suspended">{t("Suspended")}</option>
-                        </select>
+                            <button
+                                aria-pressed={!suspendedList}
+                                onClick={() => setSuspendedList(false)}
+                            >
+                                {t("Members")}
+                                <span>{accounts.length - suspendedCount}</span>
+                            </button>
+                            <button
+                                aria-pressed={suspendedList}
+                                onClick={() => setSuspendedList(true)}
+                            >
+                                {t("Suspended")}
+                                <span>{suspendedCount}</span>
+                            </button>
+                        </div>
                     )}
                 </div>
                 {requests && filtered.length > 0 && (
