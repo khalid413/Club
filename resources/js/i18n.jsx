@@ -82,8 +82,23 @@ export function validationMessage(field, message) {
         members_count: "Number of members",
         highlights: "Past highlights",
         socials: "Social networks",
+        media: "Video or photo",
     };
     const label = t(labels[field.split(".")[0]] || "Member details");
+    if (field === "media") {
+        if (message.includes("failed to upload"))
+            return t(
+                "The file could not be uploaded. The server limits the size of uploads: ask your host to raise upload_max_filesize and post_max_size to 32M.",
+            );
+        if (message.includes("greater than") || message.includes("8 MB"))
+            return t(
+                "The file is too large. A video can be up to 25 MB and a photo up to 8 MB.",
+            );
+        if (message.includes("must be a file of type"))
+            return t(
+                "Choose an MP4 or WebM video, or a JPG, PNG or WebP photo.",
+            );
+    }
     if (language === "en") return message;
     if (message.includes("already been taken"))
         return t("{field} is already in use.", { field: label });

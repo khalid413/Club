@@ -563,6 +563,21 @@ export const messages = {
         "{field} doit contenir au moins {count} caractères.",
         "يجب أن يحتوي {field} على {count} أحرف على الأقل.",
     ],
+    "Video or photo": ["Vidéo ou photo", "فيديو أو صورة"],
+    "The file could not be uploaded. The server limits the size of uploads: ask your host to raise upload_max_filesize and post_max_size to 32M.":
+        [
+            "Le fichier n'a pas pu être envoyé. Le serveur limite la taille des envois : demandez à l'hébergeur d'augmenter upload_max_filesize et post_max_size à 32M.",
+            "تعذر رفع الملف. يحدّ الخادم من حجم الملفات: اطلب من المستضيف رفع upload_max_filesize و post_max_size إلى 32M.",
+        ],
+    "The file is too large. A video can be up to 25 MB and a photo up to 8 MB.":
+        [
+            "Le fichier est trop lourd. Une vidéo peut faire jusqu'à 25 Mo et une photo jusqu'à 8 Mo.",
+            "الملف كبير جدًا. يمكن أن يصل الفيديو إلى 25 ميغابايت والصورة إلى 8 ميغابايت.",
+        ],
+    "Choose an MP4 or WebM video, or a JPG, PNG or WebP photo.": [
+        "Choisissez une vidéo MP4 ou WebM, ou une photo JPG, PNG ou WebP.",
+        "اختر فيديو MP4 أو WebM، أو صورة JPG أو PNG أو WebP.",
+    ],
     "Please check {field}.": [
         "Veuillez vérifier : {field}.",
         "يرجى التحقق من {field}.",
