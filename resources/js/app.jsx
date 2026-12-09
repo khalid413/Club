@@ -34,6 +34,7 @@ import {
     UserRound,
     UserRoundCheck,
     Users,
+    Wallet,
     X,
 } from "lucide-react";
 import "../css/fonts.css";
@@ -62,6 +63,7 @@ import PasswordInput from "./PasswordInput";
 import Skeleton from "./Skeleton";
 import VisitCalendar from "./VisitCalendar";
 const SiteManager = lazy(() => import("./SiteManager"));
+const Finance = lazy(() => import("./Finance"));
 import {
     NotificationPanel,
     PushPrompt,
@@ -2628,7 +2630,9 @@ function App() {
             "events",
             "members",
             "complaints",
-            ...(isAdmin ? ["requests", "users", "norms", "site"] : []),
+            ...(isAdmin
+                ? ["requests", "users", "norms", "finance", "site"]
+                : []),
             "account",
         ];
     }
@@ -2836,6 +2840,7 @@ function App() {
                   ? [
                         ["users", t("Users"), ShieldCheck],
                         ["norms", t("Norms"), Star],
+                        ["finance", t("Finance"), Wallet],
                         ["site", publicLabel("Public website"), Globe2],
                     ]
                   : []),
@@ -2868,6 +2873,10 @@ function App() {
         norms: [
             t("Norms"),
             t("The actions members earn stars for, and their points."),
+        ],
+        finance: [
+            t("Finance"),
+            t("Subscriptions received and the club's expenses."),
         ],
         complaints: [
             t("Feedback"),
@@ -3185,6 +3194,15 @@ function App() {
                         )}
                         {page === "norms" && admin && (
                             <Norms {...{ api, norms, refresh }} />
+                        )}
+                        {page === "finance" && admin && (
+                            <Suspense
+                                fallback={
+                                    <p className="muted">{t("Loading…")}</p>
+                                }
+                            >
+                                <Finance {...{ api, Modal, liveTick }} />
+                            </Suspense>
                         )}
                         {page === "users" && admin && (
                             <UsersPage

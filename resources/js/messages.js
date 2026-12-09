@@ -1200,4 +1200,78 @@ export const messages = {
             "Les coordinateurs apparaissent avec leur photo sur la page publique de l’événement. Les visiteurs touchent une photo pour voir les détails.",
             "يظهر المنسقون بصورهم في صفحة الفعالية العامة. يلمس الزوار صورة لرؤية التفاصيل.",
         ],
+    Finance: ["Finances", "المالية"],
+    "Subscriptions received and the club's expenses.": [
+        "Cotisations reçues et dépenses du club.",
+        "الاشتراكات المستلمة ومصاريف النادي.",
+    ],
+    Subscriptions: ["Abonnements", "الاشتراكات"],
+    Expenses: ["Dépenses", "المصاريف"],
+    DH: ["DH", "درهم"],
+    Cancel: ["Annuler", "إلغاء"],
+    Save: ["Enregistrer", "حفظ"],
+    Date: ["Date", "التاريخ"],
+    "Money left": ["Reste en caisse", "المتبقي في الصندوق"],
+    "Where the club's money went": [
+        "Où est passé l’argent du club",
+        "أين ذهبت أموال النادي",
+    ],
+    "of {total}": ["sur {total}", "من أصل {total}"],
+    "Total received": ["Total reçu", "إجمالي المستلم"],
+    "Total spent": ["Total dépensé", "إجمالي المصروف"],
+    "Total paid": ["Total versé", "إجمالي المدفوع"],
+    "Last payment {date}": ["Dernier versement {date}", "آخر دفعة {date}"],
+    "What each member, staff member and administrator gave to the club.": [
+        "Ce que chaque membre, membre de l’équipe et administrateur a versé au club.",
+        "ما دفعه كل عضو وعضو في الفريق ومسؤول للنادي.",
+    ],
+    "No one matches this search.": [
+        "Personne ne correspond à cette recherche.",
+        "لا أحد يطابق هذا البحث.",
+    ],
+    "Add a payment": ["Ajouter un versement", "إضافة دفعة"],
+    "Edit a payment": ["Modifier un versement", "تعديل دفعة"],
+    "Delete this payment?": [
+        "Supprimer ce versement ?",
+        "هل تريد حذف هذه الدفعة؟",
+    ],
+    Payments: ["Versements", "الدفعات"],
+    "No payment recorded yet.": [
+        "Aucun versement enregistré pour le moment.",
+        "لا توجد دفعات مسجلة بعد.",
+    ],
+    "Amount (DH)": ["Montant (DH)", "المبلغ (درهم)"],
+    "Add an expense": ["Ajouter une dépense", "إضافة مصروف"],
+    "Edit an expense": ["Modifier une dépense", "تعديل مصروف"],
+    "It takes its own colour in the chart.": [
+        "Elle prend sa propre couleur dans le graphique.",
+        "يأخذ لونه الخاص في الرسم البياني.",
+    ],
+    "What was it for?": ["Pour quoi ?", "فيمَ صُرف؟"],
+    "Delete this expense?": [
+        "Supprimer cette dépense ?",
+        "هل تريد حذف هذا المصروف؟",
+    ],
+    "No expense recorded yet.": [
+        "Aucune dépense enregistrée pour le moment.",
+        "لا توجد مصاريف مسجلة بعد.",
+    ],
+    "The circle is the money the club received. Each expense takes its share.":
+        [
+            "Le cercle représente l’argent reçu par le club. Chaque dépense en prend sa part.",
+            "الدائرة هي الأموال التي استلمها النادي. كل مصروف يأخذ حصته منها.",
+        ],
+    "The club does not have enough money for this expense.": [
+        "Le club n’a pas assez d’argent pour cette dépense.",
+        "لا يملك النادي مالاً كافياً لهذا المصروف.",
+    ],
+    "The club has already spent this money: remove or lower an expense first.":
+        [
+            "Le club a déjà dépensé cet argent : supprimez ou réduisez d’abord une dépense.",
+            "أنفق النادي هذا المال بالفعل: احذف مصروفاً أو خفّضه أولاً.",
+        ],
+    "This account is not an active member.": [
+        "Ce compte n’est pas un membre actif.",
+        "هذا الحساب ليس عضواً نشطاً.",
+    ],
 };

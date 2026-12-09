@@ -83,6 +83,9 @@ export function validationMessage(field, message) {
         highlights: "Past highlights",
         socials: "Social networks",
         media: "Video or photo",
+        amount: "Amount (DH)",
+        paid_on: "Date",
+        spent_on: "Date",
     };
     const label = t(labels[field.split(".")[0]] || "Member details");
     if (field === "media") {

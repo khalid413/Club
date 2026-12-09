@@ -3,6 +3,7 @@
 use App\Http\Controllers\AbsenceController as Absences;
 use App\Http\Controllers\ClubController as C;
 use App\Http\Controllers\CommunityController as Community;
+use App\Http\Controllers\FinanceController as Finance;
 use App\Http\Controllers\NotificationController as Notifications;
 use App\Http\Controllers\PublicSiteController as Site;
 use App\Http\Controllers\SiteCommentController as Comments;
@@ -52,6 +53,14 @@ Route::prefix('api')->group(function () {
             Route::patch('complaints/{complaint}', [Community::class, 'reply']);
         });
         Route::prefix('admin')->middleware([ClubStaff::class, Administrator::class])->group(function () {
+            Route::get('finance', [Finance::class, 'overview']);
+            Route::get('finance/members/{user}/payments', [Finance::class, 'payments']);
+            Route::post('finance/members/{user}/payments', [Finance::class, 'addPayment']);
+            Route::patch('finance/payments/{payment}', [Finance::class, 'updatePayment']);
+            Route::delete('finance/payments/{payment}', [Finance::class, 'deletePayment']);
+            Route::post('finance/expenses', [Finance::class, 'addExpense']);
+            Route::patch('finance/expenses/{expense}', [Finance::class, 'updateExpense']);
+            Route::delete('finance/expenses/{expense}', [Finance::class, 'deleteExpense']);
             Route::get('site', [Site::class, 'manage']);
             Route::put('site/profile', [Site::class, 'saveProfile']);
             Route::post('site/hero', [Site::class, 'saveHero']);

@@ -1,0 +1,193 @@
+/* Club finance: subscriptions received and expenses, with the spending ring. */
+.finance-page {
+    --finance-left: #cfe0f7;
+    display: grid;
+    gap: 18px;
+}
+.finance-tabs {
+    width: fit-content;
+    max-width: 100%;
+}
+.finance-total {
+    text-align: end;
+}
+.finance-total small,
+.finance-figures dt {
+    display: block;
+    color: #4b6285;
+    font-size: 12px;
+}
+.finance-total strong {
+    font-size: 22px;
+    color: #0a2147;
+}
+.finance-amount {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.finance-empty {
+    padding: 18px 4px;
+}
+.finance-table .community-actions {
+    flex-wrap: wrap;
+}
+.finance-table .community-actions .button span {
+    margin-inline-start: 4px;
+    padding: 0 6px;
+    border-radius: 99px;
+    background: #e6eefa;
+    font-size: 11px;
+}
+.finance-form {
+    display: grid;
+    gap: 14px;
+}
+.finance-form label {
+    display: grid;
+    gap: 6px;
+}
+.payment-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+}
+.payment-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid #d8e4f3;
+    border-radius: 8px;
+}
+.finance-expenses {
+    display: grid;
+    grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+    padding: 0 24px 26px;
+}
+.finance-panel > .error {
+    margin: 0 24px 14px;
+}
+.spending-ring {
+    position: relative;
+    margin: 0;
+    width: 100%;
+    max-width: 300px;
+    aspect-ratio: 1;
+    justify-self: center;
+}
+.spending-ring svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+.spending-ring .ring-track {
+    stroke: var(--finance-left);
+}
+.spending-ring circle {
+    transition: stroke-dasharray 0.4s ease;
+}
+.spending-ring figcaption {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    gap: 2px;
+    text-align: center;
+    pointer-events: none;
+}
+.spending-ring figcaption small {
+    color: #4b6285;
+    font-size: 12px;
+}
+.spending-ring figcaption strong {
+    font-size: clamp(18px, 4vw, 24px);
+    color: #0a2147;
+}
+.spending-ring figcaption span {
+    color: #4b6285;
+    font-size: 12px;
+}
+.expense-side {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+}
+.finance-figures {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+}
+.finance-figures > div {
+    padding: 10px 12px;
+    border: 1px solid #d8e4f3;
+    border-radius: 8px;
+    background: #f3f7fd;
+}
+.finance-figures dd {
+    margin: 2px 0 0;
+    font-weight: 700;
+    color: #0a2147;
+    font-variant-numeric: tabular-nums;
+}
+.expense-legend {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+}
+.expense-legend li {
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr) auto 52px auto;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 1px solid #d8e4f3;
+    border-radius: 8px;
+}
+.expense-legend li.is-left {
+    grid-template-columns: 14px minmax(0, 1fr) auto 52px;
+    background: #f3f7fd;
+}
+.expense-legend i {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+}
+.expense-legend b {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.expense-legend em {
+    color: #4b6285;
+    font-size: 12px;
+    font-style: normal;
+    text-align: end;
+}
+.expense-legend strong {
+    overflow-wrap: anywhere;
+}
+@media (max-width: 800px) {
+    .finance-expenses {
+        grid-template-columns: 1fr;
+    }
+    .finance-figures {
+        grid-template-columns: 1fr;
+    }
+    .expense-legend li {
+        grid-template-columns: 14px minmax(0, 1fr) auto auto;
+    }
+    .expense-legend li > .community-actions {
+        grid-column: 2 / -1;
+        justify-content: flex-end;
+    }
+    .expense-legend li.is-left {
+        grid-template-columns: 14px minmax(0, 1fr) auto auto;
+    }
+}
