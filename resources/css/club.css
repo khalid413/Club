@@ -2645,3 +2645,15 @@ body {
         display: none;
     }
 }
+
+/* The sidebar always covers the full window height, even while the browser bar collapses, and scrolls by itself in a short window. */
+.sidebar {
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+.app-shell {
+    min-height: 100dvh;
+}

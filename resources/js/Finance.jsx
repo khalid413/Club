@@ -1,5 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Edit3, History, Plus, Trash2 } from "lucide-react";
+import {
+    ChevronLeft,
+    ChevronRight,
+    Edit3,
+    History,
+    Plus,
+    Trash2,
+} from "lucide-react";
 import { t, localeTag } from "./i18n";
 import Avatar from "./Avatar";
 import "../css/finance.css";
@@ -593,9 +600,22 @@ function Subscriptions({ data, api, Modal, reload }) {
     );
 }
 
+const EXPENSES_PER_PAGE = 10;
+
 function Expenses({ data, api, Modal, reload }) {
     const [dialog, setDialog] = useState(null),
-        [error, setError] = useState("");
+        [error, setError] = useState(""),
+        [page, setPage] = useState(1);
+    /* Ten expenses per page; deleting the last one of a page steps back. */
+    const pages = Math.max(
+            1,
+            Math.ceil(data.expenses.length / EXPENSES_PER_PAGE),
+        ),
+        current = Math.min(page, pages),
+        visible = data.expenses.slice(
+            (current - 1) * EXPENSES_PER_PAGE,
+            current * EXPENSES_PER_PAGE,
+        );
     const done = () => {
         setDialog(null);
         reload();
@@ -659,10 +679,12 @@ function Expenses({ data, api, Modal, reload }) {
                             <span>
                                 <strong>{t("Money left")}</strong>
                             </span>
-                            <b>{dh(data.balance)}</b>
-                            <em>{percent(data.balance, data.total_in)}%</em>
+                            <span className="expense-amount">
+                                <b>{dh(data.balance)}</b>
+                                <em>{percent(data.balance, data.total_in)}%</em>
+                            </span>
                         </li>
-                        {data.expenses.map((expense) => (
+                        {visible.map((expense) => (
                             <li key={expense.id}>
                                 <i style={{ background: expense.color }} />
                                 <span>
@@ -674,10 +696,13 @@ function Expenses({ data, api, Modal, reload }) {
                                             : ""}
                                     </small>
                                 </span>
-                                <b>{dh(expense.amount)}</b>
-                                <em>
-                                    {percent(expense.amount, data.total_in)}%
-                                </em>
+                                <span className="expense-amount">
+                                    <b>{dh(expense.amount)}</b>
+                                    <em>
+                                        {percent(expense.amount, data.total_in)}
+                                        %
+                                    </em>
+                                </span>
                                 <span className="community-actions">
                                     <button
                                         className="icon-button"
@@ -701,6 +726,35 @@ function Expenses({ data, api, Modal, reload }) {
                     </ul>
                     {!data.expenses.length && (
                         <p className="muted">{t("No expense recorded yet.")}</p>
+                    )}
+                    {pages > 1 && (
+                        <nav
+                            className="finance-pager"
+                            aria-label={t("Expenses")}
+                        >
+                            <button
+                                className="button secondary small"
+                                disabled={current === 1}
+                                onClick={() => setPage(current - 1)}
+                            >
+                                <ChevronLeft size={14} />
+                                {t("Previous")}
+                            </button>
+                            <span>
+                                {t("Page {page} of {pages}", {
+                                    page: current,
+                                    pages,
+                                })}
+                            </span>
+                            <button
+                                className="button secondary small"
+                                disabled={current === pages}
+                                onClick={() => setPage(current + 1)}
+                            >
+                                {t("Next")}
+                                <ChevronRight size={14} />
+                            </button>
+                        </nav>
                     )}
                 </div>
             </div>

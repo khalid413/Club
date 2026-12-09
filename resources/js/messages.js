@@ -1201,6 +1201,11 @@ export const messages = {
             "يظهر المنسقون بصورهم في صفحة الفعالية العامة. يلمس الزوار صورة لرؤية التفاصيل.",
         ],
     Finance: ["Finances", "المالية"],
+    Previous: ["Précédent", "السابق"],
+    "Page {page} of {pages}": [
+        "Page {page} sur {pages}",
+        "صفحة {page} من {pages}",
+    ],
     "Subscriptions received and the club's expenses.": [
         "Cotisations reçues et dépenses du club.",
         "الاشتراكات المستلمة ومصاريف النادي.",
